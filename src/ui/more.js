@@ -216,9 +216,9 @@ export function SourcesPage() {
 // A build without the Account page (a preview) leaves out the two cards that point to it.
 const PRIVACY = BUILD.hasAccounts ? ['none', 'account', 'control', 'place', 'stays', 'backup', 'internet'] : ['none', 'place', 'stays', 'backup', 'internet'];
 
-export function PrivacyPage() {
+export function PrivacyPage({ onBack }) {
   return html`
-    <${Page} title=${t('privacy.title')}>
+    <${Page} title=${t('privacy.title')} onBack=${onBack}>
       <p class="notice">${t('privacy.lead')}</p>
       ${PRIVACY.map((id) => html`
         <div class="card pad source-card" key=${id}>

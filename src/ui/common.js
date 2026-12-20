@@ -62,11 +62,11 @@ export function Sheet({ title, children, onClose = closeSheet }) {
 }
 
 /** A page that slides over the tabs: back button, title, scrolling body. */
-export function Page({ title, children, action = null }) {
+export function Page({ title, children, action = null, onBack = closePage }) {
   return html`
     <div class="screen settings">
       <header class="session-top">
-        <button class="round" aria-label=${t('common.back')} onClick=${closePage}><${Icon} name="prev" /></button>
+        <button class="round" aria-label=${t('common.back')} onClick=${onBack}><${Icon} name="prev" /></button>
         <div class="session-title"><h1>${title}</h1></div>
         ${action || html`<span class="round ghost" aria-hidden="true"></span>`}
       </header>

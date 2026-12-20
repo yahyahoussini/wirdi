@@ -54,16 +54,13 @@ export function App() {
   const [policyLang, setPolicyLang] = useState('');
   const wanted = (policyFirst && policyLang) || state.settings.lang || guessLang();
   if (lang() !== wanted) setLang(wanted);
-  useEffect(() => {
-    if (!policyFirst) return undefined;
-    // Its back button asks to close a page: that is the way into the app.
-    return watchNav(() => {
-      setPolicyFirst(false);
-      try {
-        history.replaceState(null, '', location.pathname.replace(/privacy$/, ''));
-      } catch {}
-    });
-  }, [policyFirst]);
+  // Its back button is the way into the app.
+  const leavePolicy = () => {
+    setPolicyFirst(false);
+    try {
+      history.replaceState(null, '', location.pathname.replace(/privacy$/, ''));
+    } catch {}
+  };
 
   useEffect(() => {
     const stopState = subscribe(redraw);
@@ -150,7 +147,7 @@ export function App() {
     return html`
       <div class="app">
         <main class="main">
-          <${PrivacyPage} />
+          <${PrivacyPage} onBack=${leavePolicy} />
           <p class="policy-langs">${LANGS.map((l) => html`<button key=${l.id} class="link" lang=${l.id} onClick=${() => setPolicyLang(l.id)}>${l.name}</button>`)}</p>
         </main>
       </div>

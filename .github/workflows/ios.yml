@@ -1,0 +1,74 @@
+# Builds the iPhone app for a simulated iPhone, starts it there and keeps a picture.
+# It runs only when the iPhone project changes (or by hand): Mac build minutes are scarce.
+# Signing and the App Store need the owner's Apple developer account and are not done here.
+name: iPhone build check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios.yml'
+      - 'capacitor.config.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    name: iPhone app on a simulated iPhone
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: App build for the phone shell
+        run: node tools/build.mjs --target=appstore --shell=capacitor --out=phone
+      - name: Copy the app into the iPhone project
+        run: npx cap sync ios
+      - name: Build for the simulator
+        run: |
+          xcodebuild -version
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/ios \
+            CODE_SIGNING_ALLOWED=NO MARKETING_VERSION="$(node -p "require('./package.json').version.split('-')[0]")" \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} build 2>&1 | tee build-ios.log | grep -E "error|warning: unre|BUILD|Compiling|Linking" | tail -80
+      - name: Start it on a simulated iPhone and take a picture
+        run: |
+          mkdir -p ios-check
+          APP=$(find build/ios/Build/Products -maxdepth 3 -name "App.app" | head -1)
+          echo "app: $APP"
+          DEVICE=$(xcrun simctl list devices available | grep -E "iPhone" | grep -v -E "SE|mini" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          xcrun simctl list devices available | grep -E "iPhone" | head -5
+          echo "device: $DEVICE"
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl install "$DEVICE" "$APP"
+          xcrun simctl launch "$DEVICE" ma.brandhub.wirdi | tee ios-check/start.txt
+          sleep 20
+          xcrun simctl io "$DEVICE" screenshot ios-check/01-first-start.png
+          xcrun simctl spawn "$DEVICE" log show --last 2m --predicate 'process == "App"' 2>/dev/null | grep -i -E "capacitor|error|fault|wirdi" | tail -80 > ios-check/log.txt || true
+          if xcrun simctl spawn "$DEVICE" launchctl list | grep -q "ma.brandhub.wirdi"; then echo "The app is running on the simulated iPhone." | tee -a ios-check/start.txt; else echo "The app is not running." | tee -a ios-check/start.txt; exit 1; fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ios-check
+          path: |
+            ios-check
+            build-ios.log
+          retention-days: 14
+      - name: Keep the picture on the build-output branch
+        if: always()
+        run: node tools/publish-output.mjs ios-check ios-check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
