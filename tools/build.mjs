@@ -81,7 +81,40 @@ if (preview) {
   const about = 'Wirdi is a daily companion app for Muslims, shown here as a working preview. It gives the five prayer times for a chosen city, morning and evening adhkar, a tasbih counter, a Qibla direction, travel mode and insights. It looks like a phone app with five tabs, in Arabic, French or English, light or dark.';
   page = page.replace('<title>Wirdi</title>', '<title>Wirdi</title>\n<meta name="claude:search" content="' + about + '">');
 }
-fs.writeFileSync(path.join(out, 'index.html'), page);
+// The website can be installed on a phone like an app and opens without a connection: it gets a web
+// manifest, icons and a service worker. The phone shell and the preview page have no use for them.
+const installable = target === 'web' && shell === 'none' && !preview;
+let hosted = page;
+if (installable) {
+  hosted = page.replace('<title>Wirdi</title>', [
+    '<title>Wirdi</title>',
+    '<meta name="description" content="Wirdi: prayer times, the Quran, adhkar and a daily wird. Free, in Arabic, French and English.">',
+    '<link rel="manifest" href="manifest.webmanifest">',
+    '<link rel="icon" href="icons/icon.svg" type="image/svg+xml">',
+    '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">',
+    '<meta name="mobile-web-app-capable" content="yes">',
+    '<meta name="apple-mobile-web-app-capable" content="yes">',
+    '<meta name="apple-mobile-web-app-title" content="Wirdi">',
+  ].join('\n'));
+  fs.copyFileSync(path.join(root, 'public/manifest.webmanifest'), path.join(out, 'manifest.webmanifest'));
+  fs.mkdirSync(path.join(out, 'icons'), { recursive: true });
+  for (const f of fs.readdirSync(path.join(root, 'public/icons'))) fs.copyFileSync(path.join(root, 'public/icons', f), path.join(out, 'icons', f));
+}
+fs.writeFileSync(path.join(out, 'index.html'), hosted);
+if (installable) {
+  // The worker keeps the app's own files on the phone. Its name changes whenever one of them changes,
+  // so a new release replaces the old copy the next time the site is opened.
+  const { createHash } = await import('node:crypto');
+  const shellFiles = ['index.html', 'app.js', 'app.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+  const hash = createHash('sha256');
+  for (const f of shellFiles) hash.update(fs.readFileSync(path.join(out, f)));
+  const worker = fs.readFileSync(path.join(root, 'src/sw.js'), 'utf8')
+    .replace('__CACHE__', `wirdi-${pkg.version}-${hash.digest('hex').slice(0, 12)}`)
+    .replace("'__FILES__'", JSON.stringify(['./', ...shellFiles]));
+  fs.writeFileSync(path.join(out, 'sw.js'), worker);
+} else {
+  for (const f of ['sw.js', 'manifest.webmanifest']) fs.rmSync(path.join(out, f), { force: true });
+}
 
 if (single) {
   const js = fs.readFileSync(path.join(out, 'app.js'), 'utf8').replace(/<\/script/gi, '<\\/script');

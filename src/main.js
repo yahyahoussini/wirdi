@@ -5,6 +5,7 @@ import { nav } from './ui/nav.js';
 import { native } from './native.js';
 import { exportBackup, importBackup, reloadState } from './state.js';
 import { content } from './content/remote.js';
+import { BUILD } from './build-info.js';
 
 // A hosted preview page can be replaced by a newer version while it is open. When the host offers
 // a way to carry what is on screen across that reload, hand it the saved data and the open tab.
@@ -20,6 +21,11 @@ function boot() {
   if (hot && typeof hot.snapshot === 'function') hot.snapshot(() => ({ backup: exportBackup(), tab: nav.tab }));
   if (hot && typeof hot.ready === 'function') hot.ready(start);
   else start((hot && hot.data) || null);
+}
+
+// On the website, keep the app's files on the phone so it opens without a connection.
+if (BUILD.target === 'web' && BUILD.hasNetwork && native.kind === 'web' && typeof navigator !== 'undefined' && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
 // The phone shell first restores saved data and reads its permissions.

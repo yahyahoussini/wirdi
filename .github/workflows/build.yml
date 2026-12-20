@@ -42,6 +42,10 @@ jobs:
           node tools/build.mjs --single --quran=standin --out=layout
           node tools/walk.mjs dist/layout/wirdi.html
           node tools/shots.mjs dist/layout/wirdi.html shots/reader-layout --only=quran
+      - name: The served website and the dashboard in a real browser (made-up data)
+        run: |
+          node tools/build.mjs --api=http://127.0.0.1:8787 --out=served
+          SERVED_DIR=dist/served node tools/served-check.mjs shots/served
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -91,6 +95,49 @@ jobs:
           retention-days: 30
       - name: Keep the test app on the build-output branch
         run: node tools/publish-output.mjs apk apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  server-package:
+    name: Server package (Docker image and site bundle)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build the website
+        run: node tools/build.mjs
+      - name: Build the image
+        run: docker build -f server/Dockerfile -t wirdi-server .
+      - name: Start it and ask both addresses
+        run: |
+          docker run -d --name wirdi -p 127.0.0.1:8787:8787 -e TRUST_PROXY=0 wirdi-server
+          for i in $(seq 1 30); do curl -fsS -H "Host: wirdi.brandhubos.cloud" http://127.0.0.1:8787/api/v1/health && break; sleep 1; done
+          curl -fsS -H "Host: wirdi.brandhubos.cloud" http://127.0.0.1:8787/ | grep -q "<title>Wirdi</title>"
+          curl -fsS -H "Host: wirdi.brandhubos.cloud" http://127.0.0.1:8787/sw.js | grep -q "wirdi-"
+          curl -fsS -H "Host: wirdi.brandhubos.cloud" http://127.0.0.1:8787/manifest.webmanifest | grep -q '"Wirdi"'
+          curl -fsS -H "Host: admin.wirdi.brandhubos.cloud" http://127.0.0.1:8787/ | grep -qi "wirdi"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: other.example' http://127.0.0.1:8787/)" = "404"
+          docker exec -e WIRDI_ADMIN_PASSWORD="check-$RANDOM-$RANDOM-$RANDOM" wirdi node server/src/cli.js admin:create check@example.org
+          docker exec wirdi node server/src/cli.js admin:list
+          docker logs wirdi | tail -20
+          docker rm -f wirdi
+      - name: Pack the site for the server (built website, server, install steps)
+        run: |
+          mkdir -p site
+          tar -czf site/wirdi-site.tar.gz server dist/web DEPLOY.md
+          ls -la site
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wirdi-site
+          path: site
+          retention-days: 30
+      - name: Keep the bundle on the build-output branch
+        run: node tools/publish-output.mjs site site
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
