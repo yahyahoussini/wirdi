@@ -93,3 +93,8 @@
 .support-heart { display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%; background: var(--brass-tint); color: var(--brass); }
 .settings .session-body > .notice:first-child { margin-top: 4px; }
 .settings .session-body .btn.wide { margin-top: 12px; }
+
+/* A button that is a link to another site. */
+a.btn { text-decoration: none; }
+a.btn:visited { color: var(--cobalt-ink); }
+a.btn.ghost:visited { color: inherit; }

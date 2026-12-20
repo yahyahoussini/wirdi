@@ -8,7 +8,7 @@ import { native } from '../native.js';
 import { dayKey } from '../lib/dates.js';
 import { dayStatus } from '../lib/prayer.js';
 import { section, itemsOf, repeats, DAILY_SETS, NEED_SETS } from '../content/index.js';
-import { t, tn } from '../i18n/index.js';
+import { t, tn, lang } from '../i18n/index.js';
 
 export function setTitle(setId, prayer) {
   if (setId === 'afterPrayer' && prayer) return t('set.afterPrayer.of', { prayer: t(`prayer.${prayer}`) });
@@ -31,7 +31,7 @@ function SetCard({ setId, prayer, dayId }) {
         <span class="set-when">${s.when}</span>
         <span class="set-status">${daily && !!prog.done && html`<${Icon} name="check" size=${14} stroke=${2.6} />`}${status}</span>
       </span>
-      <span class="set-ar" lang="ar" dir="rtl">${s.titleAr}</span>
+      ${lang() !== 'ar' && html`<span class="set-ar" lang="ar" dir="rtl">${s.titleAr}</span>`}
     </button>
   `;
 }

@@ -143,6 +143,15 @@ export function Select({ label, hint, value, options, onChange }) {
   `;
 }
 
+/**
+ * A button that opens another site. In a browser it is an ordinary link, which every browser
+ * and preview frame lets through; in a store shell the phone opens it.
+ */
+export function OutLink({ url, cls = 'btn wide', children }) {
+  if (native.opensLinksItself()) return html`<button class=${cls} onClick=${() => native.openUrl(url)}>${children}</button>`;
+  return html`<a class=${cls} href=${url} target="_blank" rel="noopener noreferrer">${children}</a>`;
+}
+
 /** A tappable line of a list card: icon, title, detail, and a chevron or an action. */
 export function Row({ icon, title, detail, done = false, isNow = false, onOpen, action = null }) {
   return html`

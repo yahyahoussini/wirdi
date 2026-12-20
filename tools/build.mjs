@@ -1,5 +1,6 @@
 // Builds the web app into dist/<target>/ : index.html, app.js, app.css.
-//   node tools/build.mjs [--target=web|direct|play|appstore] [--single] [--support-url=https://…]
+//   node tools/build.mjs [--target=web|direct|play|appstore] [--single] [--preview] [--support-url=https://…]
+// --preview adds the short description that a hosted preview page carries.
 // --single also writes one self-contained page (dist/<target>/wirdi.html) for previews.
 import { build } from 'esbuild';
 import fs from 'node:fs';
@@ -14,6 +15,7 @@ const arg = (name, fallback) => {
 const target = arg('target', 'web');
 const supportUrl = arg('support-url', '');
 const single = process.argv.includes('--single');
+const preview = process.argv.includes('--preview');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const out = path.join(root, 'dist', target);
 fs.mkdirSync(out, { recursive: true });
@@ -37,7 +39,12 @@ await build({
 const css = fs.readFileSync(path.join(root, 'src/styles/base.css'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'src/styles/extra.css'), 'utf8');
 const min = await build({ stdin: { contents: css, loader: 'css' }, minify: true, write: false });
 fs.writeFileSync(path.join(out, 'app.css'), min.outputFiles[0].text);
-const page = fs.readFileSync(path.join(root, 'public/index.html'), 'utf8');
+let page = fs.readFileSync(path.join(root, 'public/index.html'), 'utf8');
+if (preview) {
+  // A hosted preview page describes itself for search, right after its title.
+  const about = 'Wirdi is a daily companion app for Muslims, shown here as a working preview. It gives the five prayer times for a chosen city, morning and evening adhkar, a tasbih counter, a Qibla direction, travel mode and insights. It looks like a phone app with five tabs, in Arabic, French or English, light or dark.';
+  page = page.replace('<title>Wirdi</title>', '<title>Wirdi</title>\n<meta name="claude:search" content="' + about + '">');
+}
 fs.writeFileSync(path.join(out, 'index.html'), page);
 
 if (single) {

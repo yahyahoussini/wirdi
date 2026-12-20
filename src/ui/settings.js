@@ -133,11 +133,14 @@ export function SettingsPage({ info }) {
       <section class="block">
         <div class="block-head"><h2>${t('settings.yourData')}</h2></div>
         <p class="note">${t('settings.dataNote')}</p>
-        <div class="pair">
-          <button class="btn ghost" onClick=${save}>${t('backup.save')}</button>
-          <button class="btn ghost" onClick=${restore}>${t('backup.restore')}</button>
-        </div>
-        <p class="note">${t('backup.note')}</p>
+        ${native.canSaveFiles()
+          ? html`
+            <div class="pair">
+              <button class="btn ghost" onClick=${save}>${t('backup.save')}</button>
+              <button class="btn ghost" onClick=${restore}>${t('backup.restore')}</button>
+            </div>
+            <p class="note">${t('backup.note')}</p>`
+          : html`<p class="notice">${t('backup.previewOnly')}</p>`}
       </section>
     <//>
   `;

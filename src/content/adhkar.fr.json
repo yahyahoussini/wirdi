@@ -1,1 +1,735 @@
-{"sections":{},"items":{},"tasbih":{}}
+{
+  "sections": {
+    "wake": {
+      "title": "Au réveil",
+      "when": "Dès votre réveil."
+    },
+    "morning": {
+      "title": "Adhkar du matin",
+      "when": "Après la prière du Fajr, jusqu'au lever du soleil."
+    },
+    "evening": {
+      "title": "Adhkar du soir",
+      "when": "Après la prière de l'Asr, jusqu'au coucher du soleil."
+    },
+    "afterPrayer": {
+      "title": "Après chaque prière",
+      "when": "Juste après le salam de chaque prière obligatoire."
+    },
+    "sleep": {
+      "title": "Avant de dormir",
+      "when": "Au lit, avant de dormir."
+    },
+    "daily": {
+      "title": "Au fil de la journée",
+      "when": "De courtes invocations liées aux gestes du quotidien."
+    },
+    "rizq": {
+      "title": "Subsistance et dette",
+      "when": "À tout moment. La première se dit après Fajr."
+    },
+    "health": {
+      "title": "Santé et guérison",
+      "when": "À tout moment, ou en cas de maladie."
+    },
+    "life": {
+      "title": "Souci, épreuve et décisions",
+      "when": "Quand vous en avez besoin."
+    }
+  },
+  "items": {
+    "wake:wake1": {
+      "title": "Louange au réveil",
+      "meaning": "Louange à Allah, qui nous a rendu la vie après nous avoir fait mourir, et c'est vers Lui qu'est la résurrection.",
+      "ref": "Hisn al-Muslim 1 · Al-Bukhari (Fath al-Bari 11/113), Muslim 4/2083"
+    },
+    "wake:wake2": {
+      "title": "Remercier pour la santé et un nouveau jour",
+      "meaning": "Louange à Allah, qui m'a accordé la santé dans mon corps, m'a rendu mon âme et m'a permis de L'évoquer.",
+      "ref": "Hisn al-Muslim 3 · At-Tirmidhi 5/473; Sahih at-Tirmidhi 3/144"
+    },
+    "morning:kursi": {
+      "title": "Ayat al-Kursi",
+      "meaning": "Allah, il n'y a de divinité que Lui, le Vivant, Celui par qui tout subsiste. Ni somnolence ni sommeil ne Le saisissent. À Lui appartient tout ce qui est dans les cieux et sur la terre. Qui peut intercéder auprès de Lui, sinon avec Sa permission ? Il connaît ce qui est devant eux et ce qui est derrière eux, et ils n'embrassent rien de Sa science, sauf ce qu'Il veut. Son Kursi s'étend sur les cieux et la terre, et leur garde ne Lui coûte aucune peine. Il est le Très Haut, le Très Grand.",
+      "virtue": "Celui qui le dit le matin est protégé des djinns jusqu'au soir, et le soir, jusqu'au matin.",
+      "ref": "Hisn al-Muslim 75 · Coran 2:255. Al-Hakim 1/562; authentifié par al-Albani dans Sahih at-Targhib 1/273"
+    },
+    "morning:quls": {
+      "title": "Al-Ikhlas, Al-Falaq, An-Nas",
+      "meaning": "Dis : Il est Allah, l'Unique ; Allah, le Refuge éternel ; Il n'engendre pas et n'a pas été engendré, et nul n'est égal à Lui. Dis : Je cherche refuge auprès du Seigneur de l'aube contre le mal de ce qu'Il a créé, de l'obscurité quand elle s'installe, de celles qui soufflent sur les nœuds, et de l'envieux quand il envie. Dis : Je cherche refuge auprès du Seigneur des hommes, Roi des hommes, Divinité des hommes, contre le mal du chuchoteur qui se dérobe, qui chuchote dans les cœurs des hommes, parmi les djinns et les hommes.",
+      "virtue": "Trois fois chaque matin et chaque soir ; elles suffisent contre toute chose.",
+      "ref": "Hisn al-Muslim 76 · Coran 112, 113, 114. Abu Dawud 4/322, at-Tirmidhi 5/567; Sahih at-Tirmidhi 3/182"
+    },
+    "morning:asbahna": {
+      "title": "La royauté appartient à Allah",
+      "meaning": "Nous voici au matin, et la royauté appartient à Allah, et la louange est à Allah. Il n'y a de divinité qu'Allah, Seul, sans associé. À Lui la royauté et à Lui la louange, et Il est capable de toute chose. Mon Seigneur, je Te demande le bien de ce jour et de ce qui vient après lui, et je cherche refuge auprès de Toi contre le mal de ce jour et de ce qui vient après lui. Mon Seigneur, je cherche refuge auprès de Toi contre la paresse et les maux de la vieillesse. Mon Seigneur, je cherche refuge auprès de Toi contre un châtiment dans le Feu et un châtiment dans la tombe.",
+      "ref": "Hisn al-Muslim 77 · Muslim 4/2088"
+    },
+    "morning:bika": {
+      "title": "Par Toi nous entrons dans la journée",
+      "meaning": "Ô Allah, c'est par Toi que nous atteignons le matin et par Toi que nous atteignons le soir, par Toi que nous vivons et par Toi que nous mourons, et c'est vers Toi qu'est la résurrection.",
+      "ref": "Hisn al-Muslim 78 · At-Tirmidhi 5/466; Sahih at-Tirmidhi 3/142"
+    },
+    "morning:sayyid": {
+      "title": "Sayyid al-Istighfar, la meilleure façon de demander pardon",
+      "meaning": "Ô Allah, Tu es mon Seigneur ; il n'y a de divinité que Toi. Tu m'as créé et je suis Ton serviteur. Je reste fidèle à Ton pacte et à Ta promesse autant que je le peux. Je cherche refuge auprès de Toi contre le mal de ce que j'ai fait. Je reconnais Ton bienfait envers moi et je reconnais mon péché, alors pardonne-moi, car nul ne pardonne les péchés sinon Toi.",
+      "virtue": "Celui qui le dit avec certitude le matin et meurt ce jour-là, ou le soir et meurt cette nuit-là, entre au Paradis.",
+      "ref": "Hisn al-Muslim 79 · Al-Bukhari 7/150"
+    },
+    "morning:ushhiduka": {
+      "title": "Prendre Allah à témoin",
+      "meaning": "Ô Allah, me voici au matin, je Te prends à témoin, et je prends à témoin les porteurs de Ton Trône, Tes anges et toute Ta création, que Tu es Allah, qu'il n'y a de divinité que Toi, Seul, sans associé, et que Muhammad est Ton serviteur et Ton Messager.",
+      "virtue": "Quatre fois le matin ou le soir : Allah l'affranchit du Feu.",
+      "grade": "Divergence. Hisn al-Muslim le rapporte comme bon ; la page Abu Dawud 5069 sur sunnah.com le classe Da'if, faible (al-Albani)",
+      "ref": "Hisn al-Muslim 80 · Abu Dawud 4/317; chaîne jugée bonne (hasan) par Ibn Baz"
+    },
+    "morning:nima": {
+      "title": "Remercier pour chaque bienfait",
+      "meaning": "Ô Allah, tout bienfait dont je jouis ce matin, moi ou l'une de Tes créatures, vient de Toi Seul, sans associé. À Toi donc toute la louange, et à Toi toute la gratitude.",
+      "virtue": "Dit le matin, il accomplit le remerciement dû pour la journée ; le soir, pour la nuit.",
+      "grade": "Divergence. Hisn al-Muslim le rapporte comme bon ; la page Abu Dawud 5073 sur sunnah.com le classe Da'if, faible (al-Albani)",
+      "ref": "Hisn al-Muslim 81 · Abu Dawud 4/318; chaîne jugée bonne (hasan) par Ibn Baz"
+    },
+    "morning:afini": {
+      "title": "Santé du corps, de l'ouïe et de la vue",
+      "meaning": "Ô Allah, accorde-moi la santé dans mon corps. Ô Allah, accorde-moi la santé dans mon ouïe. Ô Allah, accorde-moi la santé dans ma vue. Il n'y a de divinité que Toi. Ô Allah, je cherche refuge auprès de Toi contre la mécréance et la pauvreté, et je cherche refuge auprès de Toi contre le châtiment de la tombe. Il n'y a de divinité que Toi.",
+      "grade": "Hasan par sa chaîne (al-Albani) sur la page Abu Dawud 5090",
+      "ref": "Hisn al-Muslim 82 · Abu Dawud 4/324, Ahmad 5/42; chaîne jugée bonne (hasan) par Ibn Baz"
+    },
+    "morning:hasbi": {
+      "title": "Allah me suffit",
+      "meaning": "Allah me suffit. Il n'y a de divinité que Lui. C'est en Lui que je place ma confiance, et Il est le Seigneur du Trône immense.",
+      "virtue": "Sept fois matin et soir : Allah lui suffit pour ce qui le préoccupe de ce monde et de l'au-delà.",
+      "grade": "Divergence. Hisn al-Muslim rapporte sa chaîne comme authentique ; la page Abu Dawud 5081 sur sunnah.com classe le hadith Mawdu', inventé (al-Albani). Les mots eux-mêmes viennent du Coran 9:129",
+      "ref": "Hisn al-Muslim 83 · Ibn as-Sunni n° 71, Abu Dawud 4/321"
+    },
+    "morning:afiya": {
+      "title": "Pardon et bien-être",
+      "meaning": "Ô Allah, je Te demande le pardon et le bien-être dans ce monde et dans l'au-delà. Ô Allah, je Te demande le pardon et le bien-être dans ma religion, mes affaires d'ici-bas, ma famille et mes biens. Ô Allah, couvre mes défauts et apaise mes craintes. Ô Allah, protège-moi par devant et par derrière, sur ma droite et sur ma gauche, et au-dessus de moi, et je cherche refuge auprès de Ta grandeur pour ne pas être frappé par-dessous.",
+      "grade": "Sahih (al-Albani) sur la page Abu Dawud 5074",
+      "ref": "Hisn al-Muslim 84 · Abu Dawud, Ibn Majah; Sahih Ibn Majah 2/332"
+    },
+    "morning:alim": {
+      "title": "Refuge contre le mal de l'âme",
+      "meaning": "Ô Allah, Connaisseur de l'invisible et du visible, Créateur des cieux et de la terre, Seigneur et Maître de toute chose, j'atteste qu'il n'y a de divinité que Toi. Je cherche refuge auprès de Toi contre le mal de mon âme, contre le mal de Satan et son appel à Te donner des associés, et contre le fait de me faire du mal à moi-même ou d'en faire à un musulman.",
+      "ref": "Hisn al-Muslim 85 · At-Tirmidhi, Abu Dawud; Sahih at-Tirmidhi 3/142"
+    },
+    "morning:bismillah": {
+      "title": "Au nom d'Allah, rien ne nuit",
+      "meaning": "Au nom d'Allah, avec le nom duquel rien ne peut nuire, ni sur terre ni dans le ciel, et Il est Celui qui entend tout, Celui qui sait tout.",
+      "virtue": "Trois fois le matin et le soir : rien ne lui nuit.",
+      "grade": "Sahih (al-Albani) sur la page Abu Dawud 5088",
+      "ref": "Hisn al-Muslim 86 · Abu Dawud 4/323, at-Tirmidhi 5/465; chaîne jugée bonne (hasan) par Ibn Baz"
+    },
+    "morning:raditu": {
+      "title": "Agréer Allah comme Seigneur",
+      "meaning": "J'agrée Allah comme Seigneur, l'islam comme religion et Muhammad ﷺ comme Prophète.",
+      "virtue": "Trois fois matin et soir : il a droit à ce qu'Allah le satisfasse le Jour de la Résurrection.",
+      "ref": "Hisn al-Muslim 87 · Ahmad 4/337, at-Tirmidhi 5/465; chaîne jugée bonne (hasan) par Ibn Baz"
+    },
+    "morning:hayy": {
+      "title": "Améliore toutes mes affaires",
+      "meaning": "Ô Vivant, ô Toi par qui tout subsiste, par Ta miséricorde je demande secours. Améliore toutes mes affaires, et ne me laisse pas à moi-même, ne serait-ce que le temps d'un clin d'œil.",
+      "ref": "Hisn al-Muslim 88 · Al-Hakim 1/545, authentifié; Sahih at-Targhib 1/273"
+    },
+    "morning:rabbalamin": {
+      "title": "Le bien de ce jour",
+      "meaning": "Nous voici au matin, et la royauté appartient à Allah, Seigneur des mondes. Ô Allah, je Te demande le bien de ce jour : son ouverture, son secours, sa lumière, sa bénédiction et sa guidée, et je cherche refuge auprès de Toi contre le mal qu'il contient et le mal qui vient après lui.",
+      "ref": "Hisn al-Muslim 89 · Abu Dawud 4/322; chaîne jugée bonne (hasan)"
+    },
+    "morning:fitra": {
+      "title": "Sur la voie naturelle de l'islam",
+      "meaning": "Nous voici au matin sur la religion naturelle de l'islam, sur la parole de la foi sincère, sur la religion de notre Prophète Muhammad ﷺ, et sur la voie de notre père Ibrahim, qui était droit, musulman, et n'était pas de ceux qui donnent des associés à Allah.",
+      "ref": "Hisn al-Muslim 90 · Ahmad 3/406; Sahih al-Jami 4/209"
+    },
+    "morning:subhan100": {
+      "title": "Gloire et louange à Allah",
+      "meaning": "Gloire à Allah, et louange à Lui.",
+      "virtue": "Cent fois matin et soir : nul ne vient le Jour de la Résurrection avec mieux, sauf celui qui en a dit autant ou davantage.",
+      "ref": "Hisn al-Muslim 91 · Muslim 4/2071"
+    },
+    "morning:tahlil10": {
+      "title": "Nul ne mérite d'être adoré sauf Allah",
+      "meaning": "Il n'y a de divinité qu'Allah, Seul, sans associé. À Lui la royauté et à Lui la louange, et Il est capable de toute chose.",
+      "virtue": "Dix fois, ou une seule fois en cas de fatigue.",
+      "ref": "Hisn al-Muslim 92 · An-Nasa'i, Amal al-Yawm wal-Laylah n° 24; Sahih at-Targhib 1/272"
+    },
+    "morning:tahlil100": {
+      "title": "Tahlil, cent fois",
+      "meaning": "Il n'y a de divinité qu'Allah, Seul, sans associé. À Lui la royauté et à Lui la louange, et Il est capable de toute chose.",
+      "virtue": "Cent fois par jour : la récompense de l'affranchissement de dix esclaves, cent bonnes actions inscrites, cent péchés effacés, et une protection contre Satan jusqu'au soir.",
+      "ref": "Hisn al-Muslim 93 · Al-Bukhari 4/95, Muslim 4/2071"
+    },
+    "morning:adada": {
+      "title": "Une louange aussi vaste que Sa création",
+      "meaning": "Gloire à Allah et louange à Lui : autant que le nombre de Ses créatures, autant que ce qui Le satisfait, autant que le poids de Son Trône, et autant que l'encre de Ses paroles.",
+      "ref": "Hisn al-Muslim 94 · Muslim 4/2090"
+    },
+    "morning:ilm": {
+      "title": "Savoir utile, bonne subsistance, œuvres acceptées",
+      "meaning": "Ô Allah, je Te demande un savoir utile, une bonne subsistance et des œuvres acceptées.",
+      "grade": "Sahih (Darussalam) sur la page Ibn Majah 925",
+      "ref": "Hisn al-Muslim 95 · Ibn as-Sunni n° 54, Ibn Majah n° 925"
+    },
+    "morning:salawat10": {
+      "title": "Bénédictions sur le Prophète ﷺ",
+      "meaning": "Ô Allah, accorde Tes bénédictions et Ta paix à notre Prophète Muhammad.",
+      "virtue": "Dix fois matin et soir.",
+      "ref": "Hisn al-Muslim 98 · At-Tabarani; Sahih at-Targhib 1/273"
+    },
+    "evening:kursi": {
+      "title": "Ayat al-Kursi",
+      "meaning": "Allah, il n'y a de divinité que Lui, le Vivant, Celui par qui tout subsiste. Ni somnolence ni sommeil ne Le saisissent. À Lui appartient tout ce qui est dans les cieux et sur la terre. Qui peut intercéder auprès de Lui, sinon avec Sa permission ? Il connaît ce qui est devant eux et ce qui est derrière eux, et ils n'embrassent rien de Sa science, sauf ce qu'Il veut. Son Kursi s'étend sur les cieux et la terre, et leur garde ne Lui coûte aucune peine. Il est le Très Haut, le Très Grand.",
+      "virtue": "Celui qui le dit le matin est protégé des djinns jusqu'au soir, et le soir, jusqu'au matin.",
+      "ref": "Hisn al-Muslim 75 · Coran 2:255. Al-Hakim 1/562; authentifié par al-Albani dans Sahih at-Targhib 1/273"
+    },
+    "evening:quls": {
+      "title": "Al-Ikhlas, Al-Falaq, An-Nas",
+      "meaning": "Dis : Il est Allah, l'Unique ; Allah, le Refuge éternel ; Il n'engendre pas et n'a pas été engendré, et nul n'est égal à Lui. Dis : Je cherche refuge auprès du Seigneur de l'aube contre le mal de ce qu'Il a créé, de l'obscurité quand elle s'installe, de celles qui soufflent sur les nœuds, et de l'envieux quand il envie. Dis : Je cherche refuge auprès du Seigneur des hommes, Roi des hommes, Divinité des hommes, contre le mal du chuchoteur qui se dérobe, qui chuchote dans les cœurs des hommes, parmi les djinns et les hommes.",
+      "virtue": "Trois fois chaque matin et chaque soir ; elles suffisent contre toute chose.",
+      "ref": "Hisn al-Muslim 76 · Coran 112, 113, 114. Abu Dawud 4/322, at-Tirmidhi 5/567; Sahih at-Tirmidhi 3/182"
+    },
+    "evening:asbahna": {
+      "title": "La royauté appartient à Allah",
+      "meaning": "Nous voici au soir, et la royauté appartient à Allah, et la louange est à Allah. Il n'y a de divinité qu'Allah, Seul, sans associé. À Lui la royauté et à Lui la louange, et Il est capable de toute chose. Mon Seigneur, je Te demande le bien de cette nuit et de ce qui vient après elle, et je cherche refuge auprès de Toi contre le mal de cette nuit et de ce qui vient après elle. Mon Seigneur, je cherche refuge auprès de Toi contre la paresse et les maux de la vieillesse. Mon Seigneur, je cherche refuge auprès de Toi contre un châtiment dans le Feu et un châtiment dans la tombe.",
+      "ref": "Hisn al-Muslim 77 · Muslim 4/2088"
+    },
+    "evening:bika": {
+      "title": "Par Toi nous entrons dans la journée",
+      "meaning": "Ô Allah, c'est par Toi que nous atteignons le soir et par Toi que nous atteignons le matin, par Toi que nous vivons et par Toi que nous mourons, et c'est vers Toi qu'est le retour final.",
+      "ref": "Hisn al-Muslim 78 · At-Tirmidhi 5/466; Sahih at-Tirmidhi 3/142"
+    },
+    "evening:sayyid": {
+      "title": "Sayyid al-Istighfar, la meilleure façon de demander pardon",
+      "meaning": "Ô Allah, Tu es mon Seigneur ; il n'y a de divinité que Toi. Tu m'as créé et je suis Ton serviteur. Je reste fidèle à Ton pacte et à Ta promesse autant que je le peux. Je cherche refuge auprès de Toi contre le mal de ce que j'ai fait. Je reconnais Ton bienfait envers moi et je reconnais mon péché, alors pardonne-moi, car nul ne pardonne les péchés sinon Toi.",
+      "virtue": "Celui qui le dit avec certitude le matin et meurt ce jour-là, ou le soir et meurt cette nuit-là, entre au Paradis.",
+      "ref": "Hisn al-Muslim 79 · Al-Bukhari 7/150"
+    },
+    "evening:ushhiduka": {
+      "title": "Prendre Allah à témoin",
+      "meaning": "Ô Allah, me voici au soir, je Te prends à témoin, et je prends à témoin les porteurs de Ton Trône, Tes anges et toute Ta création, que Tu es Allah, qu'il n'y a de divinité que Toi, Seul, sans associé, et que Muhammad est Ton serviteur et Ton Messager.",
+      "virtue": "Quatre fois le matin ou le soir : Allah l'affranchit du Feu.",
+      "grade": "Divergence. Hisn al-Muslim le rapporte comme bon ; la page Abu Dawud 5069 sur sunnah.com le classe Da'if, faible (al-Albani)",
+      "ref": "Hisn al-Muslim 80 · Abu Dawud 4/317; chaîne jugée bonne (hasan) par Ibn Baz"
+    },
+    "evening:nima": {
+      "title": "Remercier pour chaque bienfait",
+      "meaning": "Ô Allah, tout bienfait dont je jouis ce soir, moi ou l'une de Tes créatures, vient de Toi Seul, sans associé. À Toi donc toute la louange, et à Toi toute la gratitude.",
+      "virtue": "Dit le matin, il accomplit le remerciement dû pour la journée ; le soir, pour la nuit.",
+      "grade": "Divergence. Hisn al-Muslim le rapporte comme bon ; la page Abu Dawud 5073 sur sunnah.com le classe Da'if, faible (al-Albani)",
+      "ref": "Hisn al-Muslim 81 · Abu Dawud 4/318; chaîne jugée bonne (hasan) par Ibn Baz"
+    },
+    "evening:afini": {
+      "title": "Santé du corps, de l'ouïe et de la vue",
+      "meaning": "Ô Allah, accorde-moi la santé dans mon corps. Ô Allah, accorde-moi la santé dans mon ouïe. Ô Allah, accorde-moi la santé dans ma vue. Il n'y a de divinité que Toi. Ô Allah, je cherche refuge auprès de Toi contre la mécréance et la pauvreté, et je cherche refuge auprès de Toi contre le châtiment de la tombe. Il n'y a de divinité que Toi.",
+      "grade": "Hasan par sa chaîne (al-Albani) sur la page Abu Dawud 5090",
+      "ref": "Hisn al-Muslim 82 · Abu Dawud 4/324, Ahmad 5/42; chaîne jugée bonne (hasan) par Ibn Baz"
+    },
+    "evening:hasbi": {
+      "title": "Allah me suffit",
+      "meaning": "Allah me suffit. Il n'y a de divinité que Lui. C'est en Lui que je place ma confiance, et Il est le Seigneur du Trône immense.",
+      "virtue": "Sept fois matin et soir : Allah lui suffit pour ce qui le préoccupe de ce monde et de l'au-delà.",
+      "grade": "Divergence. Hisn al-Muslim rapporte sa chaîne comme authentique ; la page Abu Dawud 5081 sur sunnah.com classe le hadith Mawdu', inventé (al-Albani). Les mots eux-mêmes viennent du Coran 9:129",
+      "ref": "Hisn al-Muslim 83 · Ibn as-Sunni n° 71, Abu Dawud 4/321"
+    },
+    "evening:afiya": {
+      "title": "Pardon et bien-être",
+      "meaning": "Ô Allah, je Te demande le pardon et le bien-être dans ce monde et dans l'au-delà. Ô Allah, je Te demande le pardon et le bien-être dans ma religion, mes affaires d'ici-bas, ma famille et mes biens. Ô Allah, couvre mes défauts et apaise mes craintes. Ô Allah, protège-moi par devant et par derrière, sur ma droite et sur ma gauche, et au-dessus de moi, et je cherche refuge auprès de Ta grandeur pour ne pas être frappé par-dessous.",
+      "grade": "Sahih (al-Albani) sur la page Abu Dawud 5074",
+      "ref": "Hisn al-Muslim 84 · Abu Dawud, Ibn Majah; Sahih Ibn Majah 2/332"
+    },
+    "evening:alim": {
+      "title": "Refuge contre le mal de l'âme",
+      "meaning": "Ô Allah, Connaisseur de l'invisible et du visible, Créateur des cieux et de la terre, Seigneur et Maître de toute chose, j'atteste qu'il n'y a de divinité que Toi. Je cherche refuge auprès de Toi contre le mal de mon âme, contre le mal de Satan et son appel à Te donner des associés, et contre le fait de me faire du mal à moi-même ou d'en faire à un musulman.",
+      "ref": "Hisn al-Muslim 85 · At-Tirmidhi, Abu Dawud; Sahih at-Tirmidhi 3/142"
+    },
+    "evening:bismillah": {
+      "title": "Au nom d'Allah, rien ne nuit",
+      "meaning": "Au nom d'Allah, avec le nom duquel rien ne peut nuire, ni sur terre ni dans le ciel, et Il est Celui qui entend tout, Celui qui sait tout.",
+      "virtue": "Trois fois le matin et le soir : rien ne lui nuit.",
+      "grade": "Sahih (al-Albani) sur la page Abu Dawud 5088",
+      "ref": "Hisn al-Muslim 86 · Abu Dawud 4/323, at-Tirmidhi 5/465; chaîne jugée bonne (hasan) par Ibn Baz"
+    },
+    "evening:raditu": {
+      "title": "Agréer Allah comme Seigneur",
+      "meaning": "J'agrée Allah comme Seigneur, l'islam comme religion et Muhammad ﷺ comme Prophète.",
+      "virtue": "Trois fois matin et soir : il a droit à ce qu'Allah le satisfasse le Jour de la Résurrection.",
+      "ref": "Hisn al-Muslim 87 · Ahmad 4/337, at-Tirmidhi 5/465; chaîne jugée bonne (hasan) par Ibn Baz"
+    },
+    "evening:hayy": {
+      "title": "Améliore toutes mes affaires",
+      "meaning": "Ô Vivant, ô Toi par qui tout subsiste, par Ta miséricorde je demande secours. Améliore toutes mes affaires, et ne me laisse pas à moi-même, ne serait-ce que le temps d'un clin d'œil.",
+      "ref": "Hisn al-Muslim 88 · Al-Hakim 1/545, authentifié; Sahih at-Targhib 1/273"
+    },
+    "evening:rabbalamin": {
+      "title": "Le bien de ce jour",
+      "meaning": "Nous voici au soir, et la royauté appartient à Allah, Seigneur des mondes. Ô Allah, je Te demande le bien de cette nuit : son ouverture, son secours, sa lumière, sa bénédiction et sa guidée, et je cherche refuge auprès de Toi contre le mal qu'elle contient et le mal qui vient après elle.",
+      "ref": "Hisn al-Muslim 89 · Abu Dawud 4/322; chaîne jugée bonne (hasan)"
+    },
+    "evening:fitra": {
+      "title": "Sur la voie naturelle de l'islam",
+      "meaning": "Nous voici au soir sur la religion naturelle de l'islam, sur la parole de la foi sincère, sur la religion de notre Prophète Muhammad ﷺ, et sur la voie de notre père Ibrahim, qui était droit, musulman, et n'était pas de ceux qui donnent des associés à Allah.",
+      "ref": "Hisn al-Muslim 90 · Ahmad 3/406; Sahih al-Jami 4/209"
+    },
+    "evening:subhan100": {
+      "title": "Gloire et louange à Allah",
+      "meaning": "Gloire à Allah, et louange à Lui.",
+      "virtue": "Cent fois matin et soir : nul ne vient le Jour de la Résurrection avec mieux, sauf celui qui en a dit autant ou davantage.",
+      "ref": "Hisn al-Muslim 91 · Muslim 4/2071"
+    },
+    "evening:tahlil10": {
+      "title": "Nul ne mérite d'être adoré sauf Allah",
+      "meaning": "Il n'y a de divinité qu'Allah, Seul, sans associé. À Lui la royauté et à Lui la louange, et Il est capable de toute chose.",
+      "virtue": "Dix fois, ou une seule fois en cas de fatigue.",
+      "ref": "Hisn al-Muslim 92 · An-Nasa'i, Amal al-Yawm wal-Laylah n° 24; Sahih at-Targhib 1/272"
+    },
+    "evening:kalimat": {
+      "title": "Refuge auprès des paroles parfaites d'Allah",
+      "meaning": "Je cherche refuge auprès des paroles parfaites d'Allah contre le mal de ce qu'Il a créé.",
+      "virtue": "Trois fois le soir : aucune piqûre ne lui nuit cette nuit-là.",
+      "ref": "Hisn al-Muslim 97 · Ahmad 2/290, an-Nasa'i, Sahih at-Tirmidhi 3/187"
+    },
+    "evening:salawat10": {
+      "title": "Bénédictions sur le Prophète ﷺ",
+      "meaning": "Ô Allah, accorde Tes bénédictions et Ta paix à notre Prophète Muhammad.",
+      "virtue": "Dix fois matin et soir.",
+      "ref": "Hisn al-Muslim 98 · At-Tabarani; Sahih at-Targhib 1/273"
+    },
+    "afterPrayer:ap-istighfar": {
+      "title": "Demander pardon",
+      "meaning": "Je demande pardon à Allah.",
+      "ref": "Hisn al-Muslim 66 · Muslim 1/414"
+    },
+    "afterPrayer:ap-salam": {
+      "title": "Tu es la Paix",
+      "meaning": "Ô Allah, Tu es la Paix et de Toi vient la paix. Béni sois-Tu, ô Détenteur de la majesté et de l'honneur.",
+      "ref": "Hisn al-Muslim 66 · Muslim 1/414"
+    },
+    "afterPrayer:ap-mani": {
+      "title": "Nul ne peut retenir ce que Tu donnes",
+      "meaning": "Il n'y a de divinité qu'Allah, Seul, sans associé. À Lui la royauté et à Lui la louange, et Il est capable de toute chose. Ô Allah, nul ne peut retenir ce que Tu donnes et nul ne peut donner ce que Tu retiens, et la richesse des riches ne leur sert à rien face à Toi.",
+      "ref": "Hisn al-Muslim 67 · Al-Bukhari 1/255, Muslim 1/414"
+    },
+    "afterPrayer:ap-mukhlisin": {
+      "title": "Lui vouer un culte sincère",
+      "meaning": "Il n'y a de divinité qu'Allah, Seul, sans associé. À Lui la royauté et à Lui la louange, et Il est capable de toute chose. Il n'y a de puissance ni de force qu'en Allah. Il n'y a de divinité qu'Allah, et nous n'adorons que Lui. À Lui le bienfait, à Lui la grâce, et à Lui le bel éloge. Il n'y a de divinité qu'Allah ; nous Lui vouons un culte sincère, même si cela déplaît aux mécréants.",
+      "ref": "Hisn al-Muslim 68 · Muslim 1/415"
+    },
+    "afterPrayer:ap-subhan": {
+      "title": "Subhan Allah",
+      "meaning": "Gloire à Allah.",
+      "virtue": "Celui qui dit ces paroles après chaque prière est pardonné, même si ses péchés sont comme l'écume de la mer.",
+      "ref": "Hisn al-Muslim 69 · Muslim 1/418"
+    },
+    "afterPrayer:ap-hamd": {
+      "title": "Al-hamdu lillah",
+      "meaning": "Louange à Allah.",
+      "ref": "Hisn al-Muslim 69 · Muslim 1/418"
+    },
+    "afterPrayer:ap-akbar": {
+      "title": "Allahu akbar",
+      "meaning": "Allah est le Plus Grand.",
+      "ref": "Hisn al-Muslim 69 · Muslim 1/418"
+    },
+    "afterPrayer:ap-tahlil": {
+      "title": "Compléter la centaine",
+      "meaning": "Il n'y a de divinité qu'Allah, Seul, sans associé. À Lui la royauté et à Lui la louange, et Il est capable de toute chose.",
+      "ref": "Hisn al-Muslim 69 · Muslim 1/418"
+    },
+    "afterPrayer:ap-kursi": {
+      "title": "Ayat al-Kursi",
+      "meaning": "Allah, il n'y a de divinité que Lui, le Vivant, Celui par qui tout subsiste. (Coran 2:255, sens complet dans les adhkar du matin.)",
+      "virtue": "Celui qui le récite après chaque prière, rien ne le sépare du Paradis sinon la mort.",
+      "ref": "Hisn al-Muslim 71 · Coran 2:255. An-Nasa'i, Amal al-Yawm wal-Laylah n° 100; Sahih al-Jami 5/339"
+    },
+    "afterPrayer:ap-quls": {
+      "title": "Al-Ikhlas, Al-Falaq, An-Nas",
+      "meaning": "Les trois dernières sourates du Coran (sens dans les adhkar du matin).",
+      "note": "Une fois après chaque prière. Trois fois après Fajr et Maghrib.",
+      "ref": "Hisn al-Muslim 76 · Coran 112, 113, 114. Abu Dawud 2/86, an-Nasa'i 3/68; Sahih at-Tirmidhi 2/8"
+    },
+    "afterPrayer:ap-yuhyi": {
+      "title": "Il donne la vie et donne la mort",
+      "meaning": "Il n'y a de divinité qu'Allah, Seul, sans associé. À Lui la royauté et à Lui la louange. Il donne la vie et donne la mort, et Il est capable de toute chose.",
+      "note": "Dix fois, après Fajr et après Maghrib seulement.",
+      "ref": "Hisn al-Muslim 72 · At-Tirmidhi 5/515, Ahmad 4/227"
+    },
+    "afterPrayer:ap-ilm": {
+      "title": "Savoir utile, bonne subsistance, œuvres acceptées",
+      "meaning": "Ô Allah, je Te demande un savoir utile, une bonne subsistance et des œuvres acceptées.",
+      "note": "Après le salam du Fajr seulement.",
+      "grade": "Sahih (Darussalam) sur la page Ibn Majah 925",
+      "ref": "Hisn al-Muslim 95 · Ibn Majah n° 925"
+    },
+    "sleep:sl-quls": {
+      "title": "Al-Ikhlas, Al-Falaq, An-Nas",
+      "meaning": "Les trois dernières sourates du Coran (sens dans les adhkar du matin).",
+      "note": "Joignez vos mains en coupe, soufflez légèrement dedans, récitez les trois sourates, puis passez les mains sur votre tête, votre visage et votre corps. Faites cela trois fois.",
+      "ref": "Hisn al-Muslim 76 · Coran 112, 113, 114. Al-Bukhari (Fath al-Bari 9/62), Muslim 4/1723"
+    },
+    "sleep:sl-kursi": {
+      "title": "Ayat al-Kursi",
+      "meaning": "Allah, il n'y a de divinité que Lui, le Vivant, Celui par qui tout subsiste. (Coran 2:255, sens complet dans les adhkar du matin.)",
+      "virtue": "Un gardien de la part d'Allah reste auprès de lui et aucun diable ne l'approche jusqu'au matin.",
+      "ref": "Hisn al-Muslim 100 · Coran 2:255. Al-Bukhari (Fath al-Bari 4/487)"
+    },
+    "sleep:sl-baqara": {
+      "title": "Les deux derniers versets d'Al-Baqarah",
+      "meaning": "Le Messager croit en ce qu'on a fait descendre vers lui de la part de son Seigneur, et les croyants aussi. Chacun croit en Allah, en Ses anges, en Ses livres et en Ses messagers : \"Nous ne faisons de distinction entre aucun de Ses messagers.\" Ils disent : \"Nous entendons et nous obéissons. Ton pardon, notre Seigneur ; c'est vers Toi qu'est le retour.\" Allah ne charge aucune âme au-delà de sa capacité. À elle ce qu'elle a acquis, et contre elle ce qu'elle a acquis. \"Notre Seigneur, ne nous tiens pas rigueur si nous oublions ou si nous nous trompons. Notre Seigneur, ne nous charge pas d'un fardeau comme celui dont Tu as chargé ceux qui étaient avant nous. Notre Seigneur, ne nous impose pas ce que nous ne pouvons pas supporter. Efface nos fautes, pardonne-nous et fais-nous miséricorde. Tu es notre Protecteur, alors secours-nous contre le peuple mécréant.\"",
+      "virtue": "Celui qui les récite la nuit, ils lui suffisent.",
+      "ref": "Hisn al-Muslim 101 · Coran 2:285-286. Al-Bukhari (Fath al-Bari 9/94), Muslim 1/554"
+    },
+    "sleep:sl-janbi": {
+      "title": "En Ton nom je me couche",
+      "meaning": "En Ton nom, mon Seigneur, je pose mon flanc, et par Toi je le relève. Si Tu retiens mon âme, fais-lui miséricorde, et si Tu la renvoies, protège-la comme Tu protèges Tes serviteurs pieux.",
+      "ref": "Hisn al-Muslim 102 · Al-Bukhari 11/126, Muslim 4/2084"
+    },
+    "sleep:sl-khalaqta": {
+      "title": "Tu as créé mon âme",
+      "meaning": "Ô Allah, Tu as créé mon âme et c'est Toi qui la reprends. Sa mort et sa vie T'appartiennent. Si Tu la maintiens en vie, protège-la, et si Tu la fais mourir, pardonne-lui. Ô Allah, je Te demande le bien-être.",
+      "ref": "Hisn al-Muslim 103 · Muslim 4/2083, Ahmad 2/79"
+    },
+    "sleep:sl-qini": {
+      "title": "Préserve-moi le Jour de la Résurrection",
+      "meaning": "Ô Allah, préserve-moi de Ton châtiment le jour où Tu ressusciteras Tes serviteurs.",
+      "note": "Se dit avec la main droite sous la joue.",
+      "ref": "Hisn al-Muslim 104 · Abu Dawud 4/311; Sahih at-Tirmidhi 3/143"
+    },
+    "sleep:sl-amutu": {
+      "title": "En Ton nom je meurs et je vis",
+      "meaning": "En Ton nom, ô Allah, je meurs et je vis.",
+      "ref": "Hisn al-Muslim 105 · Al-Bukhari (Fath al-Bari 11/113), Muslim 4/2083"
+    },
+    "sleep:sl-subhan": {
+      "title": "Subhan Allah",
+      "meaning": "Gloire à Allah.",
+      "ref": "Hisn al-Muslim 106 · Al-Bukhari (Fath al-Bari 7/71), Muslim 4/2091"
+    },
+    "sleep:sl-hamd": {
+      "title": "Al-hamdu lillah",
+      "meaning": "Louange à Allah.",
+      "ref": "Hisn al-Muslim 106 · Al-Bukhari (Fath al-Bari 7/71), Muslim 4/2091"
+    },
+    "sleep:sl-akbar": {
+      "title": "Allahu akbar",
+      "meaning": "Allah est le Plus Grand.",
+      "ref": "Hisn al-Muslim 106 · Al-Bukhari (Fath al-Bari 7/71), Muslim 4/2091"
+    },
+    "sleep:sl-dayn": {
+      "title": "Acquitte notre dette et délivre-nous de la pauvreté",
+      "meaning": "Ô Allah, Seigneur des sept cieux et Seigneur de la terre, Seigneur du Trône immense, notre Seigneur et Seigneur de toute chose, Toi qui fends la graine et le noyau de datte, Toi qui as révélé la Torah, l'Évangile et le Discernement : je cherche refuge auprès de Toi contre le mal de toute chose que Tu tiens par le toupet. Ô Allah, Tu es le Premier, rien n'est avant Toi. Tu es le Dernier, rien n'est après Toi. Tu es l'Apparent, rien n'est au-dessus de Toi. Tu es le Caché, rien n'est au-delà de Toi. Acquitte pour nous notre dette et enrichis-nous pour nous délivrer de la pauvreté.",
+      "ref": "Hisn al-Muslim 107 · Muslim 4/2084"
+    },
+    "sleep:sl-atamana": {
+      "title": "Remercier pour la nourriture, la boisson et l'abri",
+      "meaning": "Louange à Allah, qui nous a nourris et abreuvés, qui a pourvu à nos besoins et nous a abrités. Combien n'ont personne pour pourvoir à leurs besoins ni personne pour les abriter.",
+      "ref": "Hisn al-Muslim 108 · Muslim 4/2085"
+    },
+    "sleep:sl-alim": {
+      "title": "Refuge contre le mal de l'âme",
+      "meaning": "Ô Allah, Connaisseur de l'invisible et du visible, Créateur des cieux et de la terre, Seigneur et Maître de toute chose, j'atteste qu'il n'y a de divinité que Toi. Je cherche refuge auprès de Toi contre le mal de mon âme, contre le mal de Satan et son appel à Te donner des associés, et contre le fait de me faire du mal à moi-même ou d'en faire à un musulman.",
+      "ref": "Hisn al-Muslim 109 · Abu Dawud 4/317; Sahih at-Tirmidhi 3/142"
+    },
+    "sleep:sl-aslamtu": {
+      "title": "Je me soumets à Toi",
+      "meaning": "Ô Allah, je me soumets à Toi, je Te confie mon affaire, je tourne mon visage vers Toi et j'appuie mon dos sur Toi, par espoir en Toi et par crainte de Toi. Il n'y a ni refuge ni échappatoire contre Toi, sinon auprès de Toi. Je crois en Ton Livre que Tu as fait descendre et en Ton Prophète que Tu as envoyé.",
+      "virtue": "Celui qui le dit et meurt cette nuit-là meurt sur la foi naturelle.",
+      "note": "Faites vos ablutions, couchez-vous sur le côté droit, et que ces mots soient vos dernières paroles.",
+      "ref": "Hisn al-Muslim 111 · Al-Bukhari (Fath al-Bari 11/113), Muslim 4/2081"
+    },
+    "daily:d-khala-in": {
+      "title": "En entrant aux toilettes",
+      "meaning": "Au nom d'Allah. Ô Allah, je cherche refuge auprès de Toi contre les démons mâles et femelles.",
+      "ref": "Hisn al-Muslim 10 · Al-Bukhari 1/45, Muslim 1/283"
+    },
+    "daily:d-khala-out": {
+      "title": "En sortant des toilettes",
+      "meaning": "Je Te demande pardon.",
+      "ref": "Hisn al-Muslim 11 · Abu Dawud, Ibn Majah, at-Tirmidhi"
+    },
+    "daily:d-wudu": {
+      "title": "Après les ablutions",
+      "meaning": "J'atteste qu'il n'y a de divinité qu'Allah, Seul, sans associé, et j'atteste que Muhammad est Son serviteur et Son Messager.",
+      "ref": "Hisn al-Muslim 13 · Muslim 1/209"
+    },
+    "daily:d-wudu2": {
+      "title": "Après les ablutions, suite",
+      "meaning": "Ô Allah, fais que je sois de ceux qui reviennent à Toi repentants, et fais que je sois de ceux qui se purifient.",
+      "ref": "Hisn al-Muslim 14 · At-Tirmidhi 1/78; Sahih at-Tirmidhi 1/18"
+    },
+    "daily:d-out": {
+      "title": "En sortant de chez soi",
+      "meaning": "Au nom d'Allah. Je place ma confiance en Allah. Il n'y a de puissance ni de force qu'en Allah.",
+      "ref": "Hisn al-Muslim 16 · Abu Dawud 4/325, at-Tirmidhi 5/490; Sahih at-Tirmidhi 3/151"
+    },
+    "daily:d-out2": {
+      "title": "En sortant de chez soi, suite",
+      "meaning": "Ô Allah, je cherche refuge auprès de Toi contre le fait de m'égarer ou d'être égaré, de trébucher ou d'être poussé à trébucher, de faire du tort ou de subir un tort, d'agir de façon insensée ou d'être traité de façon insensée.",
+      "ref": "Hisn al-Muslim 17 · Abu Dawud, Ibn Majah, an-Nasa'i, at-Tirmidhi; Sahih at-Tirmidhi 3/152"
+    },
+    "daily:d-in": {
+      "title": "En entrant chez soi",
+      "meaning": "Au nom d'Allah nous entrons, au nom d'Allah nous sortons, et c'est en Allah, notre Seigneur, que nous plaçons notre confiance.",
+      "note": "Puis saluez votre famille par le salam.",
+      "grade": "Da'if, faible (al-Albani) sur la page Abu Dawud 5096",
+      "ref": "Hisn al-Muslim 18 · Abu Dawud 4/325"
+    },
+    "daily:d-masjid-in": {
+      "title": "En entrant à la mosquée",
+      "meaning": "Je cherche refuge auprès d'Allah l'Immense, auprès de Son noble Visage et de Son autorité éternelle, contre Satan le maudit. Au nom d'Allah, et que les bénédictions et la paix soient sur le Messager d'Allah. Ô Allah, ouvre-moi les portes de Ta miséricorde.",
+      "note": "Entrez du pied droit.",
+      "ref": "Hisn al-Muslim 20 · Abu Dawud (Sahih al-Jami n° 4591), Ibn as-Sunni n° 88, Muslim 1/494"
+    },
+    "daily:d-masjid-out": {
+      "title": "En sortant de la mosquée",
+      "meaning": "Au nom d'Allah, et que les bénédictions et la paix soient sur le Messager d'Allah. Ô Allah, je Te demande de Ta grâce. Ô Allah, protège-moi de Satan le maudit.",
+      "note": "Sortez du pied gauche.",
+      "ref": "Hisn al-Muslim 21 · Abu Dawud, Ibn as-Sunni, Muslim 1/494"
+    },
+    "daily:d-adhan": {
+      "title": "Après l'adhan",
+      "meaning": "Ô Allah, Seigneur de cet appel parfait et de la prière qui va être accomplie, accorde à Muhammad le moyen d'accès et l'excellence, et élève-le à la station louable que Tu lui as promise.",
+      "note": "Répétez d'abord ce que dit le muezzin, puis priez sur le Prophète ﷺ, puis dites ceci.",
+      "ref": "Hisn al-Muslim 25 · Al-Bukhari 1/152"
+    },
+    "daily:d-eat": {
+      "title": "Avant de manger",
+      "meaning": "Au nom d'Allah.",
+      "note": "Si vous oubliez au début, dites : Bismillahi fi awwalihi wa akhirihi (au nom d'Allah à son début et à sa fin).",
+      "ref": "Hisn al-Muslim 178 · Abu Dawud 3/347, at-Tirmidhi 4/288; Sahih at-Tirmidhi 2/167"
+    },
+    "daily:d-ate": {
+      "title": "Après avoir mangé",
+      "meaning": "Louange à Allah, qui m'a nourri de ceci et me l'a accordé, sans puissance ni force de ma part.",
+      "ref": "Hisn al-Muslim 180 · At-Tirmidhi, Abu Dawud, Ibn Majah; Sahih at-Tirmidhi 3/159"
+    },
+    "daily:d-ride": {
+      "title": "En montant en voiture ou dans un autre transport",
+      "meaning": "Au nom d'Allah, et louange à Allah. Gloire à Celui qui a mis ceci à notre service, alors que nous n'en aurions pas été capables par nous-mêmes, et c'est vers notre Seigneur que nous retournerons. Louange à Allah (trois fois). Allah est le Plus Grand (trois fois). Gloire à Toi, ô Allah. Je me suis fait du tort à moi-même, alors pardonne-moi, car nul ne pardonne les péchés sinon Toi.",
+      "ref": "Hisn al-Muslim 206 · Abu Dawud 3/34, at-Tirmidhi 5/501; Sahih at-Tirmidhi 3/156"
+    },
+    "daily:d-majlis": {
+      "title": "À la fin d'une réunion ou d'une assemblée",
+      "meaning": "Gloire et louange à Toi, ô Allah. J'atteste qu'il n'y a de divinité que Toi. Je Te demande pardon et je me repens à Toi.",
+      "ref": "Hisn al-Muslim 196 · Abu Dawud, Ibn Majah, at-Tirmidhi, an-Nasa'i; Sahih at-Tirmidhi 3/153"
+    },
+    "rizq:r-ilm": {
+      "title": "Bonne subsistance, chaque matin",
+      "meaning": "Ô Allah, je Te demande un savoir utile, une bonne subsistance et des œuvres acceptées.",
+      "note": "Se dit après le salam du Fajr.",
+      "grade": "Sahih (Darussalam) sur la page Ibn Majah 925",
+      "ref": "Hisn al-Muslim 95 · Ibn Majah n° 925"
+    },
+    "rizq:r-halal": {
+      "title": "Se suffire du licite, sans avoir besoin d'autrui",
+      "meaning": "Ô Allah, fais que ce que Tu as rendu licite me suffise au lieu de ce que Tu as interdit, et par Ta grâce, fais que je puisse me passer de tout autre que Toi.",
+      "virtue": "Enseigné à celui qui est endetté : même une dette comme une montagne, Allah l'acquitterait.",
+      "grade": "Hasan (Darussalam) sur la page Tirmidhi 3563",
+      "ref": "Hisn al-Muslim 136 · At-Tirmidhi 5/560 (n° 3563)"
+    },
+    "rizq:r-hamm": {
+      "title": "Refuge contre le souci, la dette et la domination",
+      "meaning": "Ô Allah, je cherche refuge auprès de Toi contre le souci et la tristesse, contre l'incapacité et la paresse, contre l'avarice et la lâcheté, contre le poids de la dette et contre la domination des hommes.",
+      "ref": "Hisn al-Muslim 137 · Al-Bukhari 7/158. Se lit aussi dans Sahih al-Bukhari 6369, avec deux mots dans l'autre ordre"
+    },
+    "rizq:r-ghina": {
+      "title": "Guidée, piété, chasteté et de quoi se suffire",
+      "meaning": "Ô Allah, je Te demande la guidée, la piété, la chasteté et de quoi me suffire.",
+      "ref": "Sahih Muslim 2721"
+    },
+    "rizq:r-warzuqni": {
+      "title": "Pardonne-moi, guide-moi, donne-moi la santé et accorde-moi ma subsistance",
+      "meaning": "Ô Allah, pardonne-moi, fais-moi miséricorde, guide-moi, accorde-moi le bien-être et accorde-moi ma subsistance.",
+      "virtue": "Ces paroles réunissent le bien de ce monde et de l'au-delà.",
+      "ref": "Hisn al-Muslim 263 · Muslim 4/2073"
+    },
+    "rizq:r-dayn": {
+      "title": "Acquitte notre dette et délivre-nous de la pauvreté",
+      "meaning": "Ô Allah, Seigneur des sept cieux et Seigneur de la terre, Seigneur du Trône immense, notre Seigneur et Seigneur de toute chose, Toi qui fends la graine et le noyau de datte, Toi qui as révélé la Torah, l'Évangile et le Discernement : je cherche refuge auprès de Toi contre le mal de toute chose que Tu tiens par le toupet. Ô Allah, Tu es le Premier, rien n'est avant Toi. Tu es le Dernier, rien n'est après Toi. Tu es l'Apparent, rien n'est au-dessus de Toi. Tu es le Caché, rien n'est au-delà de Toi. Acquitte pour nous notre dette et enrichis-nous pour nous délivrer de la pauvreté.",
+      "note": "Se dit au moment de se coucher.",
+      "ref": "Hisn al-Muslim 107 · Muslim 4/2084"
+    },
+    "rizq:r-musa": {
+      "title": "L'invocation de Musa dans le besoin",
+      "meaning": "Mon Seigneur, j'ai besoin de tout bien que Tu fais descendre vers moi.",
+      "ref": "Coran 28:24"
+    },
+    "rizq:r-nuh": {
+      "title": "L'istighfar apporte la subsistance",
+      "meaning": "J'ai dit : Demandez pardon à votre Seigneur, car Il est grand Pardonneur. Il enverra sur vous la pluie en abondance, vous accordera un surcroît de biens et d'enfants, et vous donnera des jardins et des rivières.",
+      "note": "C'est le fondement coranique du fait de demander souvent pardon quand on recherche la subsistance. Utilisez le compteur pour l'istighfar.",
+      "ref": "Coran 71:10-12"
+    },
+    "health:h-afini": {
+      "title": "Santé du corps, de l'ouïe et de la vue",
+      "meaning": "Ô Allah, accorde-moi la santé dans mon corps. Ô Allah, accorde-moi la santé dans mon ouïe. Ô Allah, accorde-moi la santé dans ma vue. Il n'y a de divinité que Toi. Ô Allah, je cherche refuge auprès de Toi contre la mécréance et la pauvreté, et je cherche refuge auprès de Toi contre le châtiment de la tombe. Il n'y a de divinité que Toi.",
+      "note": "Trois fois chaque matin et chaque soir.",
+      "ref": "Hisn al-Muslim 82 · Abu Dawud 4/324, Ahmad 5/42; chaîne jugée bonne (hasan) par Ibn Baz"
+    },
+    "health:h-afiya": {
+      "title": "Pardon et bien-être",
+      "meaning": "Ô Allah, je Te demande le pardon et le bien-être dans ce monde et dans l'au-delà. Ô Allah, je Te demande le pardon et le bien-être dans ma religion, mes affaires d'ici-bas, ma famille et mes biens. Ô Allah, couvre mes défauts et apaise mes craintes. Ô Allah, protège-moi par devant et par derrière, sur ma droite et sur ma gauche, et au-dessus de moi, et je cherche refuge auprès de Ta grandeur pour ne pas être frappé par-dessous.",
+      "grade": "Sahih (al-Albani) sur la page Abu Dawud 5074",
+      "ref": "Hisn al-Muslim 84 · Abu Dawud, Ibn Majah; Sahih Ibn Majah 2/332"
+    },
+    "health:h-asqam": {
+      "title": "Refuge contre les maladies graves",
+      "meaning": "Ô Allah, je cherche refuge auprès de Toi contre la lèpre, la folie, la maladie mutilante et contre les mauvaises maladies.",
+      "grade": "Sahih (al-Albani)",
+      "ref": "Sunan Abi Dawud 1554"
+    },
+    "health:h-pain1": {
+      "title": "Contre la douleur : d'abord",
+      "meaning": "Au nom d'Allah.",
+      "note": "Posez la main sur l'endroit douloureux et dites-le trois fois.",
+      "ref": "Hisn al-Muslim 243 · Muslim 4/1728"
+    },
+    "health:h-pain2": {
+      "title": "Contre la douleur : ensuite",
+      "meaning": "Je cherche refuge auprès d'Allah et de Sa puissance contre le mal de ce que je ressens et de ce que je redoute.",
+      "note": "La main toujours posée sur l'endroit douloureux, sept fois.",
+      "ref": "Hisn al-Muslim 243 · Muslim 4/1728"
+    },
+    "health:h-shifa": {
+      "title": "Pour un proche malade",
+      "meaning": "Ô Allah, Seigneur des hommes, fais partir le mal. Guéris-le, car Tu es le Guérisseur. Il n'y a de guérison que Ta guérison, une guérison qui ne laisse aucune maladie.",
+      "note": "Le Prophète ﷺ le disait en passant sa main droite sur le malade.",
+      "ref": "Sahih al-Bukhari 5743"
+    },
+    "health:h-visit": {
+      "title": "En visitant un malade",
+      "meaning": "Je demande à Allah l'Immense, Seigneur du Trône immense, de te guérir.",
+      "note": "Sept fois, en présence du malade.",
+      "ref": "Hisn al-Muslim 148 · At-Tirmidhi, Abu Dawud; Sahih at-Tirmidhi 2/210"
+    },
+    "health:h-ayyub": {
+      "title": "L'appel d'Ayyub",
+      "meaning": "Le mal m'a touché, et Tu es le plus Miséricordieux des miséricordieux.",
+      "ref": "Coran 21:83"
+    },
+    "life:l-hasana": {
+      "title": "Le bien dans ce monde et dans l'au-delà",
+      "meaning": "Notre Seigneur, accorde-nous le bien dans ce monde et le bien dans l'au-delà, et protège-nous du châtiment du Feu.",
+      "virtue": "Anas a dit que c'était l'invocation que le Prophète ﷺ faisait le plus souvent.",
+      "ref": "Sahih al-Bukhari 6389; Coran 2:201"
+    },
+    "life:l-aslih": {
+      "title": "Améliore ma religion, ma vie d'ici-bas et mon au-delà",
+      "meaning": "Ô Allah, améliore pour moi ma religion, qui est la sauvegarde de mes affaires. Améliore pour moi ma vie d'ici-bas, où se trouve ma subsistance. Améliore pour moi mon au-delà, vers lequel est mon retour. Fais de la vie un surcroît pour moi dans tout bien, et fais de la mort un repos pour moi de tout mal.",
+      "ref": "Sahih Muslim 2720"
+    },
+    "life:l-huzn": {
+      "title": "Contre le souci et la tristesse",
+      "meaning": "Ô Allah, je suis Ton serviteur, fils de Ton serviteur, fils de Ta servante. Mon toupet est dans Ta main. Ton jugement s'accomplit sur moi, et Ton décret à mon égard est juste. Je Te demande, par tout nom qui est à Toi, par lequel Tu T'es nommé Toi-même, ou que Tu as révélé dans Ton Livre, ou que Tu as enseigné à l'une de Tes créatures, ou que Tu as gardé auprès de Toi dans la science de l'invisible, de faire du Coran le printemps de mon cœur, la lumière de ma poitrine, ce qui dissipe ma tristesse et ce qui fait partir mon souci.",
+      "ref": "Hisn al-Muslim 120 · Ahmad 1/391; authentifié par al-Albani"
+    },
+    "life:l-karb": {
+      "title": "Dans la détresse",
+      "meaning": "Il n'y a de divinité qu'Allah, l'Immense, l'Indulgent. Il n'y a de divinité qu'Allah, Seigneur du Trône immense. Il n'y a de divinité qu'Allah, Seigneur des cieux, Seigneur de la terre et Seigneur du Trône noble.",
+      "ref": "Hisn al-Muslim 122 · Al-Bukhari 8/154, Muslim 4/2092"
+    },
+    "life:l-rahmatak": {
+      "title": "J'espère Ta miséricorde",
+      "meaning": "Ô Allah, c'est Ta miséricorde que j'espère, alors ne me laisse pas à moi-même, ne serait-ce que le temps d'un clin d'œil, et améliore toutes mes affaires. Il n'y a de divinité que Toi.",
+      "grade": "Hasan par sa chaîne (al-Albani) sur la page Abu Dawud 5090",
+      "ref": "Hisn al-Muslim 123 · Abu Dawud 4/324 (n° 5090), Ahmad 5/42"
+    },
+    "life:l-yunus": {
+      "title": "L'invocation de Yunus",
+      "meaning": "Il n'y a de divinité que Toi. Gloire à Toi. J'ai été du nombre des injustes.",
+      "virtue": "Aucun musulman n'invoque par elle pour quoi que ce soit sans qu'Allah l'exauce.",
+      "ref": "Hisn al-Muslim 124 · Coran 21:87. At-Tirmidhi 5/529; Sahih at-Tirmidhi 3/168"
+    },
+    "life:l-rabbi": {
+      "title": "Allah est mon Seigneur",
+      "meaning": "Allah, Allah est mon Seigneur. Je ne Lui associe rien.",
+      "ref": "Hisn al-Muslim 125 · Abu Dawud 2/87; Sahih Ibn Majah 2/335"
+    },
+    "life:l-sahl": {
+      "title": "Quand une chose est difficile",
+      "meaning": "Ô Allah, rien n'est facile sauf ce que Tu rends facile, et Tu rends le difficile facile quand Tu le veux.",
+      "ref": "Hisn al-Muslim 139 · Ibn Hibban n° 2427, Ibn as-Sunni n° 351; authentifié par Ibn Hajar"
+    },
+    "life:l-istikhara": {
+      "title": "Istikhara, avant une décision",
+      "meaning": "Ô Allah, je Te demande de choisir pour moi par Ta science, je Te demande la capacité par Ta puissance, et je Te demande de Ta grâce immense. Tu peux et je ne peux pas. Tu sais et je ne sais pas, et Tu es le Connaisseur de l'invisible. Ô Allah, si Tu sais que cette affaire est un bien pour moi dans ma religion, ma subsistance et l'issue de mon affaire, alors décrète-la pour moi, facilite-la-moi et bénis-la pour moi. Et si Tu sais que cette affaire est un mal pour moi dans ma religion, ma subsistance et l'issue de mon affaire, alors détourne-la de moi et détourne-moi d'elle, et décrète pour moi le bien où qu'il soit, puis fais que je m'en contente.",
+      "note": "Priez deux rak'at en dehors de la prière obligatoire, puis dites ceci. Nommez votre affaire là où l'invocation dit \"cette affaire\".",
+      "ref": "Hisn al-Muslim 74 · Al-Bukhari 7/162"
+    },
+    "life:l-qalb": {
+      "title": "Affermis mon cœur",
+      "meaning": "Ô Toi qui retournes les cœurs, affermis mon cœur sur Ta religion.",
+      "ref": "Jami' at-Tirmidhi 2140"
+    },
+    "life:l-ilm": {
+      "title": "Accrois mon savoir",
+      "meaning": "Mon Seigneur, accrois mon savoir.",
+      "ref": "Coran 20:114"
+    }
+  },
+  "tasbih": {
+    "t-istighfar": {
+      "title": "Istighfar",
+      "meaning": "Je demande pardon à Allah et je me repens à Lui.",
+      "virtue": "Le Prophète ﷺ demandait pardon plus de soixante-dix fois par jour (al-Bukhari 6307), et cent fois par jour (Muslim 2702).",
+      "ref": "Hisn al-Muslim 96 · Al-Bukhari (Fath al-Bari 11/101), Muslim 4/2075"
+    },
+    "t-subhan": {
+      "title": "Subhan Allahi wa bihamdih",
+      "meaning": "Gloire à Allah, et louange à Lui.",
+      "virtue": "Cent fois en un jour : ses péchés sont effacés, même s'ils sont comme l'écume de la mer.",
+      "ref": "Hisn al-Muslim 91 · Al-Bukhari 7/168, Muslim 4/2071"
+    },
+    "t-lailaha": {
+      "title": "La ilaha illa Allah",
+      "meaning": "Il n'y a de divinité qu'Allah.",
+      "virtue": "Le meilleur dhikr est La ilaha illa Allah.",
+      "grade": "Hasan (Darussalam) sur la page Tirmidhi 3383",
+      "ref": "Hisn al-Muslim 264 · At-Tirmidhi 5/462 (n° 3383), Ibn Majah 2/1249"
+    },
+    "t-tahlil": {
+      "title": "La ilaha illa Allah, wahdahu la sharika lah",
+      "meaning": "Il n'y a de divinité qu'Allah, Seul, sans associé. À Lui la royauté et à Lui la louange, et Il est capable de toute chose.",
+      "ref": "Hisn al-Muslim 93 · Al-Bukhari 4/95, Muslim 4/2071"
+    },
+    "t-azim": {
+      "title": "Deux paroles lourdes dans la balance",
+      "meaning": "Gloire à Allah et louange à Lui. Gloire à Allah l'Immense.",
+      "virtue": "Légères sur la langue, lourdes dans la balance, aimées du Tout Miséricordieux.",
+      "ref": "Hisn al-Muslim 256 · Al-Bukhari 7/168, Muslim 4/2072"
+    },
+    "t-baqiyat": {
+      "title": "Les quatre paroles les plus aimées",
+      "meaning": "Gloire à Allah, louange à Allah, il n'y a de divinité qu'Allah, et Allah est le Plus Grand.",
+      "virtue": "Plus aimées du Prophète ﷺ que tout ce sur quoi le soleil se lève.",
+      "ref": "Hisn al-Muslim 257 · Muslim 4/2072"
+    },
+    "t-hawqala": {
+      "title": "La hawla wa la quwwata illa billah",
+      "meaning": "Il n'y a de puissance ni de force qu'en Allah.",
+      "virtue": "Un trésor parmi les trésors du Paradis.",
+      "ref": "Hisn al-Muslim 260 · Al-Bukhari (Fath al-Bari 11/213), Muslim 4/2076"
+    },
+    "t-salawat": {
+      "title": "Bénédictions sur le Prophète ﷺ",
+      "meaning": "Ô Allah, accorde Tes bénédictions et Ta paix à notre Prophète Muhammad.",
+      "virtue": "Celui qui prie une fois sur lui, Allah lui accorde dix bénédictions.",
+      "ref": "Hisn al-Muslim 98 · Sahih Muslim 408"
+    },
+    "t-hamd": {
+      "title": "Al-hamdu lillah",
+      "meaning": "Louange à Allah.",
+      "ref": "Hisn al-Muslim 69 · Muslim 1/418"
+    },
+    "t-akbar": {
+      "title": "Allahu akbar",
+      "meaning": "Allah est le Plus Grand.",
+      "ref": "Hisn al-Muslim 69 · Muslim 1/418"
+    },
+    "t-subhanallah": {
+      "title": "Subhan Allah",
+      "meaning": "Gloire à Allah.",
+      "ref": "Hisn al-Muslim 69 · Muslim 1/418"
+    }
+  }
+}

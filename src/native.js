@@ -15,6 +15,17 @@ function safe(fn, fallback) {
 
 const has = (name) => !!shell && typeof shell[name] === 'function';
 
+// Inside another page (a preview frame) the browser refuses downloads and often the position.
+const framed = safe(() => typeof window !== 'undefined' && window.self !== window.top, true);
+
+/** False when the page that embeds this one has switched a browser feature off. */
+function allowed(feature) {
+  if (typeof document === 'undefined') return false;
+  const policy = document.permissionsPolicy || document.featurePolicy;
+  if (!policy || typeof policy.allowsFeature !== 'function') return true;
+  return safe(() => policy.allowsFeature(feature), true);
+}
+
 export const native = {
   onPhone: !!shell,
   platform: shell ? 'android' : 'web',
@@ -74,6 +85,14 @@ export const native = {
     return shell ? safe(() => shell.launchRoute(), '') : '';
   },
 
+  /** True when this build can write and read a backup file. */
+  canSaveFiles() {
+    return !!shell || !framed;
+  },
+  /** True when links to other sites open through the shell instead of an ordinary link. */
+  opensLinksItself() {
+    return has('openUrl');
+  },
   exportBackup(text, filename) {
     if (shell) {
       safe(() => shell.exportBackup(text, filename));
@@ -102,7 +121,7 @@ export const native = {
 
   /** True when this build can ask the phone where it is. */
   canLocate() {
-    return has('getPosition') || (typeof navigator !== 'undefined' && !!navigator.geolocation);
+    return has('getPosition') || (typeof navigator !== 'undefined' && !!navigator.geolocation && allowed('geolocation'));
   },
   /**
    * One position fix: resolves {lat, lon, accuracy}, rejects with 'denied', 'unavailable' or 'timeout'.
@@ -120,11 +139,19 @@ export const native = {
         reject('unavailable');
         return;
       }
-      navigator.geolocation.getCurrentPosition(
-        (p) => resolve({ lat: p.coords.latitude, lon: p.coords.longitude, accuracy: p.coords.accuracy }),
-        (e) => reject(e && e.code === 1 ? 'denied' : e && e.code === 3 ? 'timeout' : 'unavailable'),
+      // Some frames ignore the request without answering, so the wait has its own end.
+      const giveUp = setTimeout(() => reject('timeout'), 20000);
+      safe(() => navigator.geolocation.getCurrentPosition(
+        (p) => {
+          clearTimeout(giveUp);
+          resolve({ lat: p.coords.latitude, lon: p.coords.longitude, accuracy: p.coords.accuracy });
+        },
+        (e) => {
+          clearTimeout(giveUp);
+          reject(e && e.code === 1 ? 'denied' : e && e.code === 3 ? 'timeout' : 'unavailable');
+        },
         { enableHighAccuracy: false, timeout: 15000, maximumAge: 10 * 60 * 1000 },
-      );
+      ));
     });
   },
   _positionWaiters: [],
@@ -163,6 +190,6 @@ export const native = {
 
   openUrl(url) {
     if (has('openUrl')) safe(() => shell.openUrl(url));
-    else if (typeof window !== 'undefined') window.open(url, '_blank', 'noopener');
+    else if (typeof window !== 'undefined') safe(() => window.open(url, '_blank', 'noopener'));
   },
 };

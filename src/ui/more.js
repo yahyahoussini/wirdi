@@ -1,7 +1,7 @@
 // The More tab and its pages: Qibla, travel mode, About, Sources, Privacy, Support.
 import { useState, useEffect } from 'preact/hooks';
 import { html } from './html.js';
-import { Icon, Page, Row, Toggle, Segments, Select, Stepper, Rosette } from './common.js';
+import { Icon, Page, Row, Toggle, Segments, Select, Stepper, Rosette, OutLink } from './common.js';
 import { openPage, openSheet } from './nav.js';
 import { getState, setSetting, setTravel, setHomeHere } from '../state.js';
 import { native } from '../native.js';
@@ -160,7 +160,7 @@ export function AboutPage() {
       </div>
       <div class="card pad">
         <p class="about-maker">${t('about.maker')}</p>
-        <button class="btn ghost wide" onClick=${() => native.openUrl(MAKER_SITE)}><${Icon} name="globe" size=${18} /> brandhub.ma</button>
+        <${OutLink} url=${MAKER_SITE} cls="btn ghost wide"><${Icon} name="globe" size=${18} /> brandhub.ma<//>
       </div>
       <p class="note">${t('about.free')}</p>
       <p class="note">${t('about.texts')}</p>
@@ -208,7 +208,7 @@ export function SupportPage() {
       <p class="onboarding-lead">${t('support.lead')}</p>
       <p class="note">${t('support.free')}</p>
       ${BUILD.supportUrl
-        ? html`<button class="btn wide" onClick=${() => native.openUrl(BUILD.supportUrl)}>${t('support.button')}</button>`
+        ? html`<${OutLink} url=${BUILD.supportUrl}>${t('support.button')}<//>`
         : html`<p class="notice">${t('support.notYet')}</p>`}
       <p class="note">${t('support.dua')}</p>
     <//>

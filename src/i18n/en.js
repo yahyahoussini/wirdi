@@ -270,6 +270,7 @@ export default {
   'backup.save': 'Save a backup file',
   'backup.restore': 'Restore a backup',
   'backup.note': 'Restoring replaces what is in the app now with the content of the file.',
+  'backup.previewOnly': 'Backup files work in the installed app, not in this preview.',
   'backup.saved': 'Backup file saved.',
   'backup.failed': 'The backup could not be saved.',
   'backup.restored': 'Backup restored.',
