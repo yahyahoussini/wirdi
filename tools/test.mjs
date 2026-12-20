@@ -19,7 +19,7 @@ await build({
   loader: { '.json': 'json' },
   alias: { '#shell': path.join(root, 'src/shell/none.js') },
   external: ['node:*'],
-  define: { __VERSION__: '"test"', __TARGET__: '"web"', __SUPPORT_URL__: '""' },
+  define: { __VERSION__: '"test"', __TARGET__: '"web"', __SUPPORT_URL__: '""', __HAS_QURAN__: 'true' },
   logLevel: 'warning',
 });
 const files = fs.readdirSync(outdir).filter((f) => f.endsWith('.mjs')).map((f) => path.join(outdir, f));

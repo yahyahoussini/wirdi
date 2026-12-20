@@ -1,8 +1,9 @@
 // The Today screen: the star, the five prayers, the day's wird, and the week.
 import { useState } from 'preact/hooks';
 import { html } from './html.js';
-import { Icon, Sheet, Rosette, Row, tick } from './common.js';
+import { Icon, Sheet, Rosette, Row, tick, placeName } from './common.js';
 import { goTab, openPage, openSheet, closeSheet, toast } from './nav.js';
+import { BUILD } from '../build-info.js';
 import { getState, day, setPrayer, toggleExtra, setProgress, markSet, readQuranPage, undoQuranPage, toggleQuranDay, setQuranPage, dismissTravelHint } from '../state.js';
 import { native } from '../native.js';
 import { dayKey, addDays, lastDays, clock, longDate, weekdayLetter, hijriDate, atTime, yearOf } from '../lib/dates.js';
@@ -153,7 +154,7 @@ export function Today({ now, info = {} }) {
 
       ${isToday && travel.suggest && html`
         <div class="alert travel-hint">
-          <span>${t('travel.hint', { km: Math.round(travel.km), home: travel.home.name })}</span>
+          <span>${t('travel.hint', { km: Math.round(travel.km), home: placeName(travel.home) })}</span>
           <button class="btn small" onClick=${() => openPage({ name: 'travel' })}>${t('travel.open')}</button>
           <button class="round small" aria-label=${t('common.close')} onClick=${dismissTravelHint}><${Icon} name="close" size=${16} /></button>
         </div>
@@ -179,14 +180,14 @@ export function Today({ now, info = {} }) {
       <section class="block">
         <div class="block-head">
           <h2>${t('today.prayers')}</h2>
-          <button class="link place-chip" onClick=${() => openSheet({ name: 'place' })}><${Icon} name="pin" size=${15} /> ${s.loc.name}</button>
+          <button class="link place-chip" onClick=${() => openSheet({ name: 'place' })}><${Icon} name="pin" size=${15} /> ${placeName(s.loc)}</button>
         </div>
         <div class="prayers">
           ${PRAYERS.map((p) => html`<${PrayerButton} key=${p} prayer=${p} at=${times[p]} status=${d.p[p]} isNow=${pointAt === p} use12=${use12} onTap=${() => tapPrayer(p)} />`)}
         </div>
         <button class="sunline" onClick=${() => openSheet({ name: 'times', key })}>
-          <span><${Icon} name="sunrise" size=${16} /> ${t('time.sunrise')} <b dir="ltr">${clock(times.sunrise, use12)}</b></span>
-          <span><${Icon} name="moon" size=${16} /> ${t('time.sunset')} <b dir="ltr">${clock(times.sunset, use12)}</b></span>
+          <span><${Icon} name="sunrise" size=${16} /> ${t('time.sunriseShort')} <b dir="ltr">${clock(times.sunrise, use12)}</b></span>
+          <span><${Icon} name="moon" size=${16} /> ${t('time.sunsetShort')} <b dir="ltr">${clock(times.sunset, use12)}</b></span>
         </button>
         ${travel.on && html`
           <button class="after travel-line" onClick=${() => openPage({ name: 'travel' })}>
@@ -297,6 +298,9 @@ export function QuranSheet() {
         <input type="number" inputmode="numeric" min="1" max=${pages} value=${page} aria-label=${t('quran.pageNumber')} onChange=${(e) => setQuranPage(Number(e.target.value))} />
         <button class="round" aria-label=${t('quran.pageForward')} onClick=${() => setQuranPage(page + 1)}><${Icon} name="plus" /></button>
       </div>
+      ${BUILD.hasQuran && pages === 604 && html`
+        <button class="btn ghost wide" onClick=${() => { closeSheet(); openPage({ name: 'mushaf', page, focus: null }); }}><${Icon} name="book" size=${18} /> ${t('mushaf.openAt', { page })}</button>
+      `}
       <p class="note">${t('quran.finishNote', { date: longDate(endKey, locale()), year: yearOf(endKey), pages })}</p>
     <//>
   `;
@@ -311,7 +315,7 @@ export function TimesSheet({ sheet }) {
     ['time.sunset', times.sunset], ['prayer.maghrib', times.maghrib], ['prayer.isha', times.isha], ['time.midnight', times.midnight], ['time.lastThird', times.lastThird],
   ];
   return html`
-    <${Sheet} title=${t('times.title', { place: s.loc.name })}>
+    <${Sheet} title=${t('times.title', { place: placeName(s.loc) })}>
       <div class="timelist">
         ${rows.map(([label, at]) => html`<div class="timelist-row" key=${label}><span>${t(label)}</span><b dir="ltr">${clock(at, s.clock12)}</b></div>`)}
       </div>

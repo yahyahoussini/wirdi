@@ -1,7 +1,7 @@
 // The More tab and its pages: Qibla, travel mode, About, Sources, Privacy, Support.
 import { useState, useEffect } from 'preact/hooks';
 import { html } from './html.js';
-import { Icon, Page, Row, Toggle, Segments, Select, Stepper, Rosette, OutLink } from './common.js';
+import { Icon, Page, Row, Toggle, Segments, Select, Stepper, Rosette, OutLink, placeName } from './common.js';
 import { openPage, openSheet } from './nav.js';
 import { getState, setSetting, setTravel, setHomeHere } from '../state.js';
 import { native } from '../native.js';
@@ -20,8 +20,9 @@ export function MoreTab() {
     <div class="screen">
       <header class="top plain"><div class="top-date"><h1>${t('tab.more')}</h1><p>${t('more.lead')}</p></div></header>
       <div class="rows card">
-        <${Row} icon="compass" title=${t('qibla.title')} detail=${t('more.qiblaDetail', { place: s.loc.name })} onOpen=${go('qibla')} />
+        <${Row} icon="compass" title=${t('qibla.title')} detail=${t('more.qiblaDetail', { place: placeName(s.loc) })} onOpen=${go('qibla')} />
         <${Row} icon="plane" title=${t('travel.title')} detail=${travel.on ? tn('travel.dayN', travel.days) : t('more.travelDetail')} isNow=${travel.on} onOpen=${go('travel')} />
+        ${BUILD.hasQuran && html`<${Row} icon="chart" title=${t('tab.insights')} detail=${t('more.insightsDetail')} onOpen=${go('insights')} />`}
         <${Row} icon="settings" title=${t('settings.title')} detail=${t('more.settingsDetail')} onOpen=${go('settings')} />
       </div>
       <section class="block">
@@ -72,7 +73,7 @@ export function QiblaPage() {
         </svg>
       </div>
       <p class="qibla-big"><span dir="ltr">${Math.round(bearing)}°</span> ${t('qibla.fromNorth', { point: t(pointKey(bearing)) })}</p>
-      <p class="qibla-sub">${t('qibla.distance', { km, place: s.loc.name })}</p>
+      <p class="qibla-sub">${t('qibla.distance', { km, place: placeName(s.loc) })}</p>
       <p class="notice">${heading === null ? t('qibla.noCompass') : facing ? t('qibla.facing') : t('qibla.turn')}</p>
       <p class="note">${t('qibla.note')}</p>
       <button class="btn ghost wide" onClick=${() => openSheet({ name: 'place' })}><${Icon} name="pin" size=${18} /> ${t('qibla.changePlace')}</button>
@@ -119,7 +120,7 @@ export function TravelPage() {
         <div class="block-head"><h2>${t('travel.home')}</h2></div>
         <div class="card fields">
           <div class="field">
-            <span class="field-text"><span>${s.home ? s.home.name : t('travel.noHome')}</span><small>${s.home ? t('travel.kmFromHome', { km: Math.round(info.km), place: s.loc.name }) : ''}</small></span>
+            <span class="field-text"><span>${s.home ? placeName(s.home) : t('travel.noHome')}</span><small>${s.home ? t('travel.kmFromHome', { km: Math.round(info.km), place: placeName(s.loc) }) : ''}</small></span>
             <button class="btn small ghost" onClick=${setHomeHere}>${t('travel.setHome')}</button>
           </div>
         </div>

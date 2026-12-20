@@ -11,13 +11,18 @@ import { SettingsPage } from './settings.js';
 import { Onboarding } from './onboarding.js';
 import { MoreTab, QiblaPage, TravelPage, AboutPage, SourcesPage, PrivacyPage, SupportPage } from './more.js';
 import { PlaceSheet, refreshPlaceQuietly } from './place.js';
+import { QuranTab, MushafPage, AyahSheet, GoPageSheet } from './quran.js';
+import { BUILD } from '../build-info.js';
 import { getState, subscribe, onChange, saveNow, applyPending, importBackup } from '../state.js';
 import { native } from '../native.js';
 import { scheduleSoon, scheduleNow } from '../schedule.js';
 import { t, setLang, lang, guessLang } from '../i18n/index.js';
 
-const TABS = [['today', 'today', 'tab.today'], ['adhkar', 'book', 'tab.adhkar'], ['counter', 'counter', 'tab.counter'], ['insights', 'chart', 'tab.insights'], ['more', 'more', 'tab.more']];
-const SHEETS = { prayer: PrayerSheet, quran: QuranSheet, times: TimesSheet, phrases: PhrasesSheet, resetCount: ResetCountSheet, aboutPhrase: AboutPhraseSheet, place: PlaceSheet };
+// Five tabs at most. With the Quran in the build it takes a tab and Insights opens from More.
+const TABS = BUILD.hasQuran
+  ? [['today', 'today', 'tab.today'], ['quran', 'page', 'tab.quran'], ['adhkar', 'book', 'tab.adhkar'], ['counter', 'counter', 'tab.counter'], ['more', 'more', 'tab.more']]
+  : [['today', 'today', 'tab.today'], ['adhkar', 'book', 'tab.adhkar'], ['counter', 'counter', 'tab.counter'], ['insights', 'chart', 'tab.insights'], ['more', 'more', 'tab.more']];
+const SHEETS = { prayer: PrayerSheet, quran: QuranSheet, times: TimesSheet, phrases: PhrasesSheet, resetCount: ResetCountSheet, aboutPhrase: AboutPhraseSheet, place: PlaceSheet, ayah: AyahSheet, goPage: GoPageSheet };
 const PAGES = { settings: SettingsPage, qibla: QiblaPage, travel: TravelPage, about: AboutPage, sources: SourcesPage, privacy: PrivacyPage, support: SupportPage };
 const CHROME = { light: '#F5F7FB', dark: '#0C1126' };
 
@@ -48,6 +53,7 @@ export function App() {
       refreshPlaceQuietly();
     };
     // The phone shell talks to the app through this object.
+    window.__wirdiHasQuran = BUILD.hasQuran;
     window.__wirdi = {
       back: goBack,
       /** For tools that drive the app (screenshots): opens a tab, then a page or a sheet over it. */
@@ -91,10 +97,13 @@ export function App() {
   if (!state.onboarded) return html`<${Onboarding} info=${info} />`;
 
   const SheetView = nav.sheet ? SHEETS[nav.sheet.name] : null;
-  const PageView = nav.page && nav.page.name !== 'session' ? PAGES[nav.page.name] : null;
+  const PageView = nav.page ? PAGES[nav.page.name] : null;
   let screen;
   if (nav.page && nav.page.name === 'session') screen = html`<${Session} key=${`${nav.page.setId}:${nav.page.prayer || ''}`} page=${nav.page} />`;
+  else if (nav.page && nav.page.name === 'mushaf') screen = html`<${MushafPage} page=${nav.page} />`;
+  else if (nav.page && nav.page.name === 'insights') screen = html`<${InsightsTab} now=${now} asPage=${true} />`;
   else if (PageView) screen = html`<${PageView} info=${info} />`;
+  else if (nav.tab === 'quran' && BUILD.hasQuran) screen = html`<${QuranTab} />`;
   else if (nav.tab === 'adhkar') screen = html`<${AdhkarTab} now=${now} />`;
   else if (nav.tab === 'counter') screen = html`<${CounterTab} now=${now} />`;
   else if (nav.tab === 'insights') screen = html`<${InsightsTab} now=${now} />`;

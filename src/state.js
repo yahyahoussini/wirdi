@@ -56,7 +56,8 @@ export function defaults() {
       },
       travel: { on: false, since: null, shorten: true, combine: false, dismissedAt: '' },
     },
-    quran: { page: 1, rounds: 0 },
+    // page and rounds follow the daily page; at is where the reader was last open; marks are bookmarks [surah, ayah, time].
+    quran: { page: 1, rounds: 0, at: 1, marks: [] },
     tasbih: { current: 't-istighfar', custom: [] },
     days: {},
   };
@@ -274,6 +275,30 @@ export function setQuranPage(page) {
   const pages = state.settings.quranPages;
   state.quran.page = Math.min(pages, Math.max(1, Math.round(page) || 1));
   touch();
+}
+
+// --- the reader ----------------------------------------------------------------------------
+
+/** Remembers the page the reader is open at. */
+export function setReaderPage(page) {
+  const p = Math.min(604, Math.max(1, Math.round(page) || 1));
+  if (state.quran.at === p) return;
+  state.quran.at = p;
+  touch();
+}
+
+export const isMarked = (s, a) => (state.quran.marks || []).some((m) => m[0] === s && m[1] === a);
+
+export function toggleMark(s, a) {
+  const marks = state.quran.marks || [];
+  state.quran.marks = isMarked(s, a) ? marks.filter((m) => !(m[0] === s && m[1] === a)) : [[s, a, Date.now()], ...marks].slice(0, 200);
+  touch();
+}
+
+/** "I read this page" from the reader: the daily page moves to the one after it. */
+export function readPageInReader(page, key) {
+  state.quran.page = Math.min(state.settings.quranPages, Math.max(1, page));
+  readQuranPage(key);
 }
 
 // --- settings and place ---------------------------------------------------------------------

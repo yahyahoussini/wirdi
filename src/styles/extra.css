@@ -113,3 +113,100 @@ a.btn.ghost:visited { color: inherit; }
   padding-top: calc(6px + env(safe-area-inset-top, 0px));
   padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
 }
+
+/* --- The Quran ------------------------------------------------------------------------------ */
+.continue {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  margin: 4px 0 14px;
+  text-align: start;
+}
+.continue-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--cobalt);
+  color: var(--cobalt-ink);
+}
+.continue-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.continue-text strong { font-weight: 600; }
+.continue-text span { font-size: 13.5px; color: var(--ink-soft); }
+.surah-list { margin-top: 12px; overflow: hidden; }
+.surah-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 14px;
+  text-align: start;
+  border-bottom: 1px solid var(--rule);
+}
+.surah-row:last-child { border-bottom: 0; }
+.surah-no {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--rule);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.surah-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.surah-name { font-weight: 600; }
+.surah-name small { font-weight: 400; font-size: 13px; color: var(--ink-soft); margin-inline-start: 8px; }
+.surah-detail { font-size: 12.5px; color: var(--ink-soft); }
+.surah-ar { flex: none; font-family: var(--ar); font-size: 19px; color: var(--ink); }
+
+.mushaf .session-body { padding-bottom: 8px; }
+.mushaf-page {
+  --mushaf-size: calc(25px * var(--ar-scale, 1));
+  font-family: "Amiri Quran", var(--ar);
+  font-size: var(--mushaf-size);
+  line-height: 2.25;
+  color: var(--ink);
+  -webkit-user-select: text;
+  user-select: text;
+}
+.mushaf-text { margin: 0 0 6px; text-align: justify; text-align-last: center; word-spacing: 1px; }
+.ayah-text { border-radius: 8px; -webkit-tap-highlight-color: transparent; }
+.ayah-text.is-focus { background: color-mix(in srgb, var(--brass-fill) 16%, transparent); }
+.ayah-text.is-marked { text-decoration: underline; text-decoration-color: var(--brass-fill); text-decoration-thickness: 2px; text-underline-offset: 12px; }
+.ayah-end { color: var(--brass-fill); white-space: nowrap; }
+.surah-head {
+  margin: 14px 0 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--surface);
+  font-family: var(--ar);
+  font-size: calc(19px * var(--ar-scale, 1));
+  font-weight: 600;
+  line-height: 1.8;
+  text-align: center;
+}
+.basmala { margin: 6px 0 2px; text-align: center; }
+.mushaf-wait { text-align: center; padding: 40px 0; }
+.mushaf-quote { font-family: "Amiri Quran", var(--ar); line-height: 2.1; max-height: 40vh; overflow-y: auto; }
+.mushaf-bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to top, var(--paper) 70%, transparent);
+  direction: ltr;
+}
+.mushaf-read { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--done); }
+.notice.warn { border-color: var(--warn); color: var(--warn); }

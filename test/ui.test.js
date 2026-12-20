@@ -15,12 +15,17 @@ import { SettingsPage } from '../src/ui/settings.js';
 import { Onboarding } from '../src/ui/onboarding.js';
 import { MoreTab, QiblaPage, TravelPage, AboutPage, SourcesPage, PrivacyPage, SupportPage, compassPoint } from '../src/ui/more.js';
 import { PlaceSheet } from '../src/ui/place.js';
+import { QuranTab, MushafPage, AyahSheet, GoPageSheet, surahName } from '../src/ui/quran.js';
+import { _setQuranText, quranText } from '../src/quran-text.js';
+import { parseTanzil } from '../src/lib/quran.js';
+import { standInText } from '../tools/standin-quran.mjs';
 import { dayKey } from '../src/lib/dates.js';
 
 const now = new Date(2026, 11, 20, 14, 30);
+_setQuranText(parseTanzil(standInText()));
 const info = { notifications: true, exact: true, night: false, version: 'test' };
 const draw = (Comp, props = {}) => renderToString(h(Comp, props));
-const KEY_LIKE = />\s*(?:prayer|time|tab|set|extra|item|common|unit|rel|today|times|quran|adhkar|session|counter|insights|place|settings|backup|method|school|onb|more|qibla|compass|travel|about|sources|privacy|support|notif)\.[A-Za-z0-9.]+\s*</;
+const KEY_LIKE = />\s*(?:prayer|time|tab|set|extra|item|common|unit|rel|today|times|quran|adhkar|session|counter|insights|place|settings|backup|method|school|onb|more|qibla|compass|travel|about|sources|privacy|support|notif|mushaf)\.[A-Za-z0-9.]+\s*</;
 
 function onboarded(lang) {
   S._reset('');
@@ -63,13 +68,19 @@ for (const { id } of LANGS) {
       resetCount: draw(ResetCountSheet, { sheet: { phraseKey: 't-istighfar' } }),
       aboutPhrase: draw(AboutPhraseSheet, { sheet: { phraseKey: 't-istighfar' } }),
       place: draw(PlaceSheet),
+      quranTab: draw(QuranTab),
+      mushaf: draw(MushafPage, { page: { name: 'mushaf', page: 604, focus: [113, 1] } }),
+      mushafFirst: draw(MushafPage, { page: { name: 'mushaf', page: 1, focus: null } }),
+      ayahSheet: draw(AyahSheet, { sheet: { s: 2, a: 255 } }),
+      goPage: draw(GoPageSheet, { sheet: { page: 42 } }),
+      insightsPage: draw(InsightsTab, { now, asPage: true }),
     };
     for (const [name, out] of Object.entries(screens)) {
       assert.ok(out.length > 200, `${name} is empty`);
       assert.ok(!KEY_LIKE.test(out), `${name} shows a raw text key: ${(out.match(KEY_LIKE) || [''])[0]}`);
       assert.ok(!out.includes('undefined') && !out.includes('NaN') && !out.includes('[object'), `${name} shows a broken value`);
     }
-    assert.ok(screens.today.includes('Casablanca'));
+    assert.ok(screens.today.includes(id === 'ar' ? 'الدار البيضاء' : 'Casablanca'), 'the place is named in the language of the screen');
     assert.ok(screens.qibla.includes('94°'), 'Qibla from Casablanca');
     assert.ok(screens.about.includes('BrandHub.ma'));
   });
@@ -94,6 +105,30 @@ for (const { id } of LANGS) {
     assert.ok(app.includes('class="tabs five"'));
   });
 }
+
+test('the reader: names by language, a page from the text, and its states', () => {
+  onboarded('en');
+  assert.deepEqual(surahName(2), { name: 'Al-Baqara', meaning: 'The Cow', arabic: 'البَقَرَة' });
+  setLang('fr');
+  assert.equal(surahName(2).meaning, 'La vache');
+  setLang('ar');
+  assert.deepEqual(surahName(2), { name: 'البَقَرَة', meaning: '', arabic: 'البَقَرَة' });
+  setLang('en');
+  const last = draw(MushafPage, { page: { name: 'mushaf', page: 604, focus: [113, 1] } });
+  assert.equal((last.match(/class="surah-head"/g) || []).length, 3, 'three surahs begin on the last page');
+  assert.equal((last.match(/class="basmala"/g) || []).length, 3);
+  assert.equal((last.match(/class="ayah-text/g) || []).length, 15);
+  assert.ok(last.includes('is-focus'));
+  assert.ok(last.includes('\u06DD\u0661'), 'ayah numbers in Arabic-Indic digits');
+  assert.ok(last.includes('Layout test text'), 'the stand-in text is flagged on the page');
+  assert.ok(last.includes('Page 604 of 604'));
+  // Without a text the page says so instead of showing anything.
+  _setQuranText(null);
+  const waiting = draw(MushafPage, { page: { name: 'mushaf', page: 1, focus: null } });
+  assert.ok(waiting.includes('Opening the mushaf') && !waiting.includes('ayah-text'));
+  _setQuranText(parseTanzil(standInText()));
+  assert.equal(quranText.standIn, true);
+});
 
 test('compass points', () => {
   assert.deepEqual([0, 44, 93.7, 180, 271, 359].map(compassPoint), ['n', 'ne', 'e', 's', 'w', 'n']);

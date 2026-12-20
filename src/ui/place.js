@@ -1,7 +1,7 @@
 // Choosing the place the prayer times are for: the phone's position, or a city from the offline list.
 import { useState } from 'preact/hooks';
 import { html } from './html.js';
-import { Icon, Sheet } from './common.js';
+import { Icon, Sheet, placeName } from './common.js';
 import { closeSheet, toast } from './nav.js';
 import { getState, applyPosition, setCity } from '../state.js';
 import { native } from '../native.js';
@@ -22,7 +22,7 @@ export function refreshPlaceQuietly() {
   if (!onboarded || settings.loc.mode !== 'auto' || !native.canLocate()) return;
   locate({ quiet: true }).then(
     (result) => {
-      if (result === 'moved') toast(t('place.updated', { place: getState().settings.loc.name }));
+      if (result === 'moved') toast(t('place.updated', { place: placeName(getState().settings.loc) }));
     },
     () => {},
   );
@@ -71,7 +71,7 @@ export function PlacePicker({ onPicked }) {
           ${results.length === 0 && html`<p class="note">${t('place.none')}</p>`}
           ${results.map((c) => html`
             <button key=${`${c.name}${c.lat}`} class="result" onClick=${() => pick(c)}>
-              <span>${c.name}</span><small>${c.country}</small>
+              <span>${placeName(c)}</span><small>${c.country}</small>
             </button>
           `)}
         </div>
@@ -84,7 +84,7 @@ export function PlaceSheet() {
   const s = getState().settings;
   return html`
     <${Sheet} title=${t('place.title')}>
-      <p class="place-now"><${Icon} name="pin" size=${18} /> <strong>${s.loc.name}</strong> <span>${s.loc.mode === 'auto' ? t('place.modeAuto') : t('place.modeManual')}</span></p>
+      <p class="place-now"><${Icon} name="pin" size=${18} /> <strong>${placeName(s.loc)}</strong> <span>${s.loc.mode === 'auto' ? t('place.modeAuto') : t('place.modeManual')}</span></p>
       <${PlacePicker} onPicked=${closeSheet} />
       <p class="note">${t('place.note')}</p>
     <//>

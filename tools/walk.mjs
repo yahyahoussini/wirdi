@@ -10,7 +10,7 @@ import { JSDOM, VirtualConsole } from 'jsdom';
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const file = path.resolve(process.argv[2] || path.join(root, 'dist/web/wirdi.html'));
 const page = fs.readFileSync(file, 'utf8');
-const RAW_KEY = /\b(?:tab|common|today|prayer|place|settings|onb|travel|qibla|about|sources|privacy|support|backup|insights|adhkar|session|counter|set|extra|item|school|method|compass|unit|more|times|quran|remind)\.[a-z][A-Za-z0-9.]*[a-z0-9]\b/;
+const RAW_KEY = /\b(?:tab|common|today|prayer|place|settings|onb|travel|qibla|about|sources|privacy|support|backup|insights|adhkar|session|counter|set|extra|item|school|method|compass|unit|more|times|quran|remind|mushaf)\.[a-z][A-Za-z0-9.]*[a-z0-9]\b/;
 
 const wait = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 
@@ -29,6 +29,13 @@ async function boot(langId) {
       window.scrollTo = () => {};
       window.Element.prototype.scrollIntoView = () => {};
       window.URL.createObjectURL = () => 'blob:walk';
+      // Files beside the page (the Quran text) are read from the build folder.
+      window.fetch = async (url) => {
+        const name = decodeURIComponent(new URL(String(url), 'https://wirdi.test/').pathname).replace(/^\/+/, '');
+        const local = path.join(path.dirname(file), name);
+        const ok = !name.includes('..') && fs.existsSync(local);
+        return { ok, status: ok ? 200 : 404, text: async () => (ok ? fs.readFileSync(local, 'utf8') : '') };
+      };
       window.HTMLAnchorElement.prototype.click = function () {};
       window.HTMLInputElement.prototype.click = function () {
         if (this.type === 'file') return;

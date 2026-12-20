@@ -1,6 +1,6 @@
 // Settings.
 import { html } from './html.js';
-import { Icon, Page, Toggle, Stepper, Segments, TimeField, Select } from './common.js';
+import { Icon, Page, Toggle, Stepper, Segments, TimeField, Select, placeName } from './common.js';
 import { openSheet, toast } from './nav.js';
 import { getState, setSetting, exportBackup, importBackup } from '../state.js';
 import { native } from '../native.js';
@@ -64,7 +64,7 @@ export function SettingsPage({ info }) {
         <div class="card fields">
           <button class="field as-button" onClick=${() => openSheet({ name: 'place' })}>
             <span class="field-text"><span>${t('settings.place')}</span><small>${s.loc.mode === 'auto' ? t('place.modeAuto') : t('place.modeManual')}</small></span>
-            <span class="field-value">${s.loc.name} <${Icon} name="next" size=${16} /></span>
+            <span class="field-value">${placeName(s.loc)} <${Icon} name="next" size=${16} /></span>
           </button>
           <${Select} label=${t('settings.method')} value=${s.method} options=${methodOptions} onChange=${(v) => setSetting('method', v)} />
           <${Segments} label=${t('settings.asr')} value=${s.asr} options=${[['standard', t('settings.asrStandard')], ['hanafi', t('settings.asrHanafi')]]} onChange=${(v) => setSetting('asr', v)} />

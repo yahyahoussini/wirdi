@@ -29,3 +29,20 @@ test('time zones map to countries, and the biggest city of a country is known', 
   assert.equal(countryFromTimeZone('Antarctica/Troll'), '');
   assert.equal(biggestCityOf('MA').name, 'Casablanca');
 });
+
+test('city names follow the language, and the search knows them', async () => {
+  const { cityName, searchCities } = await import('../src/lib/geo.js');
+  assert.equal(cityName('Marrakesh', 'MA', 'ar'), 'مراكش');
+  assert.equal(cityName('Marrakesh', 'MA', 'fr'), 'Marrakech');
+  assert.equal(cityName('Marrakesh', 'MA', 'en'), 'Marrakesh');
+  assert.equal(cityName('Oujda-Angad', 'MA', 'en'), 'Oujda');
+  assert.equal(cityName('Mecca', 'SA', 'en'), 'Makkah');
+  assert.equal(cityName('Springfield', 'US', 'ar'), 'Springfield');
+  assert.equal(searchCities('طنجة')[0].name, 'Tangier');
+  assert.equal(searchCities('الدار البيضاء')[0].name, 'Casablanca');
+  assert.equal(searchCities('بيضاء')[0].name, 'Casablanca');
+  assert.equal(searchCities('tanger')[0].name, 'Tangier');
+  assert.equal(searchCities('marrakech')[0].name, 'Marrakesh');
+  assert.equal(searchCities('makkah')[0].name, 'Mecca');
+  assert.equal(searchCities('rabat')[0].name, 'Rabat');
+});

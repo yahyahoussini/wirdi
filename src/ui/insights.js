@@ -1,5 +1,7 @@
 // Insights: the last 30 days.
 import { html } from './html.js';
+import { Icon } from './common.js';
+import { closePage } from './nav.js';
 import { getState, day } from '../state.js';
 import { dayKey, lastDays, shortDate } from '../lib/dates.js';
 import { PRAYERS } from '../lib/prayer.js';
@@ -28,7 +30,7 @@ const Per = ({ label, n, of, wide = false, count = null }) => html`
   <div class=${`per-row${wide ? ' wide' : ''}`}><span>${label}</span><span class="per-track"><span style=${`width:${percent(n, of)}%`}></span></span><span class="per-n">${count === null ? t('common.nOf', { n, total: of }) : count}</span></div>
 `;
 
-export function InsightsTab({ now }) {
+export function InsightsTab({ now, asPage = false }) {
   const state = getState();
   const s = state.settings;
   const today = dayKey(now);
@@ -50,7 +52,13 @@ export function InsightsTab({ now }) {
   ];
   return html`
     <div class="screen">
-      <header class="top plain"><div class="top-date"><h1>${t('tab.insights')}</h1><p>${t('insights.lead')}</p></div></header>
+      ${asPage
+        ? html`<header class="session-top">
+            <button class="round" aria-label=${t('common.back')} onClick=${closePage}><${Icon} name="prev" /></button>
+            <div class="session-title"><h1>${t('tab.insights')}</h1></div>
+            <span class="round ghost" aria-hidden="true"></span>
+          </header>`
+        : html`<header class="top plain"><div class="top-date"><h1>${t('tab.insights')}</h1><p>${t('insights.lead')}</p></div></header>`}
 
       <section class="block">
         <div class="stats three">

@@ -1,5 +1,6 @@
 // Takes pictures of every screen in a real browser, in each language, light and dark.
-//   node tools/shots.mjs [dist/web/wirdi.html] [out-folder]
+//   node tools/shots.mjs [dist/web/wirdi.html] [out-folder] [--only=quran]
+// --only=quran takes just the Quran screens (used with the layout-check build).
 // Needs Chrome (CHROME_PATH, or the usual install places) and the puppeteer-core package.
 // It runs on the build machine; the pictures are how the screens get looked at before a release.
 import fs from 'node:fs';
@@ -8,8 +9,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import puppeteer from 'puppeteer-core';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const file = path.resolve(process.argv[2] || path.join(root, 'dist/web/wirdi.html'));
-const out = path.resolve(process.argv[3] || path.join(root, 'shots'));
+const plain = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const only = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7);
+const file = path.resolve(plain[0] || path.join(root, 'dist/web/wirdi.html'));
+const out = path.resolve(plain[1] || path.join(root, 'shots'));
 const chrome = process.env.CHROME_PATH || ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium-browser', '/usr/bin/chromium'].find((p) => fs.existsSync(p));
 if (!chrome) {
   console.error('No Chrome found. Set CHROME_PATH.');
@@ -32,6 +35,11 @@ const VIEWS = [
   ['counter', { tab: 'counter' }],
   ['counter-phrases', { tab: 'counter', sheet: { name: 'phrases' } }],
   ['insights', { tab: 'insights' }, true],
+  ['quran', { tab: 'quran' }, true, 'quran'],
+  ['mushaf-first', { tab: 'quran', page: { name: 'mushaf', page: 1, focus: null } }, true, 'quran'],
+  ['mushaf-page', { tab: 'quran', page: { name: 'mushaf', page: 50, focus: null } }, true, 'quran'],
+  ['mushaf-last', { tab: 'quran', page: { name: 'mushaf', page: 604, focus: [113, 1] } }, true, 'quran'],
+  ['mushaf-ayah', { tab: 'quran', page: { name: 'mushaf', page: 604, focus: null }, sheet: { name: 'ayah', s: 112, a: 1 } }, false, 'quran'],
   ['more', { tab: 'more' }],
   ['settings', { tab: 'more', page: { name: 'settings' } }, true],
   ['qibla', { tab: 'more', page: { name: 'qibla' } }],
@@ -68,16 +76,17 @@ async function run(lang, theme) {
   };
 
   // First start: language, place, start.
-  await snap('start-language');
+  const quiet = !!only;
+  if (!quiet) await snap('start-language');
   await page.click(`.langs button[lang="${lang}"]`);
-  await snap('start-place');
-  await page.type('.place input[type="search"]', 'Rabat');
+  if (!quiet) await snap('start-place');
+  await page.type('.place input[type="search"]', lang === 'ar' ? 'الرباط' : 'Rabat');
   await wait(200);
-  await snap('start-place-search');
+  if (!quiet) await snap('start-place-search');
   await page.click('.results .result');
   const next = async () => page.evaluate(() => [...document.querySelectorAll('.screen.onboarding > button.btn.wide')].pop().click());
   await next();
-  await snap('start-ready');
+  if (!quiet) await snap('start-ready');
   await next();
   await wait(200);
 
@@ -88,8 +97,12 @@ async function run(lang, theme) {
   });
   await wait(150);
 
-  for (const [name, view, long] of VIEWS) {
+  const hasQuran = await page.evaluate(() => document.querySelectorAll('nav.tabs button').length === 5 && !!document.querySelector('nav.tabs button:nth-child(2)') && window.__wirdiHasQuran === true);
+  for (const [name, view, long, needs] of VIEWS) {
+    if (needs === 'quran' && !hasQuran) continue;
+    if (only && needs !== only) continue;
     await page.evaluate((v) => window.__wirdi.open(v), view);
+    if (needs === 'quran') await wait(500);
     await snap(name);
     if (long) {
       await snap(name, TALL);
@@ -97,6 +110,10 @@ async function run(lang, theme) {
     }
   }
 
+  if (only) {
+    await context.close();
+    return;
+  }
   // Travel mode switched on, as a traveller sees it.
   await page.evaluate(() => window.__wirdi.open({ tab: 'more', page: { name: 'travel' } }));
   await page.evaluate(() => {
@@ -110,11 +127,15 @@ async function run(lang, theme) {
   await context.close();
 }
 
-for (const lang of ['en', 'fr', 'ar']) {
-  await run(lang, 'light');
+if (only) {
+  await run('ar', 'light');
+  await run('en', 'light');
+  await run('ar', 'dark');
+} else {
+  for (const lang of ['en', 'fr', 'ar']) await run(lang, 'light');
+  await run('ar', 'dark');
+  await run('en', 'dark');
 }
-await run('ar', 'dark');
-await run('en', 'dark');
 await browser.close();
 
 console.log(`${count} pictures in ${out}`);

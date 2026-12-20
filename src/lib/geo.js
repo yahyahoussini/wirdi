@@ -1,5 +1,6 @@
 // Distances, the offline city list, and country guesses. Nothing here uses the network.
 import CITIES from '../content/cities.json';
+import NAMES from '../content/city-names.json';
 
 const RAD = Math.PI / 180;
 
@@ -40,19 +41,50 @@ const fold = (s) =>
     .trim();
 
 /** Cities whose name starts with, then contains, the query. The list is sorted by population already. */
+/** A city's name as people of a language write it. Falls back to the listed name. */
+export function cityName(name, country, lang = 'en') {
+  const known = NAMES[`${country}|${name}`];
+  if (!known) return name;
+  if (lang === 'ar') return known.ar || name;
+  if (lang === 'fr') return known.fr || known.la || name;
+  return known.la || name;
+}
+
+// Arabic letters only, for matching what is typed: no vowel signs, one form of alef, ya and ta marbuta.
+const foldArabic = (s) =>
+  String(s)
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627')
+    .replace(/\u0649/g, '\u064A')
+    .replace(/\u0629/g, '\u0647')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+// Other spellings of each listed city, by its position in the list.
+const OTHER = new Map();
+CITIES.forEach((row, i) => {
+  const known = NAMES[`${row[1]}|${row[0]}`];
+  if (known) OTHER.set(i, { latin: [known.la, known.fr].filter(Boolean).map(fold), arabic: known.ar ? foldArabic(known.ar) : '' });
+});
+
 export function searchCities(query, limit = 12, preferCountry = '') {
-  const q = fold(query);
+  const arabic = /[\u0600-\u06FF]/.test(query);
+  const q = arabic ? foldArabic(query) : fold(query);
   if (q.length < 2) return [];
+  const exact = [];
   const starts = [];
   const contains = [];
-  for (const row of CITIES) {
-    const name = fold(row[0]);
-    if (name.startsWith(q)) starts.push(row);
-    else if (name.includes(q)) contains.push(row);
+  for (let i = 0; i < CITIES.length; i++) {
+    const row = CITIES[i];
+    const other = OTHER.get(i);
+    const names = arabic ? (other && other.arabic ? [other.arabic, other.arabic.replace(/^\u0627\u0644/, '')] : []) : [fold(row[0]), ...(other ? other.latin : [])];
+    if (names.some((n) => n === q)) exact.push(row);
+    else if (names.some((n) => n.startsWith(q))) starts.push(row);
+    else if (names.some((n) => n.includes(q))) contains.push(row);
     if (starts.length >= limit * 4) break;
   }
   const rank = (rows) => (preferCountry ? [...rows.filter((r) => r[1] === preferCountry), ...rows.filter((r) => r[1] !== preferCountry)] : rows);
-  return [...rank(starts), ...rank(contains)].slice(0, limit).map(asCity);
+  return [...rank(exact), ...rank(starts), ...rank(contains)].slice(0, limit).map(asCity);
 }
 
 export function citiesOf(country) {

@@ -3,7 +3,8 @@ import { html } from './html.js';
 import { closeSheet, closePage } from './nav.js';
 import { getState } from '../state.js';
 import { native } from '../native.js';
-import { t } from '../i18n/index.js';
+import { t, lang } from '../i18n/index.js';
+import { cityName } from '../lib/geo.js';
 
 const PATHS = {
   check: 'M5 12.5l4.5 4.5L19 7.5',
@@ -210,3 +211,6 @@ export function Rosette({ tiles, size = 164, nowId = '', bare = false }) {
 }
 
 export const STAR_BADGE = 'M24 2 30.4 8.6 39.6 8.4 39.4 17.6 46 24 39.4 30.4 39.6 39.6 30.4 39.4 24 46 17.6 39.4 8.4 39.6 8.6 30.4 2 24 8.6 17.6 8.4 8.4 17.6 8.6Z';
+
+/** A place's name in the language of the screen. */
+export const placeName = (place) => (place ? cityName(place.name, place.country, lang()) : '');

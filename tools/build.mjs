@@ -19,6 +19,12 @@ const preview = process.argv.includes('--preview');
 // --shell=capacitor builds for the Android and iPhone shells; --out=<name> writes to dist/<name>.
 const shell = arg('shell', 'none');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+// The Quran text is the publisher's own file, kept unchanged in public/quran/. Without it the reader is left out.
+// --quran=standin uses a made-up text to check the page layout; such a build is never shipped.
+const quranDir = path.join(root, 'public/quran');
+const quranMode = arg('quran', 'real');
+const quranFile = path.join(quranDir, 'quran-uthmani.txt');
+const hasQuran = quranMode === 'standin' || fs.existsSync(quranFile);
 const out = path.join(root, 'dist', arg('out', target));
 fs.mkdirSync(out, { recursive: true });
 
@@ -35,11 +41,26 @@ await build({
     __VERSION__: JSON.stringify(pkg.version),
     __TARGET__: JSON.stringify(target),
     __SUPPORT_URL__: JSON.stringify(supportUrl),
+    __HAS_QURAN__: JSON.stringify(hasQuran),
   },
   legalComments: 'none',
 });
 
-const css = fs.readFileSync(path.join(root, 'src/styles/base.css'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'src/styles/extra.css'), 'utf8');
+let css = fs.readFileSync(path.join(root, 'src/styles/base.css'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'src/styles/extra.css'), 'utf8');
+if (hasQuran) {
+  // Amiri Quran (SIL Open Font License 1.1), made for Quranic text.
+  const font = fs.readFileSync(path.join(root, 'node_modules/@fontsource/amiri-quran/files/amiri-quran-arabic-400-normal.woff2')).toString('base64');
+  css += `\n@font-face{font-family:"Amiri Quran";font-style:normal;font-weight:400;font-display:swap;src:url(data:font/woff2;base64,${font}) format("woff2")}\n`;
+  fs.mkdirSync(path.join(out, 'quran'), { recursive: true });
+  if (quranMode === 'standin') {
+    const { standInText } = await import('./standin-quran.mjs');
+    fs.writeFileSync(path.join(out, 'quran/quran-uthmani.txt'), standInText());
+  } else {
+    fs.copyFileSync(quranFile, path.join(out, 'quran/quran-uthmani.txt'));
+  }
+} else {
+  fs.rmSync(path.join(out, 'quran'), { recursive: true, force: true });
+}
 const min = await build({ stdin: { contents: css, loader: 'css' }, minify: true, write: false });
 fs.writeFileSync(path.join(out, 'app.css'), min.outputFiles[0].text);
 let page = fs.readFileSync(path.join(root, 'public/index.html'), 'utf8');
@@ -58,4 +79,5 @@ if (single) {
   fs.writeFileSync(path.join(out, 'wirdi.html'), one);
 }
 const size = (f) => `${f} ${(fs.statSync(path.join(out, f)).size / 1024).toFixed(0)} KB`;
+console.log(hasQuran ? (quranMode === 'standin' ? 'Quran: STAND-IN text for layout checks only' : 'Quran: text file included') : 'Quran: no text file in public/quran, reader left out');
 console.log(`built ${target} ${pkg.version}: ${['app.js', 'app.css', ...(single ? ['wirdi.html'] : [])].map(size).join(', ')}`);

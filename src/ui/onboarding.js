@@ -1,7 +1,7 @@
 // First start: language, then place, then reminders.
 import { useState } from 'preact/hooks';
 import { html } from './html.js';
-import { Icon, Rosette } from './common.js';
+import { Icon, Rosette, placeName } from './common.js';
 import { PlacePicker } from './place.js';
 import { getState, setSetting, finishOnboarding } from '../state.js';
 import { native } from '../native.js';
@@ -41,7 +41,7 @@ export function Onboarding({ info }) {
         <h1>Wirdi <span lang="ar" dir="rtl">وِرْدِي</span></h1>
         <p class="onboarding-lead">${t('onb.lead')}</p>
         <div class="card pad">
-          <p class="place-now"><${Icon} name="pin" size=${18} /> <strong>${s.loc.name}</strong> <span>${s.loc.mode === 'auto' ? t('place.modeAuto') : t('onb.guess')}</span></p>
+          <p class="place-now"><${Icon} name="pin" size=${18} /> <strong>${placeName(s.loc)}</strong> <span>${s.loc.mode === 'auto' ? t('place.modeAuto') : t('onb.guess')}</span></p>
           <div class="mini-times">
             ${PRAYERS.map((p) => html`<span key=${p}><small>${t(`prayer.${p}`)}</small><b dir="ltr">${clock(times[p], s.clock12)}</b></span>`)}
           </div>
