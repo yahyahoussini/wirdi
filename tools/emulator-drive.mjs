@@ -181,24 +181,26 @@ const views = [
   ['adhkar', { tab: 'adhkar' }],
   ['counter', { tab: 'counter' }],
   ['more', { tab: 'more' }],
-  ['settings', { tab: 'more', page: 'settings' }],
-  ['qibla', { tab: 'more', page: 'qibla' }],
-  ['travel', { tab: 'more', page: 'travel' }],
-  ['about', { tab: 'more', page: 'about' }],
-  ['times-sheet', { tab: 'today', sheet: 'times' }],
+  ['settings', { tab: 'more', page: { name: 'settings' } }],
+  ['qibla', { tab: 'more', page: { name: 'qibla' } }],
+  ['travel', { tab: 'more', page: { name: 'travel' } }],
+  ['about', { tab: 'more', page: { name: 'about' } }],
+  ['times-sheet', { tab: 'today', sheet: { name: 'times' } }],
 ];
 if (hasQuran) views.unshift(['quran', { tab: 'quran' }]);
 for (const [name, view] of views) {
   const r = await open(view);
   await sleep(500);
   const text = await screenText();
-  must(r === true && typeof text === 'string' && text.length > 40, `${name} opens`);
+  const opened = await ev(`(() => { return JSON.stringify(window.__wirdi.where()); })()`);
+  const want = view.page ? `"page":"${view.page.name}"` : view.sheet ? `"sheet":"${view.sheet.name}"` : `"tab":"${view.tab}"`;
+  must(r === true && typeof text === 'string' && text.length > 40 && String(opened).includes(want), `${name} opens`);
   await shot(name);
   await ev(`(window.__wirdi.back(), true)`);
 }
 
 // ---- the phone's back key -----------------------------------------------------------------
-await open({ tab: 'more', page: 'about' });
+await open({ tab: 'more', page: { name: 'about' } });
 await sleep(400);
 const before = await screenText();
 adb('shell', 'input', 'keyevent', '4');
@@ -207,7 +209,7 @@ const after = await screenText();
 must(before !== after && !!adb('shell', 'pidof', APP).trim(), 'the back key closes a page and keeps the app open');
 
 // ---- a test reminder, as the person would send it from Settings ---------------------------
-await open({ tab: 'more', page: 'settings' });
+await open({ tab: 'more', page: { name: 'settings' } });
 await sleep(500);
 must(await press('Send a test reminder'), 'the test reminder button is there');
 await sleep(16000);
@@ -221,7 +223,7 @@ adb('shell', 'cmd', 'statusbar', 'collapse');
 await sleep(800);
 
 // ---- the place from the phone's position (Marrakesh is set on the emulator) -----------------
-await open({ tab: 'today', sheet: 'place' });
+await open({ tab: 'today', sheet: { name: 'place' } });
 await sleep(600);
 const readPlace = () => ev(`(() => { try { const s = JSON.parse(localStorage.getItem('wirdi-state') || '{}'); return (s.settings && s.settings.loc) || null; } catch { return null; } })()`);
 await ev(`(window.__wirdi.onNative('pause'), true)`);
@@ -243,7 +245,7 @@ else note(`the emulator gave no position (${placeError || 'no answer'}); this ne
 await ev(`(window.__wirdi.back(), true)`);
 
 // ---- Arabic and dark, as the phone draws them ---------------------------------------------
-await open({ tab: 'more', page: 'settings' });
+await open({ tab: 'more', page: { name: 'settings' } });
 await sleep(400);
 await press('العربية');
 await sleep(700);

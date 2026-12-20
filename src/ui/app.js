@@ -56,6 +56,8 @@ export function App() {
     window.__wirdiHasQuran = BUILD.hasQuran;
     window.__wirdi = {
       back: goBack,
+      /** For tools that drive the app: where the person is now. */
+      where: () => ({ tab: nav.tab, page: nav.page ? nav.page.name : '', sheet: nav.sheet ? nav.sheet.name : '' }),
       /** For tools that drive the app (screenshots): opens a tab, then a page or a sheet over it. */
       open(view = {}) {
         goTab(view.tab || 'today');
