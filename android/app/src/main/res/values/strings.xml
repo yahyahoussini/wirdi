@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Wirdi</string>
+    <string name="title_activity_main">Wirdi</string>
+    <string name="package_name">ma.brandhub.wirdi</string>
+    <string name="custom_url_scheme">ma.brandhub.wirdi</string>
+</resources>

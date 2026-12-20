@@ -109,6 +109,11 @@ let afterChange = () => {};
 
 export const getState = () => state;
 
+/** Reads the saved data again. Used at start, once the phone shell has had a chance to restore it. */
+export function reloadState() {
+  state = merge(defaults(), parse(native.loadState()));
+}
+
 export function subscribe(fn) {
   listeners.add(fn);
   return () => listeners.delete(fn);

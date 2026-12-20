@@ -434,4 +434,7 @@ export default {
   'notif.sleep.body': '{n} adhkar to read in bed. Tap to start.',
   'notif.renew.title': 'Open Wirdi',
   'notif.renew.body': 'Open the app once so that reminders keep coming.',
+  'notif.channel.prayer': 'Prayer times',
+  'notif.channel.wird': 'Daily wird',
+  'notif.test.body': 'This is how a reminder will look.',
 };

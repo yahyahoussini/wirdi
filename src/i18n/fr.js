@@ -434,4 +434,7 @@ export default {
   'notif.sleep.body': '{n} adhkar à lire au lit. Appuyez pour commencer.',
   'notif.renew.title': 'Ouvrez Wirdi',
   'notif.renew.body': "Ouvrez l'application une fois pour que les rappels continuent d'arriver.",
+  'notif.channel.prayer': 'Heures de prière',
+  'notif.channel.wird': 'Wird quotidien',
+  'notif.test.body': 'Voici à quoi ressemblera un rappel.',
 };

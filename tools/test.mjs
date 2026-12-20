@@ -17,6 +17,7 @@ await build({
   outdir,
   outExtension: { '.js': '.mjs' },
   loader: { '.json': 'json' },
+  alias: { '#shell': path.join(root, 'src/shell/none.js') },
   external: ['node:*'],
   define: { __VERSION__: '"test"', __TARGET__: '"web"', __SUPPORT_URL__: '""' },
   logLevel: 'warning',

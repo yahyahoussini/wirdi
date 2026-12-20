@@ -452,4 +452,7 @@ export default {
   'notif.sleep.body': 'أذكار تُقرأ في الفراش، عددها {n}. اضغط للبدء.',
   'notif.renew.title': 'افتح وِردي',
   'notif.renew.body': 'افتح التطبيق مرة واحدة لتستمر التنبيهات في الوصول.',
+  'notif.channel.prayer': 'أوقات الصلاة',
+  'notif.channel.wird': 'الوِرد اليومي',
+  'notif.test.body': 'هكذا سيظهر التذكير.',
 };

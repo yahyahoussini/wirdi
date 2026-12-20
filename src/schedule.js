@@ -82,7 +82,7 @@ export function plan(now = new Date(), { days = HORIZON_DAYS, limit = 0 } = {}) 
     if (end > now.getTime() + 5000) items.push({ t: end, ...renew });
     items.sort((a, b) => a.t - b.t);
   }
-  return { v: 1, made: now.getTime(), items };
+  return { v: 1, made: now.getTime(), channels: { prayer: t('notif.channel.prayer'), wird: t('notif.channel.wird') }, items };
 }
 
 let timer = 0;
@@ -96,6 +96,7 @@ export function scheduleSoon() {
 export function scheduleNow() {
   clearTimeout(timer);
   timer = 0;
-  const limit = native.platform === 'ios' ? IOS_LIMIT : 0;
-  native.scheduleAll(JSON.stringify(plan(new Date(), { limit })));
+  const { days, limit } = native.horizon();
+  native._testText = t('notif.test.body');
+  native.scheduleAll(JSON.stringify(plan(new Date(), { days, limit })));
 }

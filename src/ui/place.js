@@ -12,15 +12,15 @@ import { t } from '../i18n/index.js';
  * Reads the phone's position and applies it. Returns 'first', 'moved' or 'same';
  * rejects with 'denied', 'unavailable' or 'timeout'.
  */
-export function locate() {
-  return native.getPosition().then((pos) => applyPosition(pos));
+export function locate(options) {
+  return native.getPosition(options).then((pos) => applyPosition(pos));
 }
 
 /** On opening the app: if the place follows the phone, check quietly whether it has moved. */
 export function refreshPlaceQuietly() {
   const { settings, onboarded } = getState();
   if (!onboarded || settings.loc.mode !== 'auto' || !native.canLocate()) return;
-  locate().then(
+  locate({ quiet: true }).then(
     (result) => {
       if (result === 'moved') toast(t('place.updated', { place: getState().settings.loc.name }));
     },

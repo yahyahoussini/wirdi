@@ -1,0 +1,125 @@
+# Checks the app, takes pictures of every screen in a real browser, and builds the Android test app.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Checks, web build, screen pictures
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Unit and screen checks
+        run: npm test
+      - name: Web build
+        run: node tools/build.mjs --single
+      - name: Walk through every button (simulated browser)
+        run: npm run walk
+      - name: Pictures of every screen (real browser)
+        run: |
+          npm install --no-save puppeteer-core
+          node tools/shots.mjs dist/web/wirdi.html shots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: web
+          path: |
+            dist/web
+            shots
+          retention-days: 14
+      - name: Keep the pictures on the build-output branch
+        if: always()
+        run: node tools/publish-output.mjs shots shots
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  android:
+    name: Android test app
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - name: App build for the phone shell
+        run: node tools/build.mjs --target=direct --shell=capacitor --out=phone
+      - name: Copy the app into the Android project
+        run: npx cap sync android
+      - name: Build the test app
+        working-directory: android
+        run: ./gradlew assembleDebug -PwirdiBuildNumber=${{ github.run_number }} --no-daemon --stacktrace
+      - name: Name the file
+        run: |
+          mkdir -p apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk "apk/wirdi-test-${{ github.run_number }}.apk"
+          ls -la apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android-test-app
+          path: apk
+          retention-days: 30
+      - name: Keep the test app on the build-output branch
+        run: node tools/publish-output.mjs apk apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  android-smoke:
+    name: Start the test app on an emulated phone
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: android-test-app
+          path: apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Start the app and take pictures
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          script: bash tools/emulator-smoke.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: android-smoke
+          path: smoke
+          retention-days: 14
+      - name: Keep the emulator pictures on the build-output branch
+        if: always()
+        run: node tools/publish-output.mjs smoke smoke
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -2,7 +2,7 @@
 import { useState, useEffect, useReducer } from 'preact/hooks';
 import { html } from './html.js';
 import { Icon } from './common.js';
-import { nav, watchNav, goTab, goBack, toast, followRoute } from './nav.js';
+import { nav, watchNav, goTab, goBack, toast, followRoute, openPage, openSheet } from './nav.js';
 import { Today, PrayerSheet, QuranSheet, TimesSheet } from './today.js';
 import { AdhkarTab, Session } from './adhkar.js';
 import { CounterTab, PhrasesSheet, ResetCountSheet, AboutPhraseSheet } from './counter.js';
@@ -50,6 +50,12 @@ export function App() {
     // The phone shell talks to the app through this object.
     window.__wirdi = {
       back: goBack,
+      /** For tools that drive the app (screenshots): opens a tab, then a page or a sheet over it. */
+      open(view = {}) {
+        goTab(view.tab || 'today');
+        if (view.page) openPage(view.page);
+        if (view.sheet) openSheet(view.sheet);
+      },
       onNative(event, payload) {
         if (event === 'resume' || event === 'permission') resume();
         else if (event === 'pause') saveNow();

@@ -1,0 +1,20 @@
+{
+  "appId": "ma.brandhub.wirdi",
+  "appName": "Wirdi",
+  "webDir": "dist/phone",
+  "backgroundColor": "#F5F7FB",
+  "loggingBehavior": "debug",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat",
+      "iconColor": "#1B3FA0"
+    }
+  }
+}

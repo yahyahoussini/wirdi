@@ -1,8 +1,10 @@
 // The bridge to the phone. Three back ends share one interface:
+//  - the store shell (Android and iPhone), in src/shell/capacitor.js;
 //  - the Android shell of Wirdi 1.x (window.WirdiNative), kept compatible;
-//  - a browser, used for the preview and the installable web version;
-//  - the store shells (Android and iPhone), which plug in here when they are built.
-const shell = typeof window !== 'undefined' && window.WirdiNative ? window.WirdiNative : null;
+//  - a browser, used for the preview and the installable web version.
+import { shell as store } from '#shell';
+
+const legacy = typeof window !== 'undefined' && window.WirdiNative ? window.WirdiNative : null;
 const STORE_KEY = 'wirdi-state';
 
 function safe(fn, fallback) {
@@ -13,7 +15,7 @@ function safe(fn, fallback) {
   }
 }
 
-const has = (name) => !!shell && typeof shell[name] === 'function';
+const has = (name) => !!legacy && typeof legacy[name] === 'function';
 
 // Inside another page (a preview frame) the browser refuses downloads and often the position.
 const framed = safe(() => typeof window !== 'undefined' && window.self !== window.top, true);
@@ -26,26 +28,37 @@ function allowed(feature) {
   return safe(() => policy.allowsFeature(feature), true);
 }
 
-export const native = {
-  onPhone: !!shell,
-  platform: shell ? 'android' : 'web',
+/** The Wirdi 1.x shell and the browser. */
+const base = {
+  onPhone: !!legacy,
+  platform: legacy ? 'android' : 'web',
+  kind: legacy ? 'legacy' : 'web',
+
+  /** Anything that has to finish before the first screen is drawn. */
+  ready() {
+    return Promise.resolve();
+  },
 
   loadState() {
-    return shell ? safe(() => shell.loadState(), '') : safe(() => localStorage.getItem(STORE_KEY), '') || '';
+    return legacy ? safe(() => legacy.loadState(), '') : safe(() => localStorage.getItem(STORE_KEY), '') || '';
   },
   saveState(json) {
-    return safe(shell ? () => shell.saveState(json) : () => (localStorage.setItem(STORE_KEY, json), true), false);
+    return safe(legacy ? () => legacy.saveState(json) : () => (localStorage.setItem(STORE_KEY, json), true), false);
+  },
+  /** How far ahead reminders are planned, and how many the phone can hold (0 = no limit). */
+  horizon() {
+    return { days: 60, limit: 0 };
   },
   /** Hands the planned reminders to the phone. In a browser they are only kept for inspection. */
   scheduleAll(json) {
-    if (shell) safe(() => shell.scheduleAll(json));
+    if (legacy) safe(() => legacy.scheduleAll(json));
     else if (typeof window !== 'undefined') window.__wirdiSchedule = json;
   },
   takePending() {
-    return shell ? safe(() => shell.takePending(), '') : '';
+    return legacy ? safe(() => legacy.takePending(), '') : '';
   },
   info() {
-    if (shell) return safe(() => JSON.parse(shell.info()), {});
+    if (legacy) return safe(() => JSON.parse(legacy.info()), {});
     return {
       sdk: 0,
       notifications: false,
@@ -55,47 +68,47 @@ export const native = {
     };
   },
   requestNotifications() {
-    if (shell) safe(() => shell.requestNotifications());
+    if (legacy) safe(() => legacy.requestNotifications());
   },
   openNotificationSettings() {
-    if (shell) safe(() => shell.openNotificationSettings());
+    if (legacy) safe(() => legacy.openNotificationSettings());
   },
   openAppSettings() {
-    if (shell) safe(() => shell.openAppSettings());
+    if (legacy) safe(() => legacy.openAppSettings());
   },
   openAlarmSettings() {
-    if (shell) safe(() => shell.openAlarmSettings());
+    if (legacy) safe(() => legacy.openAlarmSettings());
   },
   testNotification(seconds) {
-    if (shell) safe(() => shell.testNotification(seconds));
+    if (legacy) safe(() => legacy.testNotification(seconds));
   },
   tick() {
-    if (shell) safe(() => shell.tick());
+    if (legacy) safe(() => legacy.tick());
   },
   buzz(ms) {
-    if (shell) safe(() => shell.buzz(ms));
+    if (legacy) safe(() => legacy.buzz(ms));
   },
-  setChrome(color, lightIcons) {
-    if (shell) safe(() => shell.setChrome(color, lightIcons));
+  setChrome(color, lightBackground) {
+    if (legacy) safe(() => legacy.setChrome(color, lightBackground));
   },
   keepAwake(on) {
-    if (shell) safe(() => shell.keepAwake(!!on));
+    if (legacy) safe(() => legacy.keepAwake(!!on));
   },
   launchRoute() {
-    return shell ? safe(() => shell.launchRoute(), '') : '';
+    return legacy ? safe(() => legacy.launchRoute(), '') : '';
   },
 
   /** True when this build can write and read a backup file. */
   canSaveFiles() {
-    return !!shell || !framed;
+    return !!legacy || !framed;
   },
   /** True when links to other sites open through the shell instead of an ordinary link. */
   opensLinksItself() {
     return has('openUrl');
   },
   exportBackup(text, filename) {
-    if (shell) {
-      safe(() => shell.exportBackup(text, filename));
+    if (legacy) {
+      safe(() => legacy.exportBackup(text, filename));
       return;
     }
     const a = document.createElement('a');
@@ -103,10 +116,10 @@ export const native = {
     a.download = filename;
     a.click();
   },
-  /** Asks for a backup file. The shell answers through the "imported" event; a browser reads the file here. */
+  /** Asks for a backup file. The 1.x shell answers through the "imported" event; elsewhere the file is read here. */
   importBackup(onText) {
-    if (shell) {
-      safe(() => shell.importBackup());
+    if (legacy) {
+      safe(() => legacy.importBackup());
       return;
     }
     const input = document.createElement('input');
@@ -126,13 +139,15 @@ export const native = {
   /**
    * One position fix: resolves {lat, lon, accuracy}, rejects with 'denied', 'unavailable' or 'timeout'.
    * Approximate accuracy is enough: a few kilometres move a prayer time by seconds.
+   * `quiet` asks the phone not to show its permission question (the store shell honours it).
    */
-  getPosition() {
+  // eslint-disable-next-line no-unused-vars
+  getPosition({ quiet = false } = {}) {
     return new Promise((resolve, reject) => {
       if (has('getPosition')) {
-        // Store shells answer through window.__wirdi.onNative('position', json).
+        // The 1.x shell answers through window.__wirdi.onNative('position', json).
         native._positionWaiters.push({ resolve, reject });
-        safe(() => shell.getPosition());
+        safe(() => legacy.getPosition());
         return;
       }
       if (typeof navigator === 'undefined' || !navigator.geolocation) {
@@ -155,7 +170,7 @@ export const native = {
     });
   },
   _positionWaiters: [],
-  /** Called by the shell with a position, or with an error word. */
+  /** Called by the 1.x shell with a position, or with an error word. */
   deliverPosition(payload) {
     const waiters = native._positionWaiters.splice(0);
     let pos = null;
@@ -189,7 +204,10 @@ export const native = {
   },
 
   openUrl(url) {
-    if (has('openUrl')) safe(() => shell.openUrl(url));
+    if (has('openUrl')) safe(() => legacy.openUrl(url));
     else if (typeof window !== 'undefined') safe(() => window.open(url, '_blank', 'noopener'));
   },
 };
+
+// The store shell answers what it knows; the rest (compass, choosing a backup file) works as in a browser.
+export const native = store ? { ...base, ...store } : base;

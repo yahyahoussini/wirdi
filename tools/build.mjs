@@ -1,5 +1,5 @@
 // Builds the web app into dist/<target>/ : index.html, app.js, app.css.
-//   node tools/build.mjs [--target=web|direct|play|appstore] [--single] [--preview] [--support-url=https://…]
+//   node tools/build.mjs [--target=web|direct|play|appstore] [--shell=capacitor] [--out=name] [--single] [--preview] [--support-url=https://…]
 // --preview adds the short description that a hosted preview page carries.
 // --single also writes one self-contained page (dist/<target>/wirdi.html) for previews.
 import { build } from 'esbuild';
@@ -16,8 +16,10 @@ const target = arg('target', 'web');
 const supportUrl = arg('support-url', '');
 const single = process.argv.includes('--single');
 const preview = process.argv.includes('--preview');
+// --shell=capacitor builds for the Android and iPhone shells; --out=<name> writes to dist/<name>.
+const shell = arg('shell', 'none');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-const out = path.join(root, 'dist', target);
+const out = path.join(root, 'dist', arg('out', target));
 fs.mkdirSync(out, { recursive: true });
 
 await build({
@@ -28,6 +30,7 @@ await build({
   target: ['es2020'],
   outfile: path.join(out, 'app.js'),
   loader: { '.json': 'json' },
+  alias: { '#shell': path.join(root, 'src/shell', shell === 'capacitor' ? 'capacitor.js' : 'none.js') },
   define: {
     __VERSION__: JSON.stringify(pkg.version),
     __TARGET__: JSON.stringify(target),
