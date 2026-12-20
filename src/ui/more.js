@@ -1,4 +1,5 @@
 // The More tab and its pages: Qibla, travel mode, About, Sources, Privacy, Support.
+// The Account page it links to is in account.js.
 import { useState, useEffect } from 'preact/hooks';
 import { html } from './html.js';
 import { Icon, Page, Row, Toggle, Segments, Select, Stepper, Rosette, OutLink, placeName } from './common.js';
@@ -10,6 +11,7 @@ import { PRAYERS, qiblaBearing, KAABA } from '../lib/prayer.js';
 import { distanceKm } from '../lib/geo.js';
 import { travelInfo, RAKAT, SCHOOLS, STAY_LIMIT_DAYS } from '../lib/travel.js';
 import { BUILD, hasSupportPage, MAKER_SITE } from '../build-info.js';
+import { isSignedIn } from '../account/session.js';
 import { t, tn, locale } from '../i18n/index.js';
 
 export function MoreTab() {
@@ -24,6 +26,7 @@ export function MoreTab() {
         <${Row} icon="plane" title=${t('travel.title')} detail=${travel.on ? tn('travel.dayN', travel.days) : t('more.travelDetail')} isNow=${travel.on} onOpen=${go('travel')} />
         ${BUILD.hasQuran && html`<${Row} icon="chart" title=${t('tab.insights')} detail=${t('more.insightsDetail')} onOpen=${go('insights')} />`}
         <${Row} icon="settings" title=${t('settings.title')} detail=${t('more.settingsDetail')} onOpen=${go('settings')} />
+        ${BUILD.hasAccounts && html`<${Row} icon="user" title=${t('account.title')} detail=${isSignedIn() ? t('more.accountOn') : t('more.accountDetail')} onOpen=${go('account')} />`}
       </div>
       <section class="block">
         <div class="rows card">
@@ -186,7 +189,8 @@ export function SourcesPage() {
   `;
 }
 
-const PRIVACY = ['none', 'place', 'stays', 'backup', 'internet'];
+// A build without the Account page (a preview) leaves out the two cards that point to it.
+const PRIVACY = BUILD.hasAccounts ? ['none', 'account', 'control', 'place', 'stays', 'backup', 'internet'] : ['none', 'place', 'stays', 'backup', 'internet'];
 
 export function PrivacyPage() {
   return html`

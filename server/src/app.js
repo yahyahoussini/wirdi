@@ -6,10 +6,11 @@ import path from 'node:path';
 import { openDb } from './db.js';
 import { createLimiter } from './ratelimit.js';
 import { HttpError, sendJson, sendText, readJson, pathOf, queryOf, callerAddress } from './http.js';
-import { dayOf } from './days.js';
+import { dayOf, addDays } from './days.js';
 import { accountRoutes } from './accounts.js';
 import { backupRoutes } from './backup.js';
 import { pulseRoutes } from './pulse.js';
+import { progressRoutes, PROGRESS_KEEP_DAYS } from './progress.js';
 import { adminRoutes } from './admin.js';
 import { cleanPath, serveFile, PAGE_CSP, APP_PAGE_CSP } from './static.js';
 
@@ -92,7 +93,7 @@ export function createApp(options = {}) {
   const today = () => dayOf(now());
 
   const health = () => ({ body: { ok: true, version: config.version } });
-  const findAppRoute = routeTable([['GET', '/api/v1/health', health], ...accountRoutes, ...backupRoutes, ...pulseRoutes]);
+  const findAppRoute = routeTable([['GET', '/api/v1/health', health], ...accountRoutes, ...backupRoutes, ...progressRoutes, ...pulseRoutes]);
   const findAdminRoute = routeTable(adminRoutes);
   // The phone app runs on its own origin; these three and no other may call the API from a browser.
   const allowedOrigins = new Set([`https://${config.appHost}`, 'https://localhost', 'capacitor://localhost']);
@@ -106,7 +107,8 @@ export function createApp(options = {}) {
     return 'other';
   }
 
-  // Sessions that ran out are removed when the day changes (and at start).
+  // Sessions that ran out are removed when the day changes (and at start). So are shared progress rows
+  // past their keeping time, also those of a person who no longer opens the app.
   let sweptDay = '';
   function sweep() {
     const day = today();
@@ -114,6 +116,7 @@ export function createApp(options = {}) {
     sweptDay = day;
     store.q.dropOldSessions.run(day);
     store.q.dropOldAdminSessions.run(now());
+    store.q.dropOldProgress.run(addDays(day, -PROGRESS_KEEP_DAYS));
   }
 
   function baseHeaders(res) {

@@ -1,8 +1,12 @@
 # Wirdi
 
 A free daily companion app for Muslims: prayer times for where you are, morning and evening adhkar,
-a tasbih counter, the Qibla, travel mode, and reminders. Arabic, French and English. No ads, no account,
-no tracking, and nothing leaves the phone.
+a tasbih counter, the Qibla, travel mode, and reminders. Arabic, French and English. No ads and no tracking.
+
+An account is optional. Without one the app makes no network call and nothing leaves the phone. With one,
+the server (`server/`) keeps an encrypted backup it cannot read, for moving to a new phone, and, only when
+the person agreed, five numbers a day and the streak, which the Wirdi team can see. The person can stop
+sharing or delete the account in the app at any time.
 
 Built by BrandHub.ma, by Yahya Houssini.
 
@@ -14,9 +18,11 @@ Built by BrandHub.ma, by Yahya Houssini.
 | `src/i18n/` | Every screen text, one file per language (`en.js` is the source). |
 | `src/content/` | Adhkar (from Hisn al-Muslim) with French and Arabic overlays, and the offline city list. |
 | `src/lib/` | Dates, prayer times, places, travel rules, summaries. No screen code. |
+| `src/account/` | The optional account: the server client, the sign-in kept on the phone, backup, shared progress, the quiet upkeep. |
 | `src/shell/` | The phone shell (Capacitor): reminders, position, storage, sharing. |
 | `android/` | The Android project. `npx cap sync android` copies the app into it. |
-| `test/` | Checks for the logic and a render of every screen in three languages. |
+| `server/` | The account server and the admin dashboard. It has its own README. |
+| `test/` | Checks for the logic, a render of every screen in three languages, and the account against the real server. |
 | `tools/` | Build, tests, the button walk-through, screen pictures, emulator start test. |
 
 ## Commands
@@ -45,6 +51,12 @@ branch (`shots/`, `apk/`, `smoke/`).
 - `direct`: the Android file offered for direct download. Has the Support page.
 - `play`: Google Play. No Support page (Google's payment rules).
 - `appstore`: the App Store. No Support page (Apple's payment rules).
+
+`--api=https://…` sets the address of the account server (default `https://wirdi.brandhubos.cloud`).
+`--preview` builds a page for a hosted preview, where the network is closed: it has no Account page.
+
+The Android app asks for the `INTERNET` permission, for the optional account only: the key that opens the
+backup is made on the phone from the password, and neither the password nor that key is ever sent.
 
 The test app has the id `ma.brandhub.wirdi.test`, so it sits beside the store app on the same phone.
 It is signed with the public test key in `android/keys/`. The release key is not in this repository.

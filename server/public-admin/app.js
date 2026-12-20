@@ -32,6 +32,8 @@ const count = (n) => Number(n).toLocaleString('en');
 const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 const shortDay = (day) => new Date(`${day}T00:00:00Z`).toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 const longDay = (day) => new Date(`${day}T00:00:00Z`).toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const weekDay = (day) => new Date(`${day}T00:00:00Z`).toLocaleDateString('en', { weekday: 'short', timeZone: 'UTC' });
+const addDays = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 
 function bytes(n) {
   if (n < 1024) return `${n} B`;
@@ -100,12 +102,14 @@ function axisFor(max) {
  * A bar chart of one number per day. `rows` is [{ day, value }], oldest first; a value of null means
  * the server withheld it (too few reports that day), which is drawn as a small dot and said in words.
  * Hover, touch or the arrow keys read out each day; the table under it holds the same numbers.
+ * A row may carry `say`, its own words for the read-out. `axisTop` fixes the top of the value axis (a
+ * day has five prayers at most). `withTable: false` leaves the table out when the page shows one already.
  */
-function barChart({ title, unit, rows, withheldNote }) {
+function barChart({ title, unit, rows, withheldNote, axisTop, withTable = true }) {
   const shown = rows.filter((r) => r.value !== null);
   const total = shown.reduce((sum, r) => sum + r.value, 0);
   const peak = shown.reduce((best, r) => (best === null || r.value > best.value ? r : best), null);
-  const sayValue = (r) => (r.value === null ? withheldNote || 'Not shown' : `${count(r.value)} ${unit}`);
+  const sayValue = (r) => r.say || (r.value === null ? withheldNote || 'Not shown' : `${count(r.value)} ${unit}`);
 
   const tip = h('div', { class: 'tip', hidden: true, role: 'status' });
   const plot = h('div', { class: 'plot' }, tip);
@@ -138,7 +142,7 @@ function barChart({ title, unit, rows, withheldNote }) {
     const top = 18;
     const bottom = 22;
     const plotH = height - top - bottom;
-    const axis = axisFor(peak ? peak.value : 0);
+    const axis = axisTop ? { top: axisTop, step: Math.max(1, Math.ceil(axisTop / 5)) } : axisFor(peak ? peak.value : 0);
     const band = (width - left - right) / rows.length;
     // Thin bars with air between them: a little over half of each day's slot, and never thick.
     const barW = Math.max(2, Math.min(16, Math.round(band * 0.58)));
@@ -147,7 +151,7 @@ function barChart({ title, unit, rows, withheldNote }) {
       viewBox: `0 0 ${width} ${height}`,
       role: 'img',
       tabindex: '0',
-      'aria-label': `${title}, last ${rows.length} days. Total ${count(total)} ${unit}${peak && peak.value ? `, highest ${count(peak.value)} on ${longDay(peak.day)}` : ''}. Use the arrow keys to read each day, or open the table below.`,
+      'aria-label': `${title}, last ${rows.length} days. Total ${count(total)} ${unit}${peak && peak.value ? `, highest ${count(peak.value)} on ${longDay(peak.day)}` : ''}. Use the arrow keys to read each day, or ${withTable ? 'open' : 'read'} the table below.`,
     });
 
     for (let tick = 0; tick <= axis.top; tick += axis.step) {
@@ -215,13 +219,13 @@ function barChart({ title, unit, rows, withheldNote }) {
     tip.hidden = true;
   }
 
-  const table = h('table', null,
+  const table = withTable && h('table', null,
     h('thead', null, h('tr', null, h('th', null, 'Day'), h('th', { class: 'num' }, title))),
     h('tbody', null, rows.slice().reverse().map((r) => h('tr', null, h('td', null, longDay(r.day)), h('td', { class: 'num' }, r.value === null ? 'not shown' : count(r.value))))));
   const figure = h('figure', { class: 'chart card' },
     h('figcaption', null, h('span', { class: 'chart-title' }, title), h('span', { class: 'chart-sum' }, `${count(total)} in ${rows.length} days`)),
     plot,
-    h('details', { class: 'table-view' }, h('summary', null, 'Show as a table'), h('div', { class: 'scroll' }, table)));
+    table && h('details', { class: 'table-view' }, h('summary', null, 'Show as a table'), h('div', { class: 'scroll' }, table)));
 
   // Drawn at the real width so the text keeps its size on a phone; drawn again when the width changes.
   let lastWidth = 0;
@@ -290,8 +294,9 @@ async function overviewScreen(view) {
   view.replaceChildren(
     h('div', { class: 'head' }, h('h1', null, 'Overview'), h('span', { class: 'muted small' }, `Server day: ${longDay(o.today)} (UTC)`)),
     h('section', { class: 'notice' },
-      h('h2', null, 'What this dashboard cannot show'),
-      h('p', null, 'It cannot show what a person prays or reads. Prayers, Quran pages and adhkar stay on the person’s phone; the server does not hold them, so nobody here can look them up. An account is an email address, a language, a platform and the day it was last used. A backup is encrypted on the phone and cannot be opened here.')),
+      h('h2', null, 'What this dashboard can and cannot show'),
+      h('p', null, 'For anyone who has not agreed to share their progress, it cannot show what a person prays or reads. Their prayers, Quran pages and adhkar stay on the phone; the server does not hold them, so nobody here can look them up. For them an account is an email address, a language, a platform and the day it was last used.'),
+      h('p', null, 'A person who switched sharing on, with a separate yes, sends one line a day: how many prayers (and how many on time), Quran pages, adhkar sets and counter taps, and their streak. Never which prayer, which page or at what hour. They can stop at any time, and what they shared is erased in the same step. Opening one person’s page is written to the audit log. A backup is encrypted on the phone and cannot be opened here.')),
     h('div', { class: 'tiles' },
       tile('Accounts', count(o.accounts.total), `${count(o.accounts.active)} active · ${count(o.accounts.disabled)} disabled`, 'hero'),
       tile('Seen in the last 7 days', count(o.seen.last7), 'accounts'),
@@ -303,7 +308,7 @@ async function overviewScreen(view) {
       shares('Accounts by platform', o.byPlatform, { android: 'Android', ios: 'iPhone', web: 'Web' })),
     barChart({ title: 'New accounts per day', unit: 'new accounts', rows: o.newPerDay.map((d) => ({ day: d.day, value: d.count })) }),
     h('h2', { class: 'section-title' }, 'Totals from phones that share them'),
-    h('p', { class: 'section-note' }, `A phone whose owner switched sharing on sends one line a day: how many prayers, pages and adhkar, with no account and no address. Only the sums are kept. A day’s sums are shown once at least ${least} phones reported that day; below that they stay hidden (a small dot), because a sum of very few is close to one person’s day.`),
+    h('p', { class: 'section-note' }, `A phone whose owner opted in to these totals sends one line a day: how many prayers, pages and adhkar, with no account and no address. This is apart from the progress a person shares under their account. Only the sums are kept. A day’s sums are shown once at least ${least} phones reported that day; below that they stay hidden (a small dot), because a sum of very few is close to one person’s day.`),
     h('div', { class: 'grid2' },
       barChart({ title: 'Reports per day', unit: 'reports', rows: pulse('reports') }),
       barChart({ title: 'Prayers logged per day', unit: 'prayers', rows: pulse('prayers'), withheldNote: `Hidden: fewer than ${least} reports` }),
@@ -349,23 +354,41 @@ function pager(data, noun, go) {
       h('button', { class: 'btn', disabled: data.page >= data.pages, onclick: () => go(data.page + 1) }, 'Next')));
 }
 
+// What the account list was last asked for. Kept while the dashboard is open, so coming back from one
+// account's page lands on the same search and the same page of the list.
+const listState = { q: '', status: '', page: 1 };
+
+/** What the list says about sharing, kept short: the streak, then the sums of the last 7 days. */
+function sharingCell(a) {
+  if (!a.sharing) return h('span', { class: 'muted' }, 'no');
+  const week = a.last7;
+  return h('div', { class: 'shared' },
+    h('span', { class: 'shared-top' }, h('span', { class: 'badge sharing' }, 'shares'), `streak ${count(a.streak)}`),
+    h('span', { class: 'shared-week' }, week.days
+      ? `7 days: ${week.prayers}/35 prayers · ${count(week.pages)} pages · ${count(week.adhkar)} adhkar`
+      : '7 days: nothing sent'));
+}
+
 async function accountsScreen(view) {
-  const state = { q: '', status: '', page: 1 };
+  const state = listState;
   const list = h('div', null);
   let timer = 0;
   const search = h('input', { type: 'search', id: 'q', placeholder: 'Part of an email address, or an account id', autocomplete: 'off' });
   const status = h('select', { id: 'status' }, h('option', { value: '' }, 'All'), h('option', { value: 'active' }, 'Active'), h('option', { value: 'disabled' }, 'Disabled'));
+  search.value = state.q;
+  status.value = state.status;
 
   const refresh = () => load(list, async () => {
     const data = await api('GET', `/accounts?q=${encodeURIComponent(state.q)}&status=${state.status}&page=${state.page}`);
     const cell = (label, value, cls) => h('td', { 'data-label': label, class: cls }, value);
     const rows = data.items.map((a) => h('tr', null,
-      cell('Email', a.email, 'email'),
+      cell('Email', h('a', { href: `#/accounts/${a.id}` }, a.email), 'email'),
       cell('Created', shortDay(a.createdDay)),
       cell('Last seen', shortDay(a.lastSeenDay)),
       cell('Language', a.lang),
       cell('Platform', a.platform),
       cell('Backup', a.hasBackup ? 'yes' : 'no'),
+      cell('Shared progress', sharingCell(a)),
       cell('Status', h('span', { class: `badge ${a.status}` }, a.status)),
       h('td', { class: 'actions' },
         a.status === 'active'
@@ -382,16 +405,16 @@ async function accountsScreen(view) {
           } }, 'Enable'),
         h('button', { class: 'btn small danger', onclick: () => ask({
           title: 'Delete this account?',
-          text: `This erases ${a.email} and its backup from the server for good. It cannot be undone. What is on the person’s phone stays there.`,
+          text: `This erases ${a.email}, its backup and any progress it shared from the server for good. It cannot be undone. What is on the person’s phone stays there.`,
           action: 'Delete for good',
           danger: true,
           mustType: a.email,
           onYes: async () => { await api('DELETE', `/accounts/${a.id}`); refresh(); },
         }) }, 'Delete'))));
     list.replaceChildren(
-      h('div', { class: 'card table-card' }, rows.length
+      h('div', { class: 'card table-card wide' }, rows.length
         ? h('table', { class: 'stack' },
-          h('thead', null, h('tr', null, ['Email', 'Created', 'Last seen', 'Language', 'Platform', 'Backup', 'Status', ''].map((t) => h('th', null, t)))),
+          h('thead', null, h('tr', null, ['Email', 'Created', 'Last seen', 'Language', 'Platform', 'Backup', 'Shared progress', 'Status', ''].map((t) => h('th', null, t)))),
           h('tbody', null, rows))
         : h('p', { class: 'empty' }, state.q || state.status ? 'No account matches.' : 'No account yet.')),
       pager(data, data.total === 1 ? 'account' : 'accounts', (page) => { state.page = page; refresh(); }));
@@ -403,12 +426,98 @@ async function accountsScreen(view) {
   });
   status.addEventListener('change', () => { state.status = status.value; state.page = 1; refresh(); });
   view.replaceChildren(
-    h('div', { class: 'head' }, h('h1', null, 'Accounts')),
+    h('div', { class: 'head' }, h('h1', null, 'Accounts'), h('span', { class: 'muted small' }, 'Press an email address to open the account. Each opening is written to the audit log.')),
     h('div', { class: 'filters' },
       h('div', null, h('label', { htmlFor: 'q' }, 'Search'), search),
       h('div', null, h('label', { htmlFor: 'status' }, 'Status'), status)),
     list);
   await refresh();
+}
+
+const LANG_NAMES = { en: 'English', fr: 'French', ar: 'Arabic' };
+const PLATFORM_NAMES = { android: 'Android', ios: 'iPhone', web: 'Web' };
+
+const fact = (label, value) => h('div', null, h('dt', null, label), h('dd', null, value));
+
+/** Said in place of the numbers when a person does not share. There is nothing else to show. */
+function notSharing() {
+  return h('section', { class: 'notice' },
+    h('h2', null, 'This person does not share their progress'),
+    h('p', null, 'So there is nothing more to show: the server holds no prayer, page or adhkar numbers for this account. Sharing is switched on by the person, in the app, with a separate yes, and they can switch it off again at any time.'));
+}
+
+/** The numbers a person shares: the streak, the last 7 days, two small charts and the table of 60 days. */
+function sharedProgress(a, p) {
+  // Every day gets a line, also the days for which the phone sent nothing. The 60 days end today;
+  // they stretch a little if this computer's clock and the server's do not agree, so no row is left out.
+  const byDay = new Map(p.days.map((d) => [d.day, d]));
+  const today = new Date().toISOString().slice(0, 10);
+  const last = p.days.length ? p.days[p.days.length - 1].day : today;
+  const end = last > today ? last : today;
+  const first = p.days.length ? p.days[0].day : end;
+  const start = first < addDays(end, -59) ? first : addDays(end, -59);
+  const days = [];
+  for (let day = start; day <= end && days.length < 70; day = addDays(day, 1)) days.push(day);
+
+  const week = a.last7;
+  const rows = (key, say) => days.map((day) => {
+    const d = byDay.get(day);
+    return d ? { day, value: d[key], say: say && say(d) } : { day, value: 0, say: 'Nothing sent' };
+  });
+  const num = (value) => h('td', { class: 'num' }, count(value));
+  // The weekday is the first thing to go on a narrow phone (the style sheet hides it there).
+  const dayCell = (day) => h('td', null, h('span', { class: 'weekday' }, `${weekDay(day)}, `), shortDay(day));
+  const table = h('table', { class: 'days' },
+    h('thead', null, h('tr', null, h('th', null, 'Day'), ['Prayers', 'On time', 'Pages', 'Adhkar', 'Counter'].map((t) => h('th', { class: 'num' }, t)))),
+    h('tbody', null, days.slice().reverse().map((day) => {
+      const d = byDay.get(day);
+      return d
+        ? h('tr', null, dayCell(day), num(d.prayers), num(d.onTime), num(d.pages), num(d.adhkar), num(d.tasbih))
+        : h('tr', { class: 'gap' }, dayCell(day), h('td', { class: 'num', colSpan: 5 }, 'nothing sent'));
+    })));
+
+  return [
+    h('h2', { class: 'section-title' }, 'Shared progress'),
+    h('p', { class: 'section-note' },
+      `This person agreed to share their progress on ${p.consentDay ? longDay(p.consentDay) : 'a day that was not kept'}. `,
+      p.updatedDay ? `Their phone last sent numbers on ${longDay(p.updatedDay)}. ` : 'Their phone has sent nothing yet. ',
+      'These are daily counts: how many, never which prayer, which page or at what hour.'),
+    h('div', { class: 'tiles' },
+      tile('Streak', count(p.streak), p.streak === 1 ? 'day in a row' : 'days in a row'),
+      tile('Prayers, last 7 days', `${week.prayers} of 35`, `${week.onTime} on time`),
+      tile('Quran pages, last 7 days', count(week.pages)),
+      tile('Adhkar sets, last 7 days', count(week.adhkar)),
+      tile('Days sent, last 7', `${week.days} of 7`)),
+    h('div', { class: 'grid2' },
+      barChart({ title: 'Prayers per day', unit: 'prayers', axisTop: 5, withTable: false, rows: rows('prayers', (d) => `${d.prayers} prayers, ${d.onTime} on time`) }),
+      barChart({ title: 'Quran pages per day', unit: 'pages', withTable: false, rows: rows('pages') })),
+    h('h2', { class: 'section-title' }, `The last ${days.length} days`),
+    h('p', { class: 'section-note' }, 'Newest first. “Counter” is the total of the tasbih counter that day.'),
+    h('div', { class: 'card table-card' }, h('div', { class: 'days-scroll' }, table)),
+  ];
+}
+
+/** One account: what the server holds about it, and what the person shares, when they share. */
+async function accountScreen(view, id) {
+  const body = h('div', null, h('p', { class: 'loading' }, 'Loading…'));
+  view.replaceChildren(h('p', { class: 'crumb' }, h('a', { href: '#/accounts' }, '← All accounts')), body);
+  await load(body, async () => {
+    const { account: a, progress } = await api('GET', `/accounts/${id}`);
+    body.replaceChildren(
+      h('div', { class: 'head' }, h('h1', { class: 'email' }, a.email), h('span', { class: 'muted small' }, 'Opening this page was written to the audit log.')),
+      h('div', { class: 'card account-card' },
+        h('h2', null, 'Account'),
+        h('dl', { class: 'facts' },
+          fact('Status', h('span', { class: `badge ${a.status}` }, a.status)),
+          fact('Created', longDay(a.createdDay)),
+          fact('Last seen', longDay(a.lastSeenDay)),
+          fact('Language', LANG_NAMES[a.lang] || a.lang),
+          fact('Platform', PLATFORM_NAMES[a.platform] || a.platform),
+          fact('Backup', a.hasBackup ? 'yes, encrypted' : 'no'),
+          fact('Shares progress', a.sharing ? 'yes' : 'no'),
+          fact('Account id', h('code', null, a.id)))),
+      ...(progress ? sharedProgress(a, progress) : [notSharing()]));
+  });
 }
 
 const ACTIONS = {
@@ -418,6 +527,7 @@ const ACTIONS = {
   'account.disable': 'Disabled an account',
   'account.enable': 'Enabled an account',
   'account.delete': 'Deleted an account',
+  'account.view': 'Opened an account’s page',
   'admin.create': 'Admin created (command line)',
   'admin.remove': 'Admin removed (command line)',
 };
@@ -452,7 +562,9 @@ function render() {
     return;
   }
   const name = location.hash.replace(/^#\/?/, '');
-  const current = SCREENS[name] ? name : 'overview';
+  // "#/accounts/<id>" is one account's page; it belongs under Accounts in the menu.
+  const opened = /^accounts\/([0-9a-f]{24})$/.exec(name);
+  const current = opened ? 'accounts' : SCREENS[name] ? name : 'overview';
   const view = h('main', null);
   root.replaceChildren(
     h('header', { class: 'top' }, h('div', { class: 'top-in' },
@@ -470,8 +582,9 @@ function render() {
           render();
         } }, 'Sign out')))),
     view);
-  document.title = `${SCREENS[current][0]} · Wirdi admin`;
-  load(view, () => SCREENS[current][1](view));
+  // The title names no person: it stays in the browser's history.
+  document.title = `${opened ? 'Account' : SCREENS[current][0]} · Wirdi admin`;
+  load(view, () => (opened ? accountScreen(view, opened[1]) : SCREENS[current][1](view)));
 }
 
 window.addEventListener('hashchange', render);

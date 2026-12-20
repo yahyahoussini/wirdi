@@ -18,8 +18,10 @@ await build({
   outExtension: { '.js': '.mjs' },
   loader: { '.json': 'json' },
   alias: { '#shell': path.join(root, 'src/shell/none.js') },
-  external: ['node:*'],
-  define: { __VERSION__: '"test"', __TARGET__: '"web"', __SUPPORT_URL__: '""', __HAS_QURAN__: 'true' },
+  // jsdom (the simulated browser of test/account-dom.test.js) is loaded from node_modules, not bundled.
+  external: ['node:*', 'jsdom'],
+  // The account tests give their own server address; this one is never called.
+  define: { __VERSION__: '"test"', __TARGET__: '"web"', __SUPPORT_URL__: '""', __HAS_QURAN__: 'true', __API_URL__: '"https://wirdi.invalid"', __HAS_ACCOUNTS__: 'true' },
   logLevel: 'warning',
 });
 const files = fs.readdirSync(outdir).filter((f) => f.endsWith('.mjs')).map((f) => path.join(outdir, f));

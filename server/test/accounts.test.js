@@ -35,7 +35,8 @@ describe('accounts', () => {
     });
     assert.equal(res.status, 201);
     assert.match(res.json.token, /^[A-Za-z0-9_-]{43}$/);
-    assert.deepEqual(Object.keys(res.json.account), ['id', 'email', 'createdDay', 'lang', 'platform', 'backup']);
+    assert.deepEqual(Object.keys(res.json.account), ['id', 'email', 'createdDay', 'lang', 'platform', 'shareProgress', 'backup']);
+    assert.equal(res.json.account.shareProgress, false);
     assert.equal(res.json.account.email, 'first@example.com');
     assert.equal(res.json.account.createdDay, '2026-12-20');
     assert.equal(res.json.account.lang, 'fr');

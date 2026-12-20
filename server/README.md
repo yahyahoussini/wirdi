@@ -10,14 +10,30 @@ and the admin dashboard. One Node.js process, one SQLite file, no outside servic
 
 | Kept on the server | Never sent to the server |
 |---|---|
-| Account email, password hash, creation day, last-seen day, language, platform, status | Which prayers, pages or adhkar a person logged |
-| One encrypted backup per account (opaque bytes, encrypted on the phone) | The key of that backup |
-| Daily totals from phones that opted in, with no account and no address kept | Location, place name, device identifiers |
+| Account email, password hash, creation day, last-seen day, language, platform, status | The password, and the key of the backup |
+| One encrypted backup per account (opaque bytes, encrypted on the phone) | The details in that backup: which prayer was prayed when, bookmarks, notes, settings |
+| **Shared progress, only for accounts that agreed to it:** one row per day with five numbers (prayers logged, prayers on time, Quran pages, adhkar sets, counter total) and the current streak | Location, place name, device identifiers |
+| Daily totals from phones that opted in, with no account and no address kept | |
 
-The app works fully without an account. An account only adds backup and moving to a new phone.
-Worship data stays on the phone; this is what keeps the app outside the "sensitive data" rules of
-the stores and of data protection law as far as the research found (see the project research file
-`05-accounts-and-dashboard.md`; a lawyer or the regulator has the last word).
+The app works fully without an account. An account adds backup, moving to a new phone, and, when the
+person agrees, sharing a daily summary of progress with the Wirdi team (the owner chose a dashboard
+that shows each person's progress).
+
+**Shared progress is sensitive data.** It shows a person's religious practice. The project research
+(`05-accounts-and-dashboard.md`) found that Moroccan law 09-08 puts such data under prior
+authorisation by the CNDP and express consent, that both app stores list it as a sensitive data type
+to declare, and that EU law asks for explicit consent. So the rules built in here are:
+
+- Sharing is off unless the person switched it on with a separate, plain statement
+  (`shareProgress: true` together with `shareConsent: true`); the server keeps the day of that consent.
+- The person can stop sharing at any time; the stored progress (the rows and the streak) is erased
+  in the same step, and from then on nothing is taken from that phone.
+- Erasing the account erases the progress too.
+- No day's row is kept longer than 400 days: older rows are dropped, also for a person who no
+  longer opens the app.
+- For an account that does not share, no answer of the server holds anything of the progress.
+- Every time an admin opens one person's progress, the audit log records it.
+- Going live with this part needs the owner's legal steps first (CNDP, privacy policy, store forms).
 
 Everything the server keeps about *when* a person used the app is a day (`YYYY-MM-DD`, UTC), never an
 hour: the creation day, the last-seen day (written at most once a day per account), the day a session
@@ -36,6 +52,13 @@ node server/src/cli.js admin:create you@example.com   # asks for the password on
 All three are run from the repository root. `node --test server/test` works because
 `server/test/index.js` loads every test file (Node 24 reads a folder name as one module);
 `node --test "server/test/*.test.js"` runs the files one by one instead.
+`server/test/dashboard.test.js` runs the dashboard's own script against the admin API with a small
+stand-in for a browser page (`server/test/fake-page.js`). It checks what the screens say, not how
+they look: a look in a real browser is still needed before a release.
+
+A database made by an older version of the server is brought up to date when the server (or the
+command line) opens it: the columns for sharing are added to `accounts` and the `progress` table is
+made. Nothing is removed and no account starts to share by this.
 
 Settings come from the environment:
 
@@ -79,12 +102,14 @@ Session tokens are 32 random bytes; the server stores only their SHA-256.
 |---|---|---|
 | `GET /api/v1/health` | | `{ ok: true, version }` |
 | `POST /api/v1/accounts/salt` | `{ email }` | `{ salt }` the per-email salt for key derivation (a stable fake salt for unknown emails) |
-| `POST /api/v1/accounts` | `{ email, authKey, salt, lang, platform, consent: true }` | `201 { token, account }`; `409` when the email exists |
+| `POST /api/v1/accounts` | `{ email, authKey, salt, lang, platform, consent: true, shareProgress?, shareConsent? }` | `201 { token, account }`; `409` when the email exists. `shareProgress: true` is accepted only with `shareConsent: true` |
 | `POST /api/v1/sessions` | `{ email, authKey, platform }` | `{ token, account }`; `401` on a wrong pair, the same answer for an unknown email; `403 disabled` for a disabled account (only with the right key) |
 | `DELETE /api/v1/sessions/current` | | `204` |
-| `GET /api/v1/account` | | `{ account }` = `{ id, email, createdDay, lang, platform, backup: { version, bytes, at } or null }` |
+| `GET /api/v1/account` | | `{ account }` = `{ id, email, createdDay, lang, platform, shareProgress, backup: { version, bytes, at } or null }` |
 | `PATCH /api/v1/account` | `{ lang? }` or `{ authKey, newAuthKey, newSalt }` | `{ account }`; a password change ends the other sessions (this one stays) |
-| `DELETE /api/v1/account` | `{ authKey }` | `204`; the account, its backup and its sessions are erased at once |
+| `PATCH /api/v1/account` | `{ shareProgress: true, shareConsent: true }` or `{ shareProgress: false }` | `{ account }`; switching it off erases the stored progress in the same transaction |
+| `PUT /api/v1/progress` | `{ streak, days: [ { day, prayers, onTime, pages, adhkar, tasbih } ] }` | `204`; replaces those days for this account. `403 sharing_off` when the account does not share. At most 62 days per call; each `day` is `YYYY-MM-DD`, not after tomorrow (server date) and not older than 400 days; `prayers` and `onTime` 0..5 with `onTime <= prayers`; `pages` 0..60; `adhkar` 0..12; `tasbih` 0..100000; `streak` 0..100000. Rows older than 400 days are dropped as new ones arrive |
+| `DELETE /api/v1/account` | `{ authKey }` | `204`; the account, its backup, its shared progress and its sessions are erased at once |
 | `GET /api/v1/backup` | | `{ version, at, data }` (`data` is base64) or `404` |
 | `PUT /api/v1/backup` | `{ data, baseVersion }` | `{ version, at }`; `409 { version }` when `baseVersion` is not the stored one; at most 1 MB |
 | `POST /api/v1/pulse` | `{ day, lang, platform, appVersion, prayers, pages, adhkar }` | `204`. No token is read, nothing about the caller is stored; the numbers are added to that day's totals |
@@ -100,12 +125,24 @@ The fields:
 - `at` (of a backup) is a day, `YYYY-MM-DD`. `baseVersion` is the version the phone last saw, `0` when
   it saw none; the first backup gets version 1.
 - `data`: standard base64 with padding; the bytes after decoding are at most 1 MB (1,048,576).
-- `day`: `YYYY-MM-DD`, within 2 days of the server's UTC day. `prayers` 0..5, `pages` 0..60,
+- `day` (of a pulse): `YYYY-MM-DD`, within 2 days of the server's UTC day. `prayers` 0..5, `pages` 0..60,
   `adhkar` 0..12, whole numbers. `appVersion` is checked (a short version text) and not kept.
+- `shareProgress`: `true` or `false`, nothing else (`"true"` or `1` is a `400`). `true` is taken only
+  when `shareConsent` is exactly `true` in the same body; `shareConsent` alone changes nothing, and
+  the `consent` of a sign-up is not that yes. The day of the consent is kept; saying yes again while
+  sharing keeps the first day, and switching off and on again is a new consent with a new day.
+  In a `PATCH` it may come together with `lang` or a password change; then all of it happens or none.
+- `PUT /api/v1/progress`: `streak` and `days` are both needed; `days` may be an empty list (then only
+  the streak changes). Every number is a whole number. A day that is sent replaces the stored row of
+  that day; a day that is not sent stays as it is. One bad part refuses the whole body (`400`) and
+  nothing of it is stored; so does the same `day` twice in one body. An account that does not share
+  gets `403 sharing_off` whatever the body holds. The rows of each day carry the day they were last
+  sent, nothing finer. Rows older than 400 days are dropped for that account each time it sends,
+  and for every account when the server's day changes.
 - Unknown fields are ignored. A body must be labelled `Content-Type: application/json` (`415` otherwise).
 
 Errors are `{ error: "<code>", message }` with the codes `bad_request` (400, 415), `unauthorized` (401),
-`disabled`, `signup_closed`, `wrong_key`, `forbidden` (403), `not_found` (404), `method_not_allowed` (405),
+`disabled`, `signup_closed`, `wrong_key`, `sharing_off`, `forbidden` (403), `not_found` (404), `method_not_allowed` (405),
 `conflict` (409), `too_large` (413), `rate_limited` (429, with `Retry-After`), `server_error` (500) and
 `busy` (503, with `Retry-After`: too many password checks under way). An answer never holds a stack
 trace or an inside message.
@@ -165,7 +202,7 @@ Without a terminal, `admin:create` reads the password from the environment varia
 | `GET /admin/api/overview` | accounts in total, new per day (30 days), seen in the last 7 and 30 days, by language and platform, backups (count, bytes), and the pulse totals per day (30 days): reports, prayers, pages, adhkar |
 | `GET /admin/api/accounts?q=&status=&page=` | 50 per page: `id, email, createdDay, lastSeenDay, lang, platform, status, hasBackup` |
 | `PATCH /admin/api/accounts/:id` `{ status: "active" or "disabled" }` | the account; a disabled account cannot sign in and its sessions end |
-| `DELETE /admin/api/accounts/:id` | `204`; erases the account and its backup |
+| `DELETE /admin/api/accounts/:id` | `204`; erases the account, its backup and its shared progress |
 | `GET /admin/api/audit?page=` | who did what and when |
 
 - The overview is `{ today, accounts: { total, active, disabled }, newPerDay: [{ day, count }],
@@ -177,14 +214,37 @@ Without a terminal, `admin:create` reads the password from the environment varia
 - The account list and the audit log are `{ items, page, pages, total, pageSize }`. `q` matches a part
   of the email, or a whole account id. An audit item is `{ id, at, admin, action, targetId }`, newest
   first; the actions are `login`, `login.failed` (for a real admin's address only), `logout`,
-  `account.disable`, `account.enable`, `account.delete`, `admin.create` and `admin.remove`.
+  `account.view`, `account.disable`, `account.enable`, `account.delete`, `admin.create` and `admin.remove`.
   A deleted account is named in the log by its id only.
 - Admin sign-in has the same limits as the app's: 10 tries per address and 5 per email in 10 minutes.
 - The admin API answers no other web origin (no CORS at all), and refuses a change whose `Origin` or
   `Sec-Fetch-Site` header shows that it came from another site.
 
-The dashboard never shows what a person prays or reads: the server does not have it. The overview
-page says so in plain words.
+For a person who does not share, the dashboard cannot show what they pray or read: the server does
+not have it. The overview page says so in plain words, and says what is held for a person who shares.
+
+### One person's progress (admin)
+
+| Method and path | Answer |
+|---|---|
+| `GET /admin/api/accounts` | each item also has `sharing` (true or false) and, for sharing accounts, `streak` and `last7: { prayers, onTime, pages, adhkar, days }` (sums over the last 7 days and how many of them have a row) |
+| `GET /admin/api/accounts/:id` | `{ account, progress }`: the account as in the list, and for a sharing account `progress = { consentDay, streak, updatedDay, days: [ { day, prayers, onTime, pages, adhkar, tasbih } ] }` with the last 60 days, oldest first; `progress` is `null` when the person does not share. Each call writes an audit row `account.view` |
+
+- "The last 7 days" and "the last 60 days" end with the server's UTC day. A row a phone sent for
+  tomorrow is counted from tomorrow on.
+- `days` holds only the days that have a row: a day for which the phone sent nothing is left out,
+  not filled with zeros. `last7.days` counts the rows in the same way.
+- `consentDay` is the day the person agreed to share. `updatedDay` is the latest day on which the
+  phone sent a row, or `null` when it has sent none yet.
+- An account that does not share has `sharing: false` and neither `streak` nor `last7`; the progress
+  table is not read for it. The answer to `PATCH /admin/api/accounts/:id` has the shape of a list item.
+- `account.view` is written for every account that is found, also one that does not share. A `404`
+  (no such account) and a `401` write nothing, because nothing was shown.
+
+The dashboard's account list shows who shares, the streak and the sums of the last 7 days; a press on
+an email address opens the account page (`#/accounts/<id>`). That page shows these numbers as a small
+table and bar charts (prayers per day, Quran pages per day), says since which day the person shares,
+and says plainly when a person does not share.
 
 ## On every answer
 

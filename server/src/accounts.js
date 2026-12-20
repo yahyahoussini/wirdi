@@ -4,6 +4,7 @@ import { createHmac, randomBytes } from 'node:crypto';
 import { HttpError, bad } from './http.js';
 import * as v from './validate.js';
 import { makeHash, checkHash, fakeCheck, keyBytes, openSession, requireSession } from './auth.js';
+import { stopSharing } from './progress.js';
 
 const wrongPair = () => new HttpError(401, 'unauthorized', 'The email or the password is not right.');
 // Not a 401: the token is still good, so the app must not sign the person out over a mistyped password.
@@ -19,15 +20,28 @@ export function accountView(ctx, account) {
     createdDay: account.created_day,
     lang: account.lang,
     platform: account.platform,
+    shareProgress: !!account.share_progress,
     backup: backup ? { version: backup.version, bytes: backup.bytes, at: backup.day } : null,
   };
 }
 
-/** Erases an account with its backup and its sessions in one step. Call inside a transaction. */
+/** Erases an account with its backup, its shared progress and its sessions in one step. Call inside a transaction. */
 export function eraseAccount(ctx, id) {
   ctx.q.dropBackup.run(id);
+  ctx.q.dropProgressOf.run(id);
   ctx.q.dropSessionsOf.run(id);
   return ctx.q.dropAccount.run(id).changes > 0;
+}
+
+/**
+ * What a body says about sharing progress: true, false, or null when it says nothing.
+ * Switching it on needs its own plain yes (shareConsent: true). The consent to have an account is not that yes.
+ */
+function shareWish(body) {
+  if (body.shareProgress === undefined) return null;
+  if (typeof body.shareProgress !== 'boolean') throw bad('shareProgress must be true or false.');
+  if (body.shareProgress && body.shareConsent !== true) throw bad('Sharing your progress needs its own consent (shareConsent: true).');
+  return body.shareProgress;
 }
 
 /**
@@ -51,13 +65,16 @@ async function signUp(ctx) {
   const lang = v.oneOf(body.lang, v.LANGS, 'lang');
   const platform = v.oneOf(body.platform, v.PLATFORMS, 'platform');
   if (body.consent !== true) throw bad('An account needs your consent (consent: true).');
+  const share = shareWish(body) === true;
   ctx.countTry('app', email);
 
   const { salt: authSalt, hash: authHash } = await makeHash(keyBytes(authKey));
   const id = randomBytes(12).toString('hex');
   const token = ctx.tx(() => {
     if (ctx.q.accountByEmail.get(email)) throw new HttpError(409, 'conflict', 'An account with this email exists already.');
-    ctx.q.addAccount.run({ id, email, authSalt, authHash, kdfSalt, day: ctx.today(), lang, platform });
+    const day = ctx.today();
+    // Sharing starts off. It is on from the first day only for a person who said so in so many words.
+    ctx.q.addAccount.run({ id, email, authSalt, authHash, kdfSalt, day, lang, platform, share: share ? 1 : 0, consentDay: share ? day : null });
     return openSession(ctx, id);
   });
   return { status: 201, body: { token, account: accountView(ctx, ctx.q.accountById.get(id)) } };
@@ -96,13 +113,19 @@ function getAccount(ctx) {
   return { body: { account: accountView(ctx, account) } };
 }
 
-/** Changes the language, or the password (old key, new key, new salt). Both may come together. */
+/**
+ * Changes the language, the password (old key, new key, new salt), or whether progress is shared.
+ * They may come together; then all of it happens or none of it.
+ */
 async function patchAccount(ctx) {
   const { account, tokenHash } = requireSession(ctx);
   const body = await ctx.json();
   const changesKey = body.authKey !== undefined || body.newAuthKey !== undefined || body.newSalt !== undefined;
-  if (!changesKey && body.lang === undefined) throw bad('Send lang, or authKey with newAuthKey and newSalt.');
+  if (!changesKey && body.lang === undefined && body.shareProgress === undefined) {
+    throw bad('Send lang, or authKey with newAuthKey and newSalt, or shareProgress.');
+  }
   const lang = body.lang === undefined ? null : v.oneOf(body.lang, v.LANGS, 'lang');
+  const share = shareWish(body);
 
   let next = null;
   if (changesKey) {
@@ -122,7 +145,12 @@ async function patchAccount(ctx) {
       // Every other phone has to sign in again with the new password. This one stays signed in.
       ctx.q.dropOtherSessions.run(account.id, tokenHash);
     }
+    // The day of the consent is kept. An account that shares already keeps the day it first agreed.
+    if (share === true) ctx.q.startSharing.run({ id: account.id, day: ctx.today() });
+    // Stopping erases what was shared in this same change: no moment in which it is off but still stored.
+    if (share === false) stopSharing(ctx, account.id);
   });
+  if (share === false) ctx.settle();
   return { body: { account: accountView(ctx, ctx.q.accountById.get(account.id)) } };
 }
 

@@ -150,6 +150,7 @@ input[type="text"], input[type="email"], input[type="password"], input[type="sea
   margin-bottom: 16px;
 }
 .notice h2 { margin-bottom: 4px; }
+.notice p + p { margin-top: 8px; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
 .tile .label { font-size: 13px; color: var(--muted); }
 .tile .value { font-size: 26px; font-weight: 650; line-height: 1.25; }
@@ -209,11 +210,35 @@ td.email { overflow-wrap: anywhere; font-weight: 550; }
 td.actions { white-space: nowrap; text-align: right; }
 td.actions .btn + .btn { margin-left: 6px; }
 .table-card { padding: 0; overflow: hidden; }
+/* A list with many columns may be wider than a small window: then it slides sideways and nothing is cut off. */
+.table-card.wide { overflow-x: auto; }
 .empty { padding: 28px 16px; text-align: center; color: var(--muted); }
 .badge { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--line); }
 .badge.active { color: var(--ok); border-color: currentColor; }
 .badge.disabled { color: var(--danger); border-color: currentColor; }
 code { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+
+td.email a { color: inherit; text-decoration-color: var(--muted); text-underline-offset: 3px; }
+td.email a:hover { color: var(--link); text-decoration-color: currentColor; }
+.badge.sharing { color: var(--link); border-color: currentColor; }
+
+/* Account list: who shares, said in two short lines */
+.shared { display: grid; gap: 2px; }
+.shared-top { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.shared-week { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* One account */
+.crumb { margin-bottom: 12px; font-size: 14px; }
+.crumb a { text-decoration: none; }
+.crumb a:hover { text-decoration: underline; }
+h1.email { overflow-wrap: anywhere; min-width: 0; }
+.account-card { margin-bottom: 16px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 16px; margin: 12px 0 0; }
+.facts dt { font-size: 13px; color: var(--muted); }
+.facts dd { margin: 0; font-weight: 550; overflow-wrap: anywhere; }
+.days-scroll { max-height: 460px; overflow: auto; }
+table.days th, table.days td { padding: 7px 12px; white-space: nowrap; }
+table.days tr.gap td { color: var(--muted); }
 
 .filters { display: grid; grid-template-columns: minmax(0, 1fr) 170px; gap: 12px; margin-bottom: 12px; }
 .pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
@@ -247,6 +272,15 @@ dialog .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16
   .tile.hero { grid-row: auto; }
   .tile.hero .value { font-size: 48px; }
   .who .email { display: none; }
+  .shared { justify-items: end; }
+  .shared-top { flex-wrap: wrap; justify-content: flex-end; white-space: normal; }
+  /* The 60-day table keeps its columns on a phone: six short ones fit when the cells are tight. */
+  table.days { font-size: 13px; }
+  table.days th, table.days td { padding: 6px 5px; }
+  table.days th { font-size: 11px; letter-spacing: 0; text-transform: none; }
+  table.days th:first-child, table.days td:first-child { padding-left: 12px; }
+  table.days th:last-child, table.days td:last-child { padding-right: 12px; }
+  table.days .weekday { display: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

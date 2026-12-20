@@ -5,8 +5,10 @@ import path from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 
-// What is kept, and nothing else. There is no column for an address, a device, a place, or for which
-// prayers, pages or adhkar a person logged. Times about a person are days, never hours.
+// What is kept, and nothing else. There is no column for an address, a device or a place, and none for
+// which prayer was prayed or which page was read. Times about a person are days, never hours.
+// The one table about worship is "progress": five numbers a day, and only for an account that agreed
+// to share them (share_progress = 1, with the day of that consent). It is emptied when they stop.
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS accounts (
   id            TEXT PRIMARY KEY,
@@ -18,7 +20,10 @@ CREATE TABLE IF NOT EXISTS accounts (
   last_seen_day TEXT NOT NULL,
   lang          TEXT NOT NULL,
   platform      TEXT NOT NULL,
-  status        TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'disabled'))
+  status        TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'disabled')),
+  share_progress    INTEGER NOT NULL DEFAULT 0 CHECK (share_progress IN (0, 1)),
+  share_consent_day TEXT,
+  streak            INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS accounts_created ON accounts (created_day);
 CREATE INDEX IF NOT EXISTS accounts_seen ON accounts (last_seen_day);
@@ -37,6 +42,19 @@ CREATE TABLE IF NOT EXISTS backups (
   day        TEXT NOT NULL,
   data       BLOB NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS progress (
+  account_id  TEXT NOT NULL REFERENCES accounts (id) ON DELETE CASCADE,
+  day         TEXT NOT NULL,
+  prayers     INTEGER NOT NULL,
+  on_time     INTEGER NOT NULL,
+  pages       INTEGER NOT NULL,
+  adhkar      INTEGER NOT NULL,
+  tasbih      INTEGER NOT NULL,
+  updated_day TEXT NOT NULL,
+  PRIMARY KEY (account_id, day)
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS progress_day ON progress (day);
 
 CREATE TABLE IF NOT EXISTS pulse_totals (
   day      TEXT NOT NULL,
@@ -77,6 +95,29 @@ CREATE TABLE IF NOT EXISTS meta (
 );
 `;
 
+// Columns that came after the first release. A new database has them from the table above; one made
+// by the older server gets them here, on start. The two definitions must say the same.
+const ADDED_COLUMNS = [
+  ['accounts', 'share_progress', 'INTEGER NOT NULL DEFAULT 0 CHECK (share_progress IN (0, 1))'],
+  ['accounts', 'share_consent_day', 'TEXT'],
+  ['accounts', 'streak', 'INTEGER NOT NULL DEFAULT 0'],
+];
+
+/** Brings an older database up to today's tables. New tables come from SCHEMA; this adds the columns. */
+function upgrade(db) {
+  const missing = () => ADDED_COLUMNS.filter(([table, column]) => !db.prepare(`PRAGMA table_info(${table})`).all().some((c) => c.name === column));
+  if (!missing().length) return;
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    // Asked again inside the change: the command line may have opened the same file a moment before.
+    for (const [table, column, definition] of missing()) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+}
+
 const ACCOUNT_LIST_WHERE = `
   WHERE (:q = '' OR a.email LIKE :like ESCAPE '\\' OR a.id = :q)
     AND (:status = '' OR a.status = :status)`;
@@ -89,6 +130,7 @@ export function openDb(dataDir) {
   // other). secure_delete overwrites erased rows, so a deleted account does not linger in free pages.
   db.exec('PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA secure_delete = ON;');
   db.exec(SCHEMA);
+  upgrade(db);
   try {
     fs.chmodSync(file, 0o600);
   } catch {
@@ -100,8 +142,8 @@ export function openDb(dataDir) {
     // Accounts
     accountByEmail: p('SELECT * FROM accounts WHERE email = ?'),
     accountById: p('SELECT * FROM accounts WHERE id = ?'),
-    addAccount: p(`INSERT INTO accounts (id, email, auth_salt, auth_hash, kdf_salt, created_day, last_seen_day, lang, platform)
-                   VALUES (:id, :email, :authSalt, :authHash, :kdfSalt, :day, :day, :lang, :platform)`),
+    addAccount: p(`INSERT INTO accounts (id, email, auth_salt, auth_hash, kdf_salt, created_day, last_seen_day, lang, platform, share_progress, share_consent_day)
+                   VALUES (:id, :email, :authSalt, :authHash, :kdfSalt, :day, :day, :lang, :platform, :share, :consentDay)`),
     // Only ever moves forward, and only when the day changed: at most one write a day per account.
     markSeen: p('UPDATE accounts SET last_seen_day = :day WHERE id = :id AND last_seen_day < :day'),
     setLang: p('UPDATE accounts SET lang = ? WHERE id = ?'),
@@ -127,6 +169,25 @@ export function openDb(dataDir) {
     backupPut: p(`INSERT INTO backups (account_id, version, day, data) VALUES (:id, :version, :day, :data)
                   ON CONFLICT (account_id) DO UPDATE SET version = excluded.version, day = excluded.day, data = excluded.data`),
     dropBackup: p('DELETE FROM backups WHERE account_id = ?'),
+
+    // Shared progress: only for an account that agreed, and gone the moment it stops.
+    // Switching on keeps the day of the consent; an account that shares already keeps its first day.
+    startSharing: p('UPDATE accounts SET share_progress = 1, share_consent_day = :day WHERE id = :id AND share_progress = 0'),
+    stopSharing: p('UPDATE accounts SET share_progress = 0, share_consent_day = NULL, streak = 0 WHERE id = ?'),
+    setStreak: p('UPDATE accounts SET streak = ? WHERE id = ?'),
+    progressPut: p(`INSERT INTO progress (account_id, day, prayers, on_time, pages, adhkar, tasbih, updated_day)
+                    VALUES (:id, :day, :prayers, :onTime, :pages, :adhkar, :tasbih, :today)
+                    ON CONFLICT (account_id, day) DO UPDATE SET prayers = excluded.prayers, on_time = excluded.on_time,
+                      pages = excluded.pages, adhkar = excluded.adhkar, tasbih = excluded.tasbih, updated_day = excluded.updated_day`),
+    progressDays: p(`SELECT day, prayers, on_time, pages, adhkar, tasbih FROM progress
+                     WHERE account_id = :id AND day >= :from AND day <= :to ORDER BY day`),
+    progressSums: p(`SELECT COUNT(*) AS days, COALESCE(SUM(prayers), 0) AS prayers, COALESCE(SUM(on_time), 0) AS on_time,
+                       COALESCE(SUM(pages), 0) AS pages, COALESCE(SUM(adhkar), 0) AS adhkar
+                     FROM progress WHERE account_id = :id AND day >= :from AND day <= :to`),
+    progressUpdated: p('SELECT MAX(updated_day) AS day FROM progress WHERE account_id = ?'),
+    dropProgressOf: p('DELETE FROM progress WHERE account_id = ?'),
+    dropOldProgressOf: p('DELETE FROM progress WHERE account_id = ? AND day < ?'),
+    dropOldProgress: p('DELETE FROM progress WHERE day < ?'),
 
     // Anonymous totals
     pulseAdd: p(`INSERT INTO pulse_totals (day, lang, platform, reports, prayers, pages, adhkar)
@@ -159,10 +220,12 @@ export function openDb(dataDir) {
     backupTotals: p('SELECT COUNT(*) AS n, COALESCE(SUM(length(data)), 0) AS bytes FROM backups'),
     accountCount: p(`SELECT COUNT(*) AS n FROM accounts a ${ACCOUNT_LIST_WHERE}`),
     accountPage: p(`SELECT a.id, a.email, a.created_day, a.last_seen_day, a.lang, a.platform, a.status,
+                      a.share_progress, a.share_consent_day, a.streak,
                       EXISTS (SELECT 1 FROM backups b WHERE b.account_id = a.id) AS has_backup
                     FROM accounts a ${ACCOUNT_LIST_WHERE}
                     ORDER BY a.created_day DESC, a.rowid DESC LIMIT :limit OFFSET :offset`),
     accountRow: p(`SELECT a.id, a.email, a.created_day, a.last_seen_day, a.lang, a.platform, a.status,
+                     a.share_progress, a.share_consent_day, a.streak,
                      EXISTS (SELECT 1 FROM backups b WHERE b.account_id = a.id) AS has_backup
                    FROM accounts a WHERE a.id = ?`),
 

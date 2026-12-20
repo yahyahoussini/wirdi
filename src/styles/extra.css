@@ -255,3 +255,24 @@ a.btn.ghost:visited { color: inherit; }
 .dhikr-full { margin-bottom: 14px; }
 .dhikr-full .dhikr-meaning { font-size: 15px; color: var(--ink); }
 .note.source { margin-top: 10px; }
+
+/* --- account ------------------------------------------------------------------------------- */
+.account-form { display: grid; gap: 12px; margin-top: 14px; }
+.sheet .account-form { margin-top: 4px; }
+.account-form .note { margin-top: 0; }
+.account-form input { -webkit-user-select: text; user-select: text; background: var(--surface); }
+.sheet .account-form input { background: var(--paper); }
+.form small { font-size: 12.5px; font-weight: 400; color: var(--ink-soft); }
+.agree { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--rule); background: var(--surface); font-size: 14.5px; line-height: 1.5; }
+.agree input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--cobalt); }
+.consent { margin-bottom: 4px; font-size: 15px; line-height: 1.5; }
+.account-who { display: grid; gap: 2px; }
+.account-who small { font-size: 12.5px; color: var(--ink-soft); }
+.account-who strong { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.account-choice { display: flex; align-items: center; gap: 10px; }
+.account-choice span { flex: 1; }
+.shared { margin-top: 10px; }
+.shared-head { font-size: 13px; color: var(--ink-soft); margin-bottom: 6px; }
+.shared-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--rule); font-size: 14.5px; }
+.shared-row b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.choices { display: grid; gap: 10px; margin-top: 14px; justify-items: center; }

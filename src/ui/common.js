@@ -38,9 +38,11 @@ const PATHS = {
   globe: 'M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c2.6 2.4 3.9 5.4 3.9 9s-1.3 6.6-3.9 9c-2.6-2.4-3.9-5.4-3.9-9S9.4 5.4 12 3z',
   search: 'M11 18a7 7 0 100-14 7 7 0 000 14zM16.2 16.2L20.5 20.5',
   target: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4',
+  user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4.5 20.5a7.5 7.5 0 0115 0',
+  exit: 'M13.5 4.5h-6A1.5 1.5 0 006 6v12a1.5 1.5 0 001.5 1.5h6M10.5 12h9.5M16.5 8.5L20 12l-3.5 3.5',
 };
 // Arrows that mean "forward" and "back" are mirrored in right-to-left languages.
-const MIRRORED = new Set(['next', 'prev', 'plane']);
+const MIRRORED = new Set(['next', 'prev', 'plane', 'exit']);
 
 export function Icon({ name, size = 22, stroke = 1.8 }) {
   return html`<svg class=${`icon${MIRRORED.has(name) ? ' flip' : ''}`} width=${size} height=${size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=${stroke} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d=${PATHS[name] || ''} /></svg>`;

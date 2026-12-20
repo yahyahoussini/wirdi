@@ -1,6 +1,7 @@
-// The admin side: sign-in with a cookie, the numbers of the overview, the account list, and the audit log.
-// It can show who has an account and when it was last used (to the day). It cannot show what anyone
-// prays or reads, because that never reaches the server.
+// The admin side: sign-in with a cookie, the numbers of the overview, the account list, one account's
+// page, and the audit log. It can show who has an account and when it was last used (to the day).
+// What a person prays or reads reaches the server only as the daily numbers of an account that agreed
+// to share them; for everyone else there is nothing here to show. Opening one account leaves a trace.
 import { HttpError, bad } from './http.js';
 import * as v from './validate.js';
 import { makeHash, checkHash, fakeCheck, passwordBytes, newToken, hashToken } from './auth.js';
@@ -15,6 +16,9 @@ export const PAGE_SIZE = 50;
 // A day's worship totals are shown only when at least this many phones reported. With fewer, the
 // "total" would be close to one person's own day.
 export const PULSE_MIN_REPORTS = 5;
+// How far back the list sums up a sharing account, and how many days its own page shows.
+export const LIST_DAYS = 7;
+export const DETAIL_DAYS = 60;
 export const MIN_PASSWORD = 12;
 
 const denied = () => new HttpError(401, 'unauthorized', 'Sign in first.');
@@ -148,16 +152,43 @@ function overview(ctx) {
   };
 }
 
-const accountLine = (row) => ({
-  id: row.id,
-  email: row.email,
-  createdDay: row.created_day,
-  lastSeenDay: row.last_seen_day,
-  lang: row.lang,
-  platform: row.platform,
-  status: row.status,
-  hasBackup: !!row.has_backup,
-});
+/**
+ * One account as the list shows it. The streak and the sums of the last 7 days are added only for an
+ * account that shares; for any other the progress table is not even asked.
+ */
+function accountLine(ctx, row) {
+  const line = {
+    id: row.id,
+    email: row.email,
+    createdDay: row.created_day,
+    lastSeenDay: row.last_seen_day,
+    lang: row.lang,
+    platform: row.platform,
+    status: row.status,
+    hasBackup: !!row.has_backup,
+    sharing: !!row.share_progress,
+  };
+  if (line.sharing) {
+    const today = ctx.today();
+    const sums = ctx.q.progressSums.get({ id: row.id, from: addDays(today, -(LIST_DAYS - 1)), to: today });
+    line.streak = row.streak;
+    line.last7 = { prayers: sums.prayers, onTime: sums.on_time, pages: sums.pages, adhkar: sums.adhkar, days: sums.days };
+  }
+  return line;
+}
+
+/** What a sharing account sent for the last 60 days, oldest first. Null for an account that does not share. */
+function progressOf(ctx, row) {
+  if (!row.share_progress) return null;
+  const today = ctx.today();
+  const days = ctx.q.progressDays.all({ id: row.id, from: addDays(today, -(DETAIL_DAYS - 1)), to: today });
+  return {
+    consentDay: row.share_consent_day,
+    streak: row.streak,
+    updatedDay: ctx.q.progressUpdated.get(row.id).day,
+    days: days.map((d) => ({ day: d.day, prayers: d.prayers, onTime: d.on_time, pages: d.pages, adhkar: d.adhkar, tasbih: d.tasbih })),
+  };
+}
 
 function pageNumber(query) {
   const text = query.get('page') || '1';
@@ -175,7 +206,7 @@ function listAccounts(ctx) {
   // The search text is matched as written: its % and _ are not wildcards.
   const filter = { q, like: `%${q.replace(/[\\%_]/g, '\\$&')}%`, status };
   const total = ctx.q.accountCount.get(filter).n;
-  const items = ctx.q.accountPage.all({ ...filter, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }).map(accountLine);
+  const items = ctx.q.accountPage.all({ ...filter, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }).map((row) => accountLine(ctx, row));
   return { body: { items, page, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)), total, pageSize: PAGE_SIZE } };
 }
 
@@ -184,6 +215,20 @@ const accountId = (ctx) => {
   if (!/^[0-9a-f]{24}$/.test(ctx.params.id)) throw noAccount();
   return ctx.params.id;
 };
+
+/** One account with what it shares. Every look is written to the audit log, also when there is nothing shared. */
+function viewAccount(ctx) {
+  const admin = requireAdmin(ctx);
+  const id = accountId(ctx);
+  const body = ctx.tx(() => {
+    const row = ctx.q.accountRow.get(id);
+    if (!row) throw noAccount();
+    // Written in the same change as the read: if the trace cannot be kept, nothing is shown.
+    ctx.q.addAudit.run(ctx.now(), admin.email, 'account.view', id);
+    return { account: accountLine(ctx, row), progress: progressOf(ctx, row) };
+  });
+  return { body };
+}
 
 async function patchAccount(ctx) {
   const admin = requireAdmin(ctx);
@@ -199,7 +244,7 @@ async function patchAccount(ctx) {
     if (status === 'disabled') ctx.q.dropSessionsOf.run(id);
     ctx.q.addAudit.run(ctx.now(), admin.email, status === 'disabled' ? 'account.disable' : 'account.enable', id);
   });
-  return { body: accountLine(ctx.q.accountRow.get(id)) };
+  return { body: accountLine(ctx, ctx.q.accountRow.get(id)) };
 }
 
 function deleteAccount(ctx) {
@@ -207,7 +252,7 @@ function deleteAccount(ctx) {
   const id = accountId(ctx);
   ctx.tx(() => {
     if (!eraseAccount(ctx, id)) throw noAccount();
-    // The log keeps the id only. The email is gone with the account.
+    // The log keeps the id only. The email is gone with the account, and so is any shared progress.
     ctx.q.addAudit.run(ctx.now(), admin.email, 'account.delete', id);
   });
   ctx.settle();
@@ -234,6 +279,7 @@ export const adminRoutes = [
   ['GET', '/admin/api/me', me],
   ['GET', '/admin/api/overview', overview],
   ['GET', '/admin/api/accounts', listAccounts],
+  ['GET', '/admin/api/accounts/:id', viewAccount],
   ['PATCH', '/admin/api/accounts/:id', patchAccount],
   ['DELETE', '/admin/api/accounts/:id', deleteAccount],
   ['GET', '/admin/api/audit', audit],

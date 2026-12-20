@@ -27,6 +27,8 @@ jobs:
       - run: npm ci
       - name: Unit and screen checks
         run: npm test
+      - name: Server checks (accounts, backup, progress, dashboard)
+        run: node --test server/test
       - name: Web build
         run: node tools/build.mjs --single
       - name: Walk through every button (simulated browser)

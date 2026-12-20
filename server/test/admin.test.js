@@ -172,7 +172,8 @@ describe('admin', () => {
     assert.equal(first.json.page, 1);
     assert.equal(first.json.total, total);
     assert.equal(first.json.pages, Math.ceil(total / 50));
-    assert.deepEqual(Object.keys(first.json.items[0]), ['id', 'email', 'createdDay', 'lastSeenDay', 'lang', 'platform', 'status', 'hasBackup']);
+    assert.deepEqual(Object.keys(first.json.items[0]), ['id', 'email', 'createdDay', 'lastSeenDay', 'lang', 'platform', 'status', 'hasBackup', 'sharing']);
+    assert.equal(first.json.items[0].sharing, false);
 
     // Walking the pages gives every account exactly once.
     const seen = new Set();

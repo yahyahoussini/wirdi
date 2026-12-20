@@ -12,6 +12,8 @@ import { Onboarding } from './onboarding.js';
 import { MoreTab, QiblaPage, TravelPage, AboutPage, SourcesPage, PrivacyPage, SupportPage } from './more.js';
 import { PlaceSheet, refreshPlaceQuietly } from './place.js';
 import { QuranTab, MushafPage, AyahSheet, GoPageSheet } from './quran.js';
+import { AccountPage, AccountRestoreSheet, AccountConflictSheet, AccountShareSheet, AccountPasswordSheet, AccountDeleteSheet } from './account.js';
+import { account } from '../account/index.js';
 import { BUILD } from '../build-info.js';
 import { getState, subscribe, onChange, saveNow, applyPending, importBackup } from '../state.js';
 import { native } from '../native.js';
@@ -22,8 +24,13 @@ import { t, setLang, lang, guessLang } from '../i18n/index.js';
 const TABS = BUILD.hasQuran
   ? [['today', 'today', 'tab.today'], ['quran', 'page', 'tab.quran'], ['adhkar', 'book', 'tab.adhkar'], ['counter', 'counter', 'tab.counter'], ['more', 'more', 'tab.more']]
   : [['today', 'today', 'tab.today'], ['adhkar', 'book', 'tab.adhkar'], ['counter', 'counter', 'tab.counter'], ['insights', 'chart', 'tab.insights'], ['more', 'more', 'tab.more']];
-const SHEETS = { dhikr: DhikrSheet, prayer: PrayerSheet, quran: QuranSheet, times: TimesSheet, phrases: PhrasesSheet, resetCount: ResetCountSheet, aboutPhrase: AboutPhraseSheet, place: PlaceSheet, ayah: AyahSheet, goPage: GoPageSheet };
+const SHEETS = {
+  dhikr: DhikrSheet, prayer: PrayerSheet, quran: QuranSheet, times: TimesSheet, phrases: PhrasesSheet, resetCount: ResetCountSheet, aboutPhrase: AboutPhraseSheet, place: PlaceSheet, ayah: AyahSheet, goPage: GoPageSheet,
+  accountRestore: AccountRestoreSheet, accountConflict: AccountConflictSheet, accountShare: AccountShareSheet, accountPassword: AccountPasswordSheet, accountDelete: AccountDeleteSheet,
+};
 const PAGES = { settings: SettingsPage, qibla: QiblaPage, travel: TravelPage, about: AboutPage, sources: SourcesPage, privacy: PrivacyPage, support: SupportPage };
+// A preview build has no network, so it has no Account page.
+if (BUILD.hasAccounts) PAGES.account = AccountPage;
 const CHROME = { light: '#F5F7FB', dark: '#0C1126' };
 
 function applyTheme(theme, night) {
@@ -51,6 +58,8 @@ export function App() {
       setNow(new Date());
       scheduleNow();
       refreshPlaceQuietly();
+      // Signed in: send what is due, a few times a day at most. Signed out: this makes no call.
+      account.upkeep();
     };
     // The phone shell talks to the app through this object.
     window.__wirdiHasQuran = BUILD.hasQuran;
@@ -79,6 +88,7 @@ export function App() {
       else {
         setNow(new Date());
         if (!native.onPhone) refreshPlaceQuietly();
+        account.upkeep();
       }
     };
     document.addEventListener('visibilitychange', onVisible);

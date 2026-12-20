@@ -1,6 +1,8 @@
 // Builds the web app into dist/<target>/ : index.html, app.js, app.css.
-//   node tools/build.mjs [--target=web|direct|play|appstore] [--shell=capacitor] [--out=name] [--single] [--preview] [--support-url=https://…]
-// --preview adds the short description that a hosted preview page carries.
+//   node tools/build.mjs [--target=web|direct|play|appstore] [--shell=capacitor] [--out=name] [--single] [--preview] [--support-url=https://…] [--api=https://…]
+// --preview adds the short description that a hosted preview page carries, and leaves the Account page out:
+//   a preview page has no network.
+// --api is the address of the Wirdi server that holds the optional accounts.
 // --single also writes one self-contained page (dist/<target>/wirdi.html) for previews.
 import { build } from 'esbuild';
 import fs from 'node:fs';
@@ -14,6 +16,8 @@ const arg = (name, fallback) => {
 };
 const target = arg('target', 'web');
 const supportUrl = arg('support-url', '');
+// No slash at the end: the app adds the path itself.
+const apiUrl = arg('api', 'https://wirdi.brandhubos.cloud').replace(/\/+$/, '');
 const single = process.argv.includes('--single');
 const preview = process.argv.includes('--preview');
 // --shell=capacitor builds for the Android and iPhone shells; --out=<name> writes to dist/<name>.
@@ -42,6 +46,8 @@ await build({
     __TARGET__: JSON.stringify(target),
     __SUPPORT_URL__: JSON.stringify(supportUrl),
     __HAS_QURAN__: JSON.stringify(hasQuran),
+    __API_URL__: JSON.stringify(apiUrl),
+    __HAS_ACCOUNTS__: JSON.stringify(!preview),
   },
   legalComments: 'none',
 });

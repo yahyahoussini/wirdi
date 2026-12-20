@@ -2,7 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- What is logged in Wirdi stays on the phone: no cloud backup of app data. -->
+    <!-- Android's own cloud backup stays off: nothing leaves the phone through the system.
+         The only backup that leaves it is the optional account's, encrypted in the app before it is sent. -->
     <application
         android:allowBackup="false"
         android:fullBackupContent="false"
@@ -50,6 +51,7 @@
 
     <!-- Reminders (notifications, exact times, restart after reboot, vibration) are declared by their plug-ins. -->
 
-    <!-- Wirdi does nothing online in this version, so it does not ask for network access at all. -->
-    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <!-- The optional account (encrypted backup, and shared progress when the person agreed) talks to the
+         Wirdi server. While nobody is signed in, the app makes no network call. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 </manifest>
