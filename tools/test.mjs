@@ -21,7 +21,7 @@ await build({
   // jsdom (the simulated browser of test/account-dom.test.js) is loaded from node_modules, not bundled.
   external: ['node:*', 'jsdom'],
   // The tests that call the server give their own address or their own fetch; this one is never called.
-  define: { __VERSION__: '"test"', __TARGET__: '"web"', __SUPPORT_URL__: '""', __HAS_QURAN__: 'true', __API_URL__: '"https://wirdi.invalid"', __HAS_NETWORK__: 'true' },
+  define: { __VERSION__: '"test"', __TARGET__: '"web"', __SUPPORT_URL__: '""', __ANDROID_FILE__: '""', __HAS_QURAN__: 'true', __API_URL__: '"https://wirdi.invalid"', __HAS_NETWORK__: 'true' },
   logLevel: 'warning',
 });
 const files = fs.readdirSync(outdir).filter((f) => f.endsWith('.mjs')).map((f) => path.join(outdir, f));

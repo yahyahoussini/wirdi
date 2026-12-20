@@ -97,9 +97,48 @@ jobs:
         run: node tools/publish-output.mjs apk apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # The public app. With the owner's signing key in the repository's secrets (RELEASE.md) this makes
+      # the signed file. Without it, the release build is still compiled, and the signing path is
+      # tried with the test key and thrown away, so both are known to work before the key arrives.
+      - name: Build the public app
+        working-directory: android
+        env:
+          WIRDI_KEYSTORE_BASE64: ${{ secrets.WIRDI_KEYSTORE_BASE64 }}
+          WIRDI_KEYSTORE_PASSWORD: ${{ secrets.WIRDI_KEYSTORE_PASSWORD }}
+          WIRDI_KEY_ALIAS: ${{ secrets.WIRDI_KEY_ALIAS }}
+          WIRDI_KEY_PASSWORD: ${{ secrets.WIRDI_KEY_PASSWORD }}
+        run: |
+          mkdir -p ../release
+          SIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort | tail -1)
+          if [ -n "$WIRDI_KEYSTORE_BASE64" ]; then
+            echo "$WIRDI_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/wirdi-release.keystore"
+            export WIRDI_KEYSTORE_FILE="$RUNNER_TEMP/wirdi-release.keystore"
+            ./gradlew assembleRelease -PwirdiBuildNumber=${{ github.run_number }} --no-daemon
+            "$SIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk | grep -E "Signer #1 certificate (DN|SHA-256)"
+            cp app/build/outputs/apk/release/app-release.apk ../release/wirdi.apk
+            rm -f "$RUNNER_TEMP/wirdi-release.keystore"
+            echo "The public app is signed with the owner's key."
+          else
+            ./gradlew assembleRelease -PwirdiBuildNumber=${{ github.run_number }} --no-daemon
+            ls app/build/outputs/apk/release/
+            test -f app/build/outputs/apk/release/app-release-unsigned.apk
+            WIRDI_KEYSTORE_FILE="$PWD/keys/wirdi-test.keystore" WIRDI_KEYSTORE_PASSWORD=android WIRDI_KEY_ALIAS=wirdi-test WIRDI_KEY_PASSWORD=android \
+              ./gradlew assembleRelease -PwirdiBuildNumber=${{ github.run_number }} --no-daemon
+            "$SIGNER" verify app/build/outputs/apk/release/app-release.apk
+            rm -rf app/build/outputs/apk/release
+            echo "No signing key in the repository yet: the release build compiles and the signing path works. Nothing was kept."
+          fi
+          ls -la ../release
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android-public-app
+          path: release
+          if-no-files-found: ignore
+          retention-days: 30
 
   server-package:
     name: Server package (Docker image and site bundle)
+    needs: android
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -109,8 +148,20 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # The signed Android file, when there is one, goes on the website as its direct download.
+      - uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          name: android-public-app
+          path: release
       - name: Build the website
-        run: node tools/build.mjs
+        run: |
+          if [ -f release/wirdi.apk ]; then
+            node tools/build.mjs --android-file=download/wirdi.apk
+            mkdir -p dist/web/download && cp release/wirdi.apk dist/web/download/wirdi.apk
+          else
+            node tools/build.mjs
+          fi
       - name: Build the image
         run: docker build -f server/Dockerfile -t wirdi-server .
       - name: Start it and ask both addresses
@@ -129,7 +180,7 @@ jobs:
       - name: Pack the site for the server (built website, server, install steps)
         run: |
           mkdir -p site
-          tar -czf site/wirdi-site.tar.gz server dist/web DEPLOY.md
+          tar -czf site/wirdi-site.tar.gz server dist/web DEPLOY.md RELEASE.md
           ls -la site
       - uses: actions/upload-artifact@v7
         with:

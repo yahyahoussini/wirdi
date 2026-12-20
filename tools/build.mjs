@@ -17,6 +17,8 @@ const arg = (name, fallback) => {
 };
 const target = arg('target', 'web');
 const supportUrl = arg('support-url', '');
+// Where the signed Android file sits on the website, when the build has one (see RELEASE.md).
+const androidFile = arg('android-file', '');
 // No slash at the end: the app adds the path itself.
 const apiUrl = arg('api', 'https://wirdi.brandhubos.cloud').replace(/\/+$/, '');
 const single = process.argv.includes('--single');
@@ -47,6 +49,7 @@ await build({
     __VERSION__: JSON.stringify(pkg.version),
     __TARGET__: JSON.stringify(target),
     __SUPPORT_URL__: JSON.stringify(supportUrl),
+    __ANDROID_FILE__: JSON.stringify(target === 'web' ? androidFile : ''),
     __HAS_QURAN__: JSON.stringify(hasQuran),
     __API_URL__: JSON.stringify(apiUrl),
     __HAS_NETWORK__: JSON.stringify(!preview),

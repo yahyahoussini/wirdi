@@ -568,6 +568,9 @@ export default {
   'account.err.unknown': 'حدث خطأ. حاول مرة أخرى.',
 
   // About, Sources, Privacy, Support
+  'about.androidLead': 'على هاتف أندرويد يمكنك أيضاً تثبيت وِردي كتطبيق، مع تنبيه عند كل صلاة.',
+  'about.android': 'تنزيل لأندرويد',
+  'about.androidNote': 'يطلب منك أندرويد مرة واحدة السماح بالتثبيت من هذا المتصفح. الملف موقَّع من BrandHub.',
   'about.title': 'حول وِردي',
   'about.version': 'الإصدار {version}',
   'about.maker': 'من إنجاز BrandHub.ma، على يد يحيى حسيني.',

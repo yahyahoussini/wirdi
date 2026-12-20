@@ -90,6 +90,12 @@ Open `https://admin.wirdi.brandhubos.cloud`, sign in, open **Content**:
 Open `https://wirdi.brandhubos.cloud` on a phone. The browser offers "Install app" or "Add to Home
 screen". Create a test account on the Account page, then find it under **Accounts** in the dashboard.
 
+## The Android file and the privacy address
+
+- The website offers "Download for Android" once the build has your signing key: see `RELEASE.md`.
+- The privacy text has its own address for the app stores: `https://wirdi.brandhubos.cloud/privacy`.
+- People can erase their account without the app at `https://wirdi.brandhubos.cloud/delete-account`.
+
 ## Settings you may change later
 
 They are in `server/docker-compose.yml`; after a change run the `up -d` line of step 2 again.

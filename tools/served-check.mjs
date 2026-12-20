@@ -201,6 +201,20 @@ try {
   await admin.goto(`${ADMIN}/#/content`, { waitUntil: 'networkidle0' });
   await shot(admin, 'dashboard-content-phone');
 
+  // The privacy text at its own address, for someone who has never opened the app.
+  const fresh = await browser.createBrowserContext();
+  const policy = await fresh.newPage();
+  watch(policy, 'privacy page');
+  await policy.setViewport({ width: 412, height: 880, deviceScaleFactor: 2, isMobile: true });
+  await policy.goto(`${APP}/privacy`, { waitUntil: 'networkidle0' });
+  const policyText = await bodyText(policy);
+  must(/Privacy/.test(policyText) && /account is optional/i.test(policyText) && !(await policy.$('.langs')), 'the privacy text opens at its own address, before any first-start screen');
+  await shot(policy, 'privacy-page');
+  await clickText(policy, 'Français', 'button');
+  await sleep(300);
+  must(/Confidentialité/.test(await bodyText(policy)), 'the privacy text can be read in French there');
+  await fresh.close();
+
   // The page to erase an account without the app.
   const del = await browser.newPage();
   watch(del, 'delete page');

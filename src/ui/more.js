@@ -169,6 +169,13 @@ export function AboutPage() {
         <p class="about-maker">${t('about.maker')}</p>
         <${OutLink} url=${MAKER_SITE} cls="btn ghost wide"><${Icon} name="globe" size=${18} /> brandhub.ma<//>
       </div>
+      ${BUILD.androidFile && html`
+        <div class="card pad">
+          <p class="about-maker">${t('about.androidLead')}</p>
+          <a class="btn wide" href=${BUILD.androidFile} download="wirdi.apk">${t('about.android')}</a>
+          <p class="note">${t('about.androidNote')}</p>
+        </div>
+      `}
       <p class="note">${t('about.free')}</p>
       <p class="note">${t('about.texts')}</p>
       <p class="note">${t('about.notFatwa')}</p>

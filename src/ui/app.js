@@ -20,7 +20,7 @@ import { BUILD } from '../build-info.js';
 import { getState, subscribe, onChange, saveNow, applyPending, importBackup } from '../state.js';
 import { native } from '../native.js';
 import { scheduleSoon, scheduleNow } from '../schedule.js';
-import { t, setLang, lang, guessLang } from '../i18n/index.js';
+import { t, setLang, lang, guessLang, LANGS } from '../i18n/index.js';
 
 // Five tabs at most. Once the Quran is in the app it takes a tab and Insights opens from More.
 // The text can arrive from the server while the app is open, so the tabs are chosen at each draw.
@@ -35,6 +35,10 @@ const PAGES = { settings: SettingsPage, qibla: QiblaPage, travel: TravelPage, ab
 if (BUILD.hasAccounts) PAGES.account = AccountPage;
 const CHROME = { light: '#F5F7FB', dark: '#0C1126' };
 
+// The privacy text has its own web address, /privacy, because the app stores ask for one. Opened that
+// way it shows at once, before any first-start screen; its back button leads into the app.
+const asksForPrivacy = () => typeof location !== 'undefined' && /^https?:$/.test(location.protocol) && /\/privacy$/.test(location.pathname);
+
 function applyTheme(theme, night) {
   const mode = theme === 'auto' ? (night ? 'dark' : 'light') : theme;
   document.documentElement.dataset.theme = mode;
@@ -46,8 +50,20 @@ export function App() {
   const [now, setNow] = useState(() => new Date());
   const [info, setInfo] = useState(() => native.info());
   const state = getState();
-  const wanted = state.settings.lang || guessLang();
+  const [policyFirst, setPolicyFirst] = useState(asksForPrivacy);
+  const [policyLang, setPolicyLang] = useState('');
+  const wanted = (policyFirst && policyLang) || state.settings.lang || guessLang();
   if (lang() !== wanted) setLang(wanted);
+  useEffect(() => {
+    if (!policyFirst) return undefined;
+    // Its back button asks to close a page: that is the way into the app.
+    return watchNav(() => {
+      setPolicyFirst(false);
+      try {
+        history.replaceState(null, '', location.pathname.replace(/privacy$/, ''));
+      } catch {}
+    });
+  }, [policyFirst]);
 
   useEffect(() => {
     const stopState = subscribe(redraw);
@@ -130,6 +146,16 @@ export function App() {
   }, [crash]);
   if (crash) return html`<div class="app"><main class="main"></main></div>`;
 
+  if (policyFirst) {
+    return html`
+      <div class="app">
+        <main class="main">
+          <${PrivacyPage} />
+          <p class="policy-langs">${LANGS.map((l) => html`<button key=${l.id} class="link" lang=${l.id} onClick=${() => setPolicyLang(l.id)}>${l.name}</button>`)}</p>
+        </main>
+      </div>
+    `;
+  }
   if (!state.onboarded) return html`<${Onboarding} info=${info} />`;
 
   const SheetView = nav.sheet ? SHEETS[nav.sheet.name] : null;

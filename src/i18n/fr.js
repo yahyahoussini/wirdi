@@ -547,6 +547,9 @@ export default {
   'account.err.unknown': "Une erreur s'est produite. Réessayez.",
 
   // À propos, Sources, Confidentialité, Soutien
+  'about.androidLead': "Sur un téléphone Android, vous pouvez aussi installer Wirdi comme application, avec un rappel à chaque prière.",
+  'about.android': 'Télécharger pour Android',
+  'about.androidNote': "Android vous demande une fois d'autoriser l'installation depuis ce navigateur. Le fichier est signé par BrandHub.",
   'about.title': 'À propos de Wirdi',
   'about.version': 'Version {version}',
   'about.maker': 'Réalisé par BrandHub.ma, par Yahya Houssini.',

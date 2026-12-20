@@ -548,6 +548,9 @@ export default {
 
   // About, Sources, Privacy, Support
   'about.title': 'About Wirdi',
+  'about.androidLead': 'On an Android phone you can also install Wirdi as an app, with reminders at each prayer.',
+  'about.android': 'Download for Android',
+  'about.androidNote': 'Android asks you once to allow installing from this browser. The file is signed by BrandHub.',
   'about.version': 'Version {version}',
   'about.maker': 'Built by BrandHub.ma, by Yahya Houssini.',
   'about.free': 'Wirdi is free. It has no ads and no tracking, and it works without an account.',

@@ -35,6 +35,17 @@ android {
             keyAlias 'wirdi-test'
             keyPassword 'android'
         }
+        // The public app is signed with the owner's own key. It is never in the repository: the build
+        // machine gets it from the repository's secrets (see RELEASE.md). Without it the release
+        // build still compiles, unsigned, so a mistake shows up early.
+        if (System.getenv('WIRDI_KEYSTORE_FILE')) {
+            wirdiRelease {
+                storeFile file(System.getenv('WIRDI_KEYSTORE_FILE'))
+                storePassword System.getenv('WIRDI_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('WIRDI_KEY_ALIAS')
+                keyPassword System.getenv('WIRDI_KEY_PASSWORD')
+            }
+        }
     }
     buildTypes {
         debug {
@@ -44,8 +55,12 @@ android {
             signingConfig signingConfigs.wirdiTest
         }
         release {
-            minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // The app is a web page in a thin shell: shrinking the shell saves little and can break
+            // the plugins that are found by name, so it stays off.
+            minifyEnabled false
+            if (System.getenv('WIRDI_KEYSTORE_FILE')) {
+                signingConfig signingConfigs.wirdiRelease
+            }
         }
     }
 }
