@@ -1,0 +1,95 @@
+/* Additions for the public version. base.css is the stylesheet of Wirdi 1.0, unchanged. */
+
+/* --- right-to-left ------------------------------------------------------------------------- */
+[dir="rtl"] .icon.flip { transform: scaleX(-1); }
+[dir="rtl"] .alert { padding: 12px 16px 12px 12px; }
+[dir="rtl"] .hero { padding: 12px 8px 12px 16px; }
+[dir="rtl"] .phrase-main { padding: 8px 14px 10px 6px; }
+[dir="rtl"] .row-main { padding: 12px 14px 12px 0; }
+[dir="rtl"] .switch:after { left: auto; right: 3px; }
+[dir="rtl"] .toggle input:checked + .switch:after { transform: translate(-20px); }
+[dir="rtl"] body { letter-spacing: 0; }
+[lang="ar"] .top h1, [lang="ar"] .onboarding h1 { letter-spacing: 0; }
+
+/* --- five tabs ------------------------------------------------------------------------------ */
+.tabs.five { grid-template-columns: repeat(5, 1fr); }
+.tabs.five button { font-size: 11.5px; }
+
+/* --- Today: place, sun line, travel ---------------------------------------------------------- */
+.place-chip { display: inline-flex; align-items: center; gap: 4px; max-width: 60%; text-decoration: none; font-size: 13.5px; }
+.sunline { display: flex; justify-content: space-between; gap: 12px; width: 100%; margin-top: 10px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--rule); background: var(--surface); font-size: 13.5px; color: var(--ink-soft); }
+.sunline span { display: inline-flex; align-items: center; gap: 6px; }
+.sunline b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.travel-line { background: var(--brass-tint); color: var(--brass); }
+.travel-hint { background: var(--brass-tint); }
+.travel-hint span { flex: 1; }
+.timelist-row { display: flex; justify-content: space-between; gap: 12px; padding: 12px 4px; border-top: 1px solid var(--rule); font-size: 15px; }
+.timelist-row:first-child { border-top: 0; }
+.timelist-row b { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* --- place picker ---------------------------------------------------------------------------- */
+.place { display: grid; gap: 10px; margin-top: 12px; }
+.place-now { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 15px; }
+.place-now strong { font-weight: 600; }
+.place-now span { font-size: 13px; color: var(--ink-soft); }
+.search { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 12px; border-radius: 12px; border: 1.5px solid var(--rule); background: var(--paper); color: var(--ink-soft); }
+.search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; font-size: 16px; -webkit-user-select: text; user-select: text; }
+.results { display: grid; border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; background: var(--surface); }
+.result { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 46px; padding: 8px 14px; border-top: 1px solid var(--rule); font-size: 15px; }
+.result:first-child { border-top: 0; }
+.result small { color: var(--ink-soft); font-size: 12.5px; }
+.results .note { margin: 12px 14px; }
+
+/* --- first start ------------------------------------------------------------------------------ */
+.langs { display: grid; gap: 10px; margin-top: 22px; }
+.onboarding .langs .btn.wide { margin-top: 0; }
+.btn.lang { font-size: 17px; min-height: 54px; }
+.btn.lang.ghost { border: 1.5px solid var(--rule); }
+.mini-times { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 12px 0 4px; text-align: center; }
+.mini-times span { display: grid; gap: 2px; padding: 8px 2px; border-radius: 12px; background: var(--tint); }
+.mini-times small { font-size: 11.5px; color: var(--ink-soft); }
+.mini-times b { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.onboarding .link { align-self: center; }
+
+/* --- settings rows ----------------------------------------------------------------------------- */
+.field.as-button { width: 100%; text-align: start; }
+.field:first-child { border-top: 0; }
+.field-value { display: inline-flex; align-items: center; gap: 4px; max-width: 56%; color: var(--cobalt); font-weight: 500; }
+.field select { max-width: 60%; }
+
+/* --- Qibla ------------------------------------------------------------------------------------- */
+.qibla { display: grid; place-items: center; margin: 8px 0 4px; }
+.qibla svg { width: min(78vw, 300px); height: auto; }
+.qibla-ring { fill: var(--surface); stroke: var(--rule); stroke-width: 2; }
+.qibla-tick { stroke: var(--ink-soft); stroke-width: 2; stroke-linecap: round; fill: none; }
+.qibla-n { font: 600 15px var(--ui); fill: var(--warn); }
+.qibla-arrow { fill: var(--brass-fill); }
+.qibla-kaaba { fill: var(--ink); }
+.qibla-hub { fill: var(--cobalt); }
+.qibla.is-facing .qibla-ring { stroke: var(--done); stroke-width: 4; }
+.qibla.is-facing .qibla-arrow { fill: var(--done); }
+.qibla-big { text-align: center; font-size: 22px; font-weight: 600; }
+.qibla-sub { text-align: center; margin: 4px 0 14px; font-size: 14px; color: var(--ink-soft); }
+
+/* --- travel mode -------------------------------------------------------------------------------- */
+.rakat { display: grid; }
+.rakat-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; padding: 10px 2px; border-top: 1px solid var(--rule); font-size: 15px; text-align: center; }
+.rakat-row > span:first-child { text-align: start; font-weight: 500; }
+.rakat-head { border-top: 0; font-size: 12.5px; color: var(--ink-soft); }
+.rakat-row.is-short > span:last-child { font-weight: 700; color: var(--brass); }
+.school { margin-top: 10px; }
+.school.is-mine { border-color: var(--cobalt); }
+.school h3, .source-card h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 15.5px; font-weight: 600; }
+.school p, .source-card p { margin-top: 6px; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+.notice.draft { background: var(--warn-tint); color: var(--warn); font-weight: 500; }
+
+/* --- About, Sources, Privacy, Support ------------------------------------------------------------ */
+.about-head { display: grid; justify-items: center; gap: 4px; margin: 6px 0 16px; text-align: center; }
+.about-head h2 { display: flex; align-items: baseline; gap: 10px; font-size: 26px; font-weight: 600; }
+.about-head h2 span { font-family: var(--naskh); font-size: 24px; font-weight: 500; color: var(--brass); }
+.about-head p { font-size: 13px; color: var(--ink-soft); }
+.about-maker { margin-bottom: 12px; font-size: 16px; font-weight: 500; text-align: center; }
+.source-card { margin-top: 10px; }
+.support-heart { display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%; background: var(--brass-tint); color: var(--brass); }
+.settings .session-body > .notice:first-child { margin-top: 4px; }
+.settings .session-body .btn.wide { margin-top: 12px; }

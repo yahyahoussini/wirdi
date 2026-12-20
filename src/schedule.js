@@ -1,0 +1,101 @@
+// Plans the reminders and hands them to the phone. The phone only rings them: every word is chosen here,
+// so reminders arrive in the person's language.
+import { getState, day } from './state.js';
+import { native } from './native.js';
+import { dayKey, addDays, atTime, clock } from './lib/dates.js';
+import { PRAYERS, timesFor, isValidTime } from './lib/prayer.js';
+import { itemsOf } from './content/index.js';
+import { t } from './i18n/index.js';
+
+export const HORIZON_DAYS = 60;
+/** iPhone keeps only the 64 soonest pending notifications of an app; stay under it there. */
+export const IOS_LIMIT = 60;
+const MIN = 60000;
+
+/**
+ * The reminders from `now` on. A reminder is left out once its item is logged for its day.
+ * `limit` keeps only the soonest ones and ends with a nudge to open the app so the plan is renewed.
+ */
+export function plan(now = new Date(), { days = HORIZON_DAYS, limit = 0 } = {}) {
+  const { settings, onboarded } = getState();
+  if (!onboarded) return { v: 1, made: now.getTime(), items: [] };
+  const r = settings.remind;
+  const use12 = settings.clock12;
+  let items = [];
+  const today = dayKey(now);
+  const add = (at, item) => {
+    if (!isValidTime(at)) return;
+    const ms = at.getTime();
+    if (ms > now.getTime() + 5000) items.push({ t: ms, ...item });
+  };
+  const nMorning = itemsOf('morning', settings.adhkarMode).length;
+  const nEvening = itemsOf('evening', settings.adhkarMode).length;
+  const nSleep = itemsOf('sleep').length;
+
+  for (let i = 0; i < days; i++) {
+    const key = addDays(today, i);
+    const times = timesFor(settings, key);
+    const d = day(key);
+    if (r.prayers) {
+      for (const p of PRAYERS) {
+        if (d.p[p]) continue;
+        add(times[p], {
+          id: `p:${p}`, ch: 'prayer', title: `${t(`prayer.${p}`)} ${clock(times[p], use12)}`, body: t('notif.prayer.body'), route: 'today',
+          act: { label: t('notif.prayed'), type: 'prayer', key: p, date: key },
+        });
+      }
+    }
+    if (r.morning && !(d.a.morning && d.a.morning.done) && isValidTime(times.fajr)) {
+      add(new Date(times.fajr.getTime() + r.morningAfter * MIN), {
+        id: 'a:morning', ch: 'wird', title: t('set.morning'), body: t('notif.morning.body', { n: nMorning }), route: 'session/morning',
+      });
+    }
+    if (settings.track.duha && r.duha && !d.x.duha && isValidTime(times.sunrise)) {
+      add(new Date(times.sunrise.getTime() + r.duhaAfter * MIN), {
+        id: 'x:duha', ch: 'wird', title: t('notif.duha.title'), body: t('notif.duha.body', { time: clock(times.dhuhr, use12) }), route: 'today',
+        act: { label: t('notif.prayed'), type: 'extra', key: 'duha', date: key },
+      });
+    }
+    if (r.evening && !(d.a.evening && d.a.evening.done) && isValidTime(times.asr)) {
+      add(new Date(times.asr.getTime() + r.eveningAfter * MIN), {
+        id: 'a:evening', ch: 'wird', title: t('set.evening'), body: t('notif.evening.body', { n: nEvening }), route: 'session/evening',
+      });
+    }
+    if (r.quran && !d.q.length) {
+      add(atTime(key, r.quranAt), {
+        id: 'q:page', ch: 'wird', title: t('notif.quran.title'), body: t('notif.quran.body'), route: 'quran',
+        act: { label: t('notif.readIt'), type: 'quran', key: 'page', date: key },
+      });
+    }
+    if (r.sleep && !(d.a.sleep && d.a.sleep.done)) {
+      add(atTime(key, r.sleepAt), { id: 'a:sleep', ch: 'wird', title: t('set.sleep'), body: t('notif.sleep.body', { n: nSleep }), route: 'session/sleep' });
+    }
+  }
+
+  items.sort((a, b) => a.t - b.t);
+  const renew = { id: 'sys:renew', ch: 'wird', title: t('notif.renew.title'), body: t('notif.renew.body'), route: 'today' };
+  if (limit && items.length > limit - 1) {
+    items = items.slice(0, limit - 1);
+    items.push({ t: items[items.length - 1].t + 30 * MIN, ...renew });
+  } else {
+    const end = atTime(addDays(today, days - 1), '12:00').getTime();
+    if (end > now.getTime() + 5000) items.push({ t: end, ...renew });
+    items.sort((a, b) => a.t - b.t);
+  }
+  return { v: 1, made: now.getTime(), items };
+}
+
+let timer = 0;
+
+/** Re-plan soon. Calls made close together are folded into one. */
+export function scheduleSoon() {
+  clearTimeout(timer);
+  timer = setTimeout(scheduleNow, 600);
+}
+
+export function scheduleNow() {
+  clearTimeout(timer);
+  timer = 0;
+  const limit = native.platform === 'ios' ? IOS_LIMIT : 0;
+  native.scheduleAll(JSON.stringify(plan(new Date(), { limit })));
+}

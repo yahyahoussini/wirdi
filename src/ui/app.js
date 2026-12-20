@@ -1,0 +1,114 @@
+// The root: decides which screen shows, and keeps the app in step with the phone.
+import { useState, useEffect, useReducer } from 'preact/hooks';
+import { html } from './html.js';
+import { Icon } from './common.js';
+import { nav, watchNav, goTab, goBack, toast, followRoute } from './nav.js';
+import { Today, PrayerSheet, QuranSheet, TimesSheet } from './today.js';
+import { AdhkarTab, Session } from './adhkar.js';
+import { CounterTab, PhrasesSheet, ResetCountSheet, AboutPhraseSheet } from './counter.js';
+import { InsightsTab } from './insights.js';
+import { SettingsPage } from './settings.js';
+import { Onboarding } from './onboarding.js';
+import { MoreTab, QiblaPage, TravelPage, AboutPage, SourcesPage, PrivacyPage, SupportPage } from './more.js';
+import { PlaceSheet, refreshPlaceQuietly } from './place.js';
+import { getState, subscribe, onChange, saveNow, applyPending, importBackup } from '../state.js';
+import { native } from '../native.js';
+import { scheduleSoon, scheduleNow } from '../schedule.js';
+import { t, setLang, lang, guessLang } from '../i18n/index.js';
+
+const TABS = [['today', 'today', 'tab.today'], ['adhkar', 'book', 'tab.adhkar'], ['counter', 'counter', 'tab.counter'], ['insights', 'chart', 'tab.insights'], ['more', 'more', 'tab.more']];
+const SHEETS = { prayer: PrayerSheet, quran: QuranSheet, times: TimesSheet, phrases: PhrasesSheet, resetCount: ResetCountSheet, aboutPhrase: AboutPhraseSheet, place: PlaceSheet };
+const PAGES = { settings: SettingsPage, qibla: QiblaPage, travel: TravelPage, about: AboutPage, sources: SourcesPage, privacy: PrivacyPage, support: SupportPage };
+const CHROME = { light: '#F5F7FB', dark: '#0C1126' };
+
+function applyTheme(theme, night) {
+  const mode = theme === 'auto' ? (night ? 'dark' : 'light') : theme;
+  document.documentElement.dataset.theme = mode;
+  native.setChrome(CHROME[mode], mode === 'light');
+}
+
+export function App() {
+  const [, redraw] = useReducer((n) => n + 1, 0);
+  const [now, setNow] = useState(() => new Date());
+  const [info, setInfo] = useState(() => native.info());
+  const state = getState();
+  const wanted = state.settings.lang || guessLang();
+  if (lang() !== wanted) setLang(wanted);
+
+  useEffect(() => {
+    const stopState = subscribe(redraw);
+    const stopNav = watchNav(redraw);
+    onChange(scheduleSoon);
+
+    const resume = () => {
+      applyPending(native.takePending());
+      setInfo(native.info());
+      setNow(new Date());
+      scheduleNow();
+      refreshPlaceQuietly();
+    };
+    // The phone shell talks to the app through this object.
+    window.__wirdi = {
+      back: goBack,
+      onNative(event, payload) {
+        if (event === 'resume' || event === 'permission') resume();
+        else if (event === 'pause') saveNow();
+        else if (event === 'pending') applyPending(native.takePending());
+        else if (event === 'route') followRoute(native.launchRoute());
+        else if (event === 'position') native.deliverPosition(payload);
+        else if (event === 'exported') toast(payload === 'ok' ? t('backup.saved') : t('backup.failed'));
+        else if (event === 'imported') toast(importBackup(payload) ? t('backup.restored') : t('backup.notWirdi'));
+      },
+    };
+    const onVisible = () => {
+      if (document.visibilityState === 'hidden') saveNow();
+      else {
+        setNow(new Date());
+        if (!native.onPhone) refreshPlaceQuietly();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    const clockTick = setInterval(() => setNow(new Date()), 30000);
+    const route = native.launchRoute();
+    if (route && getState().onboarded) followRoute(route);
+    resume();
+    return () => {
+      stopState();
+      stopNav();
+      document.removeEventListener('visibilitychange', onVisible);
+      clearInterval(clockTick);
+    };
+  }, []);
+
+  useEffect(() => applyTheme(state.settings.theme, !!info.night), [state.settings.theme, info.night]);
+
+  if (!state.onboarded) return html`<${Onboarding} info=${info} />`;
+
+  const SheetView = nav.sheet ? SHEETS[nav.sheet.name] : null;
+  const PageView = nav.page && nav.page.name !== 'session' ? PAGES[nav.page.name] : null;
+  let screen;
+  if (nav.page && nav.page.name === 'session') screen = html`<${Session} key=${`${nav.page.setId}:${nav.page.prayer || ''}`} page=${nav.page} />`;
+  else if (PageView) screen = html`<${PageView} info=${info} />`;
+  else if (nav.tab === 'adhkar') screen = html`<${AdhkarTab} now=${now} />`;
+  else if (nav.tab === 'counter') screen = html`<${CounterTab} now=${now} />`;
+  else if (nav.tab === 'insights') screen = html`<${InsightsTab} now=${now} />`;
+  else if (nav.tab === 'more') screen = html`<${MoreTab} />`;
+  else screen = html`<${Today} now=${now} info=${info} />`;
+
+  return html`
+    <div class="app">
+      <main class="main">${screen}</main>
+      ${!nav.page && html`
+        <nav class="tabs five" aria-label=${t('tab.label')}>
+          ${TABS.map(([id, icon, label]) => html`
+            <button key=${id} class=${nav.tab === id ? 'is-on' : ''} aria-current=${nav.tab === id ? 'page' : undefined} onClick=${() => goTab(id)}>
+              <${Icon} name=${icon} size=${22} /><span>${t(label)}</span>
+            </button>
+          `)}
+        </nav>
+      `}
+      ${SheetView && html`<${SheetView} sheet=${nav.sheet} />`}
+      ${nav.toast && html`<div class="toast" role="status">${nav.toast}</div>`}
+    </div>
+  `;
+}

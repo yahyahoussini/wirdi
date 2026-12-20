@@ -1,0 +1,1396 @@
+{
+ "sections": [
+  {
+   "id": "wake",
+   "title": "On waking",
+   "titleAr": "أذكار الاستيقاظ",
+   "when": "As soon as you wake up.",
+   "items": [
+    {
+     "id": "wake:wake1",
+     "key": "wake1",
+     "ar": "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا، وَإِلَيْهِ النُّشُورُ",
+     "count": 1,
+     "title": "Praise on waking",
+     "meaning": "All praise is for Allah, who gave us life after He had caused us to die, and to Him is the resurrection.",
+     "ref": "Hisn al-Muslim 1 · Al-Bukhari (Fath al-Bari 11/113), Muslim 4/2083",
+     "hisn": 1
+    },
+    {
+     "id": "wake:wake2",
+     "key": "wake2",
+     "ar": "الْحَمْدُ لِلَّهِ الَّذِي عَافَانِي فِي جَسَدِي، وَرَدَّ عَلَيَّ رُوحِي، وَأَذِنَ لِي بِذِكْرِهِ",
+     "count": 1,
+     "title": "Thanks for health and a new day",
+     "meaning": "All praise is for Allah, who gave me health in my body, returned my soul to me, and allowed me to remember Him.",
+     "ref": "Hisn al-Muslim 3 · At-Tirmidhi 5/473; Sahih at-Tirmidhi 3/144",
+     "hisn": 3
+    }
+   ]
+  },
+  {
+   "id": "morning",
+   "title": "Morning adhkar",
+   "titleAr": "أذكار الصباح",
+   "when": "After the Fajr prayer, until sunrise.",
+   "items": [
+    {
+     "id": "morning:kursi",
+     "key": "kursi",
+     "ar": "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ ﴿اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاءَ وَسِعَ كُرْسِيُّهُ السَّمَوَاتِ وَالْأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾",
+     "count": 1,
+     "title": "Ayat al-Kursi",
+     "meaning": "Allah, there is no god but He, the Ever-Living, the Sustainer of all. Neither drowsiness nor sleep overtakes Him. To Him belongs all that is in the heavens and on the earth. Who can intercede with Him except by His permission? He knows what is before them and what is behind them, and they grasp nothing of His knowledge except what He wills. His Kursi extends over the heavens and the earth, and keeping them does not tire Him. He is the Most High, the Most Great.",
+     "ref": "Hisn al-Muslim 75 · Quran 2:255. Al-Hakim 1/562; graded authentic by al-Albani in Sahih at-Targhib 1/273",
+     "virtue": "Whoever says it in the morning is protected from jinn until evening, and in the evening until morning.",
+     "hisn": 75
+    },
+    {
+     "id": "morning:quls",
+     "key": "quls",
+     "ar": "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ﴾\nبِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ﴾\nبِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ﴾",
+     "count": 3,
+     "title": "Al-Ikhlas, Al-Falaq, An-Nas",
+     "meaning": "Say: He is Allah, the One; Allah, the Eternal Refuge; He neither begets nor was begotten, and none is equal to Him. Say: I seek refuge in the Lord of daybreak from the evil of what He created, of the darkness when it settles, of those who blow on knots, and of the envier when he envies. Say: I seek refuge in the Lord of mankind, the King of mankind, the God of mankind, from the evil of the retreating whisperer who whispers in the hearts of mankind, from among jinn and men.",
+     "ref": "Hisn al-Muslim 76 · Quran 112, 113, 114. Abu Dawud 4/322, at-Tirmidhi 5/567; Sahih at-Tirmidhi 3/182",
+     "virtue": "Three times each morning and evening; they suffice against everything.",
+     "hisn": 76
+    },
+    {
+     "id": "morning:asbahna",
+     "key": "asbahna",
+     "ar": "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
+     "count": 1,
+     "title": "The dominion belongs to Allah",
+     "meaning": "We have reached the morning, and the dominion belongs to Allah, and praise is for Allah. There is no god but Allah alone, without partner. His is the dominion and His is the praise, and He is able to do all things. My Lord, I ask You for the good of this day and what comes after it, and I seek refuge in You from the evil of this day and what comes after it. My Lord, I seek refuge in You from laziness and the misery of old age. My Lord, I seek refuge in You from punishment in the Fire and punishment in the grave.",
+     "ref": "Hisn al-Muslim 77 · Muslim 4/2088",
+     "hisn": 77
+    },
+    {
+     "id": "morning:bika",
+     "key": "bika",
+     "ar": "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ",
+     "count": 1,
+     "title": "By You we enter the day",
+     "meaning": "O Allah, by You we reach the morning and by You we reach the evening, by You we live and by You we die, and to You is the resurrection.",
+     "ref": "Hisn al-Muslim 78 · At-Tirmidhi 5/466; Sahih at-Tirmidhi 3/142",
+     "hisn": 78
+    },
+    {
+     "id": "morning:sayyid",
+     "key": "sayyid",
+     "ar": "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ",
+     "count": 1,
+     "title": "Sayyid al-Istighfar, the best way to ask forgiveness",
+     "meaning": "O Allah, You are my Lord; there is no god but You. You created me and I am Your servant. I keep Your covenant and promise as far as I am able. I seek refuge in You from the evil of what I have done. I acknowledge Your favour upon me and I acknowledge my sin, so forgive me, for none forgives sins but You.",
+     "ref": "Hisn al-Muslim 79 · Al-Bukhari 7/150",
+     "virtue": "Whoever says it with certainty in the morning and dies that day, or in the evening and dies that night, enters Paradise.",
+     "hisn": 79
+    },
+    {
+     "id": "morning:ushhiduka",
+     "key": "ushhiduka",
+     "ar": "اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلاَئِكَتِكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلاَّ أَنْتَ وَحْدَكَ لاَ شَرِيكَ لَكَ، وَأَنَّ مُحَمَّداً عَبْدُكَ وَرَسُولُكَ",
+     "count": 4,
+     "title": "Calling Allah to witness",
+     "meaning": "O Allah, I have reached the morning calling You to witness, and calling to witness the bearers of Your Throne, Your angels and all Your creation, that You are Allah, there is no god but You alone, without partner, and that Muhammad is Your servant and Messenger.",
+     "ref": "Hisn al-Muslim 80 · Abu Dawud 4/317; chain graded good (hasan) by Ibn Baz",
+     "grade": "Disputed. Hisn al-Muslim reports it as good; the Abu Dawud 5069 page on sunnah.com grades it Da'if, weak (al-Albani)",
+     "flag": "disputed",
+     "virtue": "Four times in the morning or evening: Allah frees him from the Fire.",
+     "hisn": 80
+    },
+    {
+     "id": "morning:nima",
+     "key": "nima",
+     "ar": "اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لاَ شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ",
+     "count": 1,
+     "title": "Thanks for every blessing",
+     "meaning": "O Allah, whatever blessing I or any of Your creation have this morning is from You alone, without partner. So to You is all praise and to You is all thanks.",
+     "ref": "Hisn al-Muslim 81 · Abu Dawud 4/318; chain graded good (hasan) by Ibn Baz",
+     "grade": "Disputed. Hisn al-Muslim reports it as good; the Abu Dawud 5073 page on sunnah.com grades it Da'if, weak (al-Albani)",
+     "flag": "disputed",
+     "virtue": "Said in the morning it completes the thanks due for the day; in the evening, for the night.",
+     "hisn": 81
+    },
+    {
+     "id": "morning:afini",
+     "key": "afini",
+     "ar": "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لاَ إِلَهَ إِلاَّ أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ، وَالفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ القَبْرِ، لاَ إِلَهَ إِلاَّ أَنْتَ",
+     "count": 3,
+     "title": "Health in body, hearing and sight",
+     "meaning": "O Allah, grant me health in my body. O Allah, grant me health in my hearing. O Allah, grant me health in my sight. There is no god but You. O Allah, I seek refuge in You from disbelief and poverty, and I seek refuge in You from the punishment of the grave. There is no god but You.",
+     "ref": "Hisn al-Muslim 82 · Abu Dawud 4/324, Ahmad 5/42; chain graded good (hasan) by Ibn Baz",
+     "grade": "Hasan in chain (al-Albani) on the Abu Dawud 5090 page",
+     "hisn": 82
+    },
+    {
+     "id": "morning:hasbi",
+     "key": "hasbi",
+     "ar": "حَسْبِيَ اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
+     "count": 7,
+     "title": "Allah is enough for me",
+     "meaning": "Allah is sufficient for me. There is no god but He. In Him I put my trust, and He is the Lord of the Mighty Throne.",
+     "ref": "Hisn al-Muslim 83 · Ibn as-Sunni no. 71, Abu Dawud 4/321",
+     "grade": "Disputed. Hisn al-Muslim reports its chain as sound; the Abu Dawud 5081 page on sunnah.com grades the hadith Mawdu', fabricated (al-Albani). The words themselves are from Quran 9:129",
+     "flag": "disputed",
+     "virtue": "Seven times morning and evening: Allah suffices him in what concerns him of this world and the next.",
+     "hisn": 83
+    },
+    {
+     "id": "morning:afiya",
+     "key": "afiya",
+     "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ: فِي دِينِي وَدُنْيَايَ وَأَهْلِي، وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي، وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي",
+     "count": 1,
+     "title": "Pardon and well-being",
+     "meaning": "O Allah, I ask You for pardon and well-being in this world and the next. O Allah, I ask You for pardon and well-being in my religion, my worldly affairs, my family and my wealth. O Allah, cover my faults and calm my fears. O Allah, guard me from in front of me and behind me, from my right and my left, and from above me, and I seek refuge in Your greatness from being struck down from beneath me.",
+     "ref": "Hisn al-Muslim 84 · Abu Dawud, Ibn Majah; Sahih Ibn Majah 2/332",
+     "grade": "Sahih (al-Albani) on the Abu Dawud 5074 page",
+     "hisn": 84
+    },
+    {
+     "id": "morning:alim",
+     "key": "alim",
+     "ar": "اللَّهُمَّ عَالِمَ الغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءاً، أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ",
+     "count": 1,
+     "title": "Refuge from the evil of the self",
+     "meaning": "O Allah, Knower of the unseen and the seen, Creator of the heavens and the earth, Lord and Owner of everything, I bear witness that there is no god but You. I seek refuge in You from the evil of my own self, from the evil of Satan and his call to associate partners with You, and from bringing harm upon myself or bringing it upon a Muslim.",
+     "ref": "Hisn al-Muslim 85 · At-Tirmidhi, Abu Dawud; Sahih at-Tirmidhi 3/142",
+     "hisn": 85
+    },
+    {
+     "id": "morning:bismillah",
+     "key": "bismillah",
+     "ar": "بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+     "count": 3,
+     "title": "In the name of Allah, nothing harms",
+     "meaning": "In the name of Allah, with whose name nothing on earth or in heaven can harm, and He is the All-Hearing, the All-Knowing.",
+     "ref": "Hisn al-Muslim 86 · Abu Dawud 4/323, at-Tirmidhi 5/465; chain graded good (hasan) by Ibn Baz",
+     "grade": "Sahih (al-Albani) on the Abu Dawud 5088 page",
+     "virtue": "Three times in the morning and evening: nothing harms him.",
+     "hisn": 86
+    },
+    {
+     "id": "morning:raditu",
+     "key": "raditu",
+     "ar": "رَضِيتُ بِاللَّهِ رَبّاً، وَبِالْإِسْلاَمِ دِيناً، وَبِمُحَمَّدٍ ﷺ نَبِيّاً",
+     "count": 3,
+     "title": "Content with Allah as Lord",
+     "meaning": "I am pleased with Allah as Lord, with Islam as religion, and with Muhammad ﷺ as Prophet.",
+     "ref": "Hisn al-Muslim 87 · Ahmad 4/337, at-Tirmidhi 5/465; chain graded good (hasan) by Ibn Baz",
+     "virtue": "Three times morning and evening: it is a right upon Allah to please him on the Day of Resurrection.",
+     "hisn": 87
+    },
+    {
+     "id": "morning:hayy",
+     "key": "hayy",
+     "ar": "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِيَ كُلَّهُ وَلاَ تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ",
+     "count": 1,
+     "title": "Set all my affairs right",
+     "meaning": "O Ever-Living, O Sustainer, by Your mercy I seek help. Set right all my affairs, and do not leave me to myself even for the blink of an eye.",
+     "ref": "Hisn al-Muslim 88 · Al-Hakim 1/545, graded authentic; Sahih at-Targhib 1/273",
+     "hisn": 88
+    },
+    {
+     "id": "morning:rabbalamin",
+     "key": "rabbalamin",
+     "ar": "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذَا الْيَوْمِ: فَتْحَهُ، وَنَصْرَهُ، وَنُورَهُ، وَبَرَكَتَهُ، وَهُدَاهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهِ وَشَرِّ مَا بَعْدَهُ",
+     "count": 1,
+     "title": "The good of this day",
+     "meaning": "We have reached the morning, and the dominion belongs to Allah, Lord of the worlds. O Allah, I ask You for the good of this day: its opening, its help, its light, its blessing and its guidance, and I seek refuge in You from the evil in it and the evil after it.",
+     "ref": "Hisn al-Muslim 89 · Abu Dawud 4/322; chain graded good (hasan)",
+     "hisn": 89
+    },
+    {
+     "id": "morning:fitra",
+     "key": "fitra",
+     "ar": "أَصْبَحْنَا عَلَى فِطْرَةِ الْإِسْلاَمِ، وَعَلَى كَلِمَةِ الْإِخْلاَصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ ﷺ، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ، حَنِيفاً مُسْلِماً وَمَا كَانَ مِنَ الْمُشْرِكِينَ",
+     "count": 1,
+     "title": "Upon the natural way of Islam",
+     "meaning": "We have reached the morning upon the natural religion of Islam, the word of sincere faith, the religion of our Prophet Muhammad ﷺ, and the way of our father Ibrahim, who was upright, a Muslim, and was not of those who associate partners with Allah.",
+     "ref": "Hisn al-Muslim 90 · Ahmad 3/406; Sahih al-Jami 4/209",
+     "hisn": 90
+    },
+    {
+     "id": "morning:subhan100",
+     "key": "subhan100",
+     "ar": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+     "count": 100,
+     "title": "Glory and praise to Allah",
+     "meaning": "Glory be to Allah, and praise be to Him.",
+     "ref": "Hisn al-Muslim 91 · Muslim 4/2071",
+     "virtue": "A hundred times morning and evening: none comes on the Day of Resurrection with better, except one who said the same or more.",
+     "hisn": 91
+    },
+    {
+     "id": "morning:tahlil10",
+     "key": "tahlil10",
+     "ar": "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+     "count": 10,
+     "title": "None has the right to be worshipped but Allah",
+     "meaning": "There is no god but Allah alone, without partner. His is the dominion and His is the praise, and He is able to do all things.",
+     "ref": "Hisn al-Muslim 92 · An-Nasa'i, Amal al-Yawm wal-Laylah no. 24; Sahih at-Targhib 1/272",
+     "virtue": "Ten times, or once if tired.",
+     "hisn": 92
+    },
+    {
+     "id": "morning:tahlil100",
+     "key": "tahlil100",
+     "ar": "لاَ إِلَهَ إِلاَّ اللَّهُ، وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+     "count": 100,
+     "title": "Tahlil, one hundred times",
+     "meaning": "There is no god but Allah alone, without partner. His is the dominion and His is the praise, and He is able to do all things.",
+     "ref": "Hisn al-Muslim 93 · Al-Bukhari 4/95, Muslim 4/2071",
+     "virtue": "A hundred times a day: the reward of freeing ten slaves, a hundred good deeds written, a hundred sins erased, and protection from Satan until evening.",
+     "hisn": 93
+    },
+    {
+     "id": "morning:adada",
+     "key": "adada",
+     "ar": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ: عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ",
+     "count": 3,
+     "title": "Praise as vast as His creation",
+     "meaning": "Glory be to Allah and praise be to Him: as many as His creation, as much as pleases Him, as heavy as His Throne, and as much as the ink of His words.",
+     "ref": "Hisn al-Muslim 94 · Muslim 4/2090",
+     "hisn": 94
+    },
+    {
+     "id": "morning:ilm",
+     "key": "ilm",
+     "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْماً نَافِعاً، وَرِزْقاً طَيِّباً، وَعَمَلاً مُتَقَبَّلاً",
+     "count": 1,
+     "title": "Useful knowledge, good provision, accepted deeds",
+     "meaning": "O Allah, I ask You for knowledge that benefits, provision that is good, and deeds that are accepted.",
+     "ref": "Hisn al-Muslim 95 · Ibn as-Sunni no. 54, Ibn Majah no. 925",
+     "grade": "Sahih (Darussalam) on the Ibn Majah 925 page",
+     "hisn": 95
+    },
+    {
+     "id": "morning:salawat10",
+     "key": "salawat10",
+     "ar": "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
+     "count": 10,
+     "title": "Blessings on the Prophet ﷺ",
+     "meaning": "O Allah, send blessings and peace upon our Prophet Muhammad.",
+     "ref": "Hisn al-Muslim 98 · At-Tabarani; Sahih at-Targhib 1/273",
+     "virtue": "Ten times morning and evening.",
+     "hisn": 98
+    }
+   ]
+  },
+  {
+   "id": "evening",
+   "title": "Evening adhkar",
+   "titleAr": "أذكار المساء",
+   "when": "After the Asr prayer, until sunset.",
+   "items": [
+    {
+     "id": "evening:kursi",
+     "key": "kursi",
+     "ar": "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ ﴿اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاءَ وَسِعَ كُرْسِيُّهُ السَّمَوَاتِ وَالْأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾",
+     "count": 1,
+     "title": "Ayat al-Kursi",
+     "meaning": "Allah, there is no god but He, the Ever-Living, the Sustainer of all. Neither drowsiness nor sleep overtakes Him. To Him belongs all that is in the heavens and on the earth. Who can intercede with Him except by His permission? He knows what is before them and what is behind them, and they grasp nothing of His knowledge except what He wills. His Kursi extends over the heavens and the earth, and keeping them does not tire Him. He is the Most High, the Most Great.",
+     "ref": "Hisn al-Muslim 75 · Quran 2:255. Al-Hakim 1/562; graded authentic by al-Albani in Sahih at-Targhib 1/273",
+     "virtue": "Whoever says it in the morning is protected from jinn until evening, and in the evening until morning.",
+     "hisn": 75
+    },
+    {
+     "id": "evening:quls",
+     "key": "quls",
+     "ar": "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ﴾\nبِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ﴾\nبِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ﴾",
+     "count": 3,
+     "title": "Al-Ikhlas, Al-Falaq, An-Nas",
+     "meaning": "Say: He is Allah, the One; Allah, the Eternal Refuge; He neither begets nor was begotten, and none is equal to Him. Say: I seek refuge in the Lord of daybreak from the evil of what He created, of the darkness when it settles, of those who blow on knots, and of the envier when he envies. Say: I seek refuge in the Lord of mankind, the King of mankind, the God of mankind, from the evil of the retreating whisperer who whispers in the hearts of mankind, from among jinn and men.",
+     "ref": "Hisn al-Muslim 76 · Quran 112, 113, 114. Abu Dawud 4/322, at-Tirmidhi 5/567; Sahih at-Tirmidhi 3/182",
+     "virtue": "Three times each morning and evening; they suffice against everything.",
+     "hisn": 76
+    },
+    {
+     "id": "evening:asbahna",
+     "key": "asbahna",
+     "ar": "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
+     "count": 1,
+     "title": "The dominion belongs to Allah",
+     "meaning": "We have reached the evening, and the dominion belongs to Allah, and praise is for Allah. There is no god but Allah alone, without partner. His is the dominion and His is the praise, and He is able to do all things. My Lord, I ask You for the good of this night and what comes after it, and I seek refuge in You from the evil of this night and what comes after it. My Lord, I seek refuge in You from laziness and the misery of old age. My Lord, I seek refuge in You from punishment in the Fire and punishment in the grave.",
+     "ref": "Hisn al-Muslim 77 · Muslim 4/2088",
+     "hisn": 77
+    },
+    {
+     "id": "evening:bika",
+     "key": "bika",
+     "ar": "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ",
+     "count": 1,
+     "title": "By You we enter the day",
+     "meaning": "O Allah, by You we reach the evening and by You we reach the morning, by You we live and by You we die, and to You is the final return.",
+     "ref": "Hisn al-Muslim 78 · At-Tirmidhi 5/466; Sahih at-Tirmidhi 3/142",
+     "hisn": 78
+    },
+    {
+     "id": "evening:sayyid",
+     "key": "sayyid",
+     "ar": "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ",
+     "count": 1,
+     "title": "Sayyid al-Istighfar, the best way to ask forgiveness",
+     "meaning": "O Allah, You are my Lord; there is no god but You. You created me and I am Your servant. I keep Your covenant and promise as far as I am able. I seek refuge in You from the evil of what I have done. I acknowledge Your favour upon me and I acknowledge my sin, so forgive me, for none forgives sins but You.",
+     "ref": "Hisn al-Muslim 79 · Al-Bukhari 7/150",
+     "virtue": "Whoever says it with certainty in the morning and dies that day, or in the evening and dies that night, enters Paradise.",
+     "hisn": 79
+    },
+    {
+     "id": "evening:ushhiduka",
+     "key": "ushhiduka",
+     "ar": "اللَّهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلاَئِكَتِكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلاَّ أَنْتَ وَحْدَكَ لاَ شَرِيكَ لَكَ، وَأَنَّ مُحَمَّداً عَبْدُكَ وَرَسُولُكَ",
+     "count": 4,
+     "title": "Calling Allah to witness",
+     "meaning": "O Allah, I have reached the evening calling You to witness, and calling to witness the bearers of Your Throne, Your angels and all Your creation, that You are Allah, there is no god but You alone, without partner, and that Muhammad is Your servant and Messenger.",
+     "ref": "Hisn al-Muslim 80 · Abu Dawud 4/317; chain graded good (hasan) by Ibn Baz",
+     "grade": "Disputed. Hisn al-Muslim reports it as good; the Abu Dawud 5069 page on sunnah.com grades it Da'if, weak (al-Albani)",
+     "flag": "disputed",
+     "virtue": "Four times in the morning or evening: Allah frees him from the Fire.",
+     "hisn": 80
+    },
+    {
+     "id": "evening:nima",
+     "key": "nima",
+     "ar": "اللَّهُمَّ مَا أَمْسَى بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لاَ شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ",
+     "count": 1,
+     "title": "Thanks for every blessing",
+     "meaning": "O Allah, whatever blessing I or any of Your creation have this evening is from You alone, without partner. So to You is all praise and to You is all thanks.",
+     "ref": "Hisn al-Muslim 81 · Abu Dawud 4/318; chain graded good (hasan) by Ibn Baz",
+     "grade": "Disputed. Hisn al-Muslim reports it as good; the Abu Dawud 5073 page on sunnah.com grades it Da'if, weak (al-Albani)",
+     "flag": "disputed",
+     "virtue": "Said in the morning it completes the thanks due for the day; in the evening, for the night.",
+     "hisn": 81
+    },
+    {
+     "id": "evening:afini",
+     "key": "afini",
+     "ar": "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لاَ إِلَهَ إِلاَّ أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ، وَالفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ القَبْرِ، لاَ إِلَهَ إِلاَّ أَنْتَ",
+     "count": 3,
+     "title": "Health in body, hearing and sight",
+     "meaning": "O Allah, grant me health in my body. O Allah, grant me health in my hearing. O Allah, grant me health in my sight. There is no god but You. O Allah, I seek refuge in You from disbelief and poverty, and I seek refuge in You from the punishment of the grave. There is no god but You.",
+     "ref": "Hisn al-Muslim 82 · Abu Dawud 4/324, Ahmad 5/42; chain graded good (hasan) by Ibn Baz",
+     "grade": "Hasan in chain (al-Albani) on the Abu Dawud 5090 page",
+     "hisn": 82
+    },
+    {
+     "id": "evening:hasbi",
+     "key": "hasbi",
+     "ar": "حَسْبِيَ اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
+     "count": 7,
+     "title": "Allah is enough for me",
+     "meaning": "Allah is sufficient for me. There is no god but He. In Him I put my trust, and He is the Lord of the Mighty Throne.",
+     "ref": "Hisn al-Muslim 83 · Ibn as-Sunni no. 71, Abu Dawud 4/321",
+     "grade": "Disputed. Hisn al-Muslim reports its chain as sound; the Abu Dawud 5081 page on sunnah.com grades the hadith Mawdu', fabricated (al-Albani). The words themselves are from Quran 9:129",
+     "flag": "disputed",
+     "virtue": "Seven times morning and evening: Allah suffices him in what concerns him of this world and the next.",
+     "hisn": 83
+    },
+    {
+     "id": "evening:afiya",
+     "key": "afiya",
+     "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ: فِي دِينِي وَدُنْيَايَ وَأَهْلِي، وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي، وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي",
+     "count": 1,
+     "title": "Pardon and well-being",
+     "meaning": "O Allah, I ask You for pardon and well-being in this world and the next. O Allah, I ask You for pardon and well-being in my religion, my worldly affairs, my family and my wealth. O Allah, cover my faults and calm my fears. O Allah, guard me from in front of me and behind me, from my right and my left, and from above me, and I seek refuge in Your greatness from being struck down from beneath me.",
+     "ref": "Hisn al-Muslim 84 · Abu Dawud, Ibn Majah; Sahih Ibn Majah 2/332",
+     "grade": "Sahih (al-Albani) on the Abu Dawud 5074 page",
+     "hisn": 84
+    },
+    {
+     "id": "evening:alim",
+     "key": "alim",
+     "ar": "اللَّهُمَّ عَالِمَ الغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءاً، أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ",
+     "count": 1,
+     "title": "Refuge from the evil of the self",
+     "meaning": "O Allah, Knower of the unseen and the seen, Creator of the heavens and the earth, Lord and Owner of everything, I bear witness that there is no god but You. I seek refuge in You from the evil of my own self, from the evil of Satan and his call to associate partners with You, and from bringing harm upon myself or bringing it upon a Muslim.",
+     "ref": "Hisn al-Muslim 85 · At-Tirmidhi, Abu Dawud; Sahih at-Tirmidhi 3/142",
+     "hisn": 85
+    },
+    {
+     "id": "evening:bismillah",
+     "key": "bismillah",
+     "ar": "بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+     "count": 3,
+     "title": "In the name of Allah, nothing harms",
+     "meaning": "In the name of Allah, with whose name nothing on earth or in heaven can harm, and He is the All-Hearing, the All-Knowing.",
+     "ref": "Hisn al-Muslim 86 · Abu Dawud 4/323, at-Tirmidhi 5/465; chain graded good (hasan) by Ibn Baz",
+     "grade": "Sahih (al-Albani) on the Abu Dawud 5088 page",
+     "virtue": "Three times in the morning and evening: nothing harms him.",
+     "hisn": 86
+    },
+    {
+     "id": "evening:raditu",
+     "key": "raditu",
+     "ar": "رَضِيتُ بِاللَّهِ رَبّاً، وَبِالْإِسْلاَمِ دِيناً، وَبِمُحَمَّدٍ ﷺ نَبِيّاً",
+     "count": 3,
+     "title": "Content with Allah as Lord",
+     "meaning": "I am pleased with Allah as Lord, with Islam as religion, and with Muhammad ﷺ as Prophet.",
+     "ref": "Hisn al-Muslim 87 · Ahmad 4/337, at-Tirmidhi 5/465; chain graded good (hasan) by Ibn Baz",
+     "virtue": "Three times morning and evening: it is a right upon Allah to please him on the Day of Resurrection.",
+     "hisn": 87
+    },
+    {
+     "id": "evening:hayy",
+     "key": "hayy",
+     "ar": "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِيَ كُلَّهُ وَلاَ تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ",
+     "count": 1,
+     "title": "Set all my affairs right",
+     "meaning": "O Ever-Living, O Sustainer, by Your mercy I seek help. Set right all my affairs, and do not leave me to myself even for the blink of an eye.",
+     "ref": "Hisn al-Muslim 88 · Al-Hakim 1/545, graded authentic; Sahih at-Targhib 1/273",
+     "hisn": 88
+    },
+    {
+     "id": "evening:rabbalamin",
+     "key": "rabbalamin",
+     "ar": "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذِهِ اللَّيْلَةِ: فَتْحَهَا، وَنَصْرَهَا، وَنُورَهَا، وَبَرَكَتَهَا، وَهُدَاهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهَا وَشَرِّ مَا بَعْدَهَا",
+     "count": 1,
+     "title": "The good of this day",
+     "meaning": "We have reached the evening, and the dominion belongs to Allah, Lord of the worlds. O Allah, I ask You for the good of this night: its opening, its help, its light, its blessing and its guidance, and I seek refuge in You from the evil in it and the evil after it.",
+     "ref": "Hisn al-Muslim 89 · Abu Dawud 4/322; chain graded good (hasan)",
+     "hisn": 89
+    },
+    {
+     "id": "evening:fitra",
+     "key": "fitra",
+     "ar": "أَمْسَيْنَا عَلَى فِطْرَةِ الْإِسْلاَمِ، وَعَلَى كَلِمَةِ الْإِخْلاَصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ ﷺ، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ، حَنِيفاً مُسْلِماً وَمَا كَانَ مِنَ الْمُشْرِكِينَ",
+     "count": 1,
+     "title": "Upon the natural way of Islam",
+     "meaning": "We have reached the evening upon the natural religion of Islam, the word of sincere faith, the religion of our Prophet Muhammad ﷺ, and the way of our father Ibrahim, who was upright, a Muslim, and was not of those who associate partners with Allah.",
+     "ref": "Hisn al-Muslim 90 · Ahmad 3/406; Sahih al-Jami 4/209",
+     "hisn": 90
+    },
+    {
+     "id": "evening:subhan100",
+     "key": "subhan100",
+     "ar": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+     "count": 100,
+     "title": "Glory and praise to Allah",
+     "meaning": "Glory be to Allah, and praise be to Him.",
+     "ref": "Hisn al-Muslim 91 · Muslim 4/2071",
+     "virtue": "A hundred times morning and evening: none comes on the Day of Resurrection with better, except one who said the same or more.",
+     "hisn": 91
+    },
+    {
+     "id": "evening:tahlil10",
+     "key": "tahlil10",
+     "ar": "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+     "count": 10,
+     "title": "None has the right to be worshipped but Allah",
+     "meaning": "There is no god but Allah alone, without partner. His is the dominion and His is the praise, and He is able to do all things.",
+     "ref": "Hisn al-Muslim 92 · An-Nasa'i, Amal al-Yawm wal-Laylah no. 24; Sahih at-Targhib 1/272",
+     "virtue": "Ten times, or once if tired.",
+     "hisn": 92
+    },
+    {
+     "id": "evening:kalimat",
+     "key": "kalimat",
+     "ar": "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+     "count": 3,
+     "title": "Refuge in the perfect words of Allah",
+     "meaning": "I seek refuge in the perfect words of Allah from the evil of what He has created.",
+     "ref": "Hisn al-Muslim 97 · Ahmad 2/290, an-Nasa'i, Sahih at-Tirmidhi 3/187",
+     "virtue": "Three times in the evening: no sting harms him that night.",
+     "hisn": 97
+    },
+    {
+     "id": "evening:salawat10",
+     "key": "salawat10",
+     "ar": "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
+     "count": 10,
+     "title": "Blessings on the Prophet ﷺ",
+     "meaning": "O Allah, send blessings and peace upon our Prophet Muhammad.",
+     "ref": "Hisn al-Muslim 98 · At-Tabarani; Sahih at-Targhib 1/273",
+     "virtue": "Ten times morning and evening.",
+     "hisn": 98
+    }
+   ]
+  },
+  {
+   "id": "afterPrayer",
+   "title": "After each prayer",
+   "titleAr": "أذكار بعد الصلاة",
+   "when": "Right after the salam of each obligatory prayer.",
+   "items": [
+    {
+     "id": "afterPrayer:ap-istighfar",
+     "key": "ap-istighfar",
+     "ar": "أَسْتَغْفِرُ اللَّهَ",
+     "count": 3,
+     "title": "Ask forgiveness",
+     "meaning": "I ask Allah for forgiveness.",
+     "ref": "Hisn al-Muslim 66 · Muslim 1/414",
+     "hisn": 66
+    },
+    {
+     "id": "afterPrayer:ap-salam",
+     "key": "ap-salam",
+     "ar": "اللَّهُمَّ أَنْتَ السَّلاَمُ، وَمِنْكَ السَّلاَمُ، تَبَارَكْتَ يَا ذَا الْجَلاَلِ وَالْإِكْرَامِ",
+     "count": 1,
+     "title": "You are Peace",
+     "meaning": "O Allah, You are Peace and from You comes peace. Blessed are You, O Possessor of majesty and honour.",
+     "ref": "Hisn al-Muslim 66 · Muslim 1/414",
+     "hisn": 66
+    },
+    {
+     "id": "afterPrayer:ap-mani",
+     "key": "ap-mani",
+     "ar": "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، اللَّهُمَّ لاَ مَانِعَ لِمَا أَعْطَيْتَ، وَلاَ مُعْطِيَ لِمَا مَنَعْتَ، وَلاَ يَنْفَعُ ذَا الْجَدِّ مِنْكَ الجَدُّ",
+     "count": 1,
+     "title": "None can withhold what You give",
+     "meaning": "There is no god but Allah alone, without partner. His is the dominion and His is the praise, and He is able to do all things. O Allah, none can withhold what You give and none can give what You withhold, and the wealth of the wealthy does not avail them against You.",
+     "ref": "Hisn al-Muslim 67 · Al-Bukhari 1/255, Muslim 1/414",
+     "hisn": 67
+    },
+    {
+     "id": "afterPrayer:ap-mukhlisin",
+     "key": "ap-mukhlisin",
+     "ar": "لَا إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ. لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ، وَلاَ نَعْبُدُ إِلاَّ إِيَّاهُ، لَهُ النِّعْمَةُ وَلَهُ الْفَضْلُ وَلَهُ الثَّنَاءُ الْحَسَنُ، لَا إِلَهَ إِلاَّ اللَّهُ مُخْلِصِينَ لَهُ الدِّينَ وَلَوْ كَرِهَ الكَافِرُونَ",
+     "count": 1,
+     "title": "Sincere in religion to Him",
+     "meaning": "There is no god but Allah alone, without partner. His is the dominion and His is the praise, and He is able to do all things. There is no power and no strength except with Allah. There is no god but Allah, and we worship none but Him. His is the favour, His is the bounty, and His is the excellent praise. There is no god but Allah; we are sincere in religion to Him, even if the disbelievers dislike it.",
+     "ref": "Hisn al-Muslim 68 · Muslim 1/415",
+     "hisn": 68
+    },
+    {
+     "id": "afterPrayer:ap-subhan",
+     "key": "ap-subhan",
+     "ar": "سُبْحَانَ اللَّهِ",
+     "count": 33,
+     "title": "Subhan Allah",
+     "meaning": "Glory be to Allah.",
+     "ref": "Hisn al-Muslim 69 · Muslim 1/418",
+     "virtue": "Whoever says these after every prayer is forgiven, even if his sins are like the foam of the sea.",
+     "hisn": 69
+    },
+    {
+     "id": "afterPrayer:ap-hamd",
+     "key": "ap-hamd",
+     "ar": "الْحَمْدُ لِلَّهِ",
+     "count": 33,
+     "title": "Al-hamdu lillah",
+     "meaning": "Praise be to Allah.",
+     "ref": "Hisn al-Muslim 69 · Muslim 1/418",
+     "hisn": 69
+    },
+    {
+     "id": "afterPrayer:ap-akbar",
+     "key": "ap-akbar",
+     "ar": "اللَّهُ أَكْبَرُ",
+     "count": 33,
+     "title": "Allahu akbar",
+     "meaning": "Allah is the Greatest.",
+     "ref": "Hisn al-Muslim 69 · Muslim 1/418",
+     "hisn": 69
+    },
+    {
+     "id": "afterPrayer:ap-tahlil",
+     "key": "ap-tahlil",
+     "ar": "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+     "count": 1,
+     "title": "Complete the hundred",
+     "meaning": "There is no god but Allah alone, without partner. His is the dominion and His is the praise, and He is able to do all things.",
+     "ref": "Hisn al-Muslim 69 · Muslim 1/418",
+     "hisn": 69
+    },
+    {
+     "id": "afterPrayer:ap-kursi",
+     "key": "ap-kursi",
+     "ar": "﴿اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاءَ وَسِعَ كُرْسِيُّهُ السَّمَوَاتِ وَالأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾",
+     "count": 1,
+     "title": "Ayat al-Kursi",
+     "meaning": "Allah, there is no god but He, the Ever-Living, the Sustainer of all. (Quran 2:255, full meaning under the morning adhkar.)",
+     "ref": "Hisn al-Muslim 71 · Quran 2:255. An-Nasa'i, Amal al-Yawm wal-Laylah no. 100; Sahih al-Jami 5/339",
+     "virtue": "Whoever recites it after every prayer, nothing stands between him and Paradise except death.",
+     "hisn": 71
+    },
+    {
+     "id": "afterPrayer:ap-quls",
+     "key": "ap-quls",
+     "ar": "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ﴾\nبِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ﴾\nبِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ﴾",
+     "count": 1,
+     "title": "Al-Ikhlas, Al-Falaq, An-Nas",
+     "meaning": "The three last surahs of the Quran (meaning under the morning adhkar).",
+     "ref": "Hisn al-Muslim 76 · Quran 112, 113, 114. Abu Dawud 2/86, an-Nasa'i 3/68; Sahih at-Tirmidhi 2/8",
+     "note": "Once after each prayer. Three times after Fajr and Maghrib.",
+     "hisn": 76
+    },
+    {
+     "id": "afterPrayer:ap-yuhyi",
+     "key": "ap-yuhyi",
+     "ar": "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِي وَيُمِيتُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+     "count": 10,
+     "title": "He gives life and causes death",
+     "meaning": "There is no god but Allah alone, without partner. His is the dominion and His is the praise. He gives life and causes death, and He is able to do all things.",
+     "ref": "Hisn al-Muslim 72 · At-Tirmidhi 5/515, Ahmad 4/227",
+     "note": "Ten times after Fajr and after Maghrib only.",
+     "only": [
+      "fajr",
+      "maghrib"
+     ],
+     "hisn": 72
+    },
+    {
+     "id": "afterPrayer:ap-ilm",
+     "key": "ap-ilm",
+     "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْماً نَافِعاً، وَرِزْقاً طَيِّباً، وَعَمَلاً مُتَقَبَّلاً",
+     "count": 1,
+     "title": "Useful knowledge, good provision, accepted deeds",
+     "meaning": "O Allah, I ask You for knowledge that benefits, provision that is good, and deeds that are accepted.",
+     "ref": "Hisn al-Muslim 95 · Ibn Majah no. 925",
+     "grade": "Sahih (Darussalam) on the Ibn Majah 925 page",
+     "note": "After the salam of Fajr only.",
+     "only": [
+      "fajr"
+     ],
+     "hisn": 95
+    }
+   ]
+  },
+  {
+   "id": "sleep",
+   "title": "Before sleep",
+   "titleAr": "أذكار النوم",
+   "when": "In bed, before you sleep.",
+   "items": [
+    {
+     "id": "sleep:sl-quls",
+     "key": "sl-quls",
+     "ar": "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ﴾\nبِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ﴾\nبِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ﴾",
+     "count": 3,
+     "title": "Al-Ikhlas, Al-Falaq, An-Nas",
+     "meaning": "The three last surahs of the Quran (meaning under the morning adhkar).",
+     "ref": "Hisn al-Muslim 76 · Quran 112, 113, 114. Al-Bukhari (Fath al-Bari 9/62), Muslim 4/1723",
+     "note": "Cup your hands, blow lightly into them, recite the three surahs, then wipe over your head, face and body. Do this three times.",
+     "hisn": 76
+    },
+    {
+     "id": "sleep:sl-kursi",
+     "key": "sl-kursi",
+     "ar": "﴿اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاءَ وَسِعَ كُرْسِيُّهُ السَّمَوَاتِ وَالأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾",
+     "count": 1,
+     "title": "Ayat al-Kursi",
+     "meaning": "Allah, there is no god but He, the Ever-Living, the Sustainer of all. (Quran 2:255, full meaning under the morning adhkar.)",
+     "ref": "Hisn al-Muslim 100 · Quran 2:255. Al-Bukhari (Fath al-Bari 4/487)",
+     "virtue": "A guardian from Allah stays with him and no devil comes near him until morning.",
+     "hisn": 100
+    },
+    {
+     "id": "sleep:sl-baqara",
+     "key": "sl-baqara",
+     "ar": "﴿آمَنَ الرَّسُولُ بِمَا أُنزِلَ إِلَيْهِ مِن رَّبِّهِ وَالْمُؤْمِنُونَ كُلٌّ آمَنَ بِاللَّهِ وَمَلآئِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ لاَ نُفَرِّقُ بَيْنَ أَحَدٍ مِّن رُّسُلِهِ وَقَالُواْ سَمِعْنَا وَأَطَعْنَا غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ الْمَصِيرُ ۝ لاَ يُكَلِّفُ اللَّهُ نَفْساً إِلاَّ وُسْعَهَا لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ رَبَّنَا لاَ تُؤَاخِذْنَا إِن نَّسِينَا أَوْ أَخْطَأْنَا رَبَّنَا وَلاَ تَحْمِلْ عَلَيْنَا إِصْراً كَمَا حَمَلْتَهُ عَلَى الَّذِينَ مِن قَبْلِنَا رَبَّنَا وَلاَ تُحَمِّلْنَا مَا لاَ طَاقَةَ لَنَا بِهِ وَاعْفُ عَنَّا وَاغْفِرْ لَنَا وَارْحَمْنَآ أَنتَ مَوْلاَنَا فَانصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ﴾",
+     "count": 1,
+     "title": "The last two verses of Al-Baqarah",
+     "meaning": "The Messenger believes in what was sent down to him from his Lord, and so do the believers. Each believes in Allah, His angels, His books and His messengers: \"We make no distinction between any of His messengers.\" They say: \"We hear and we obey. Your forgiveness, our Lord; to You is the return.\" Allah does not burden a soul beyond its capacity. It has what it earned, and against it is what it earned. \"Our Lord, do not hold us to account if we forget or err. Our Lord, do not lay on us a burden like the one You laid on those before us. Our Lord, do not burden us with what we cannot bear. Pardon us, forgive us and have mercy on us. You are our Protector, so help us against the disbelieving people.\"",
+     "ref": "Hisn al-Muslim 101 · Quran 2:285-286. Al-Bukhari (Fath al-Bari 9/94), Muslim 1/554",
+     "virtue": "Whoever recites them at night, they suffice him.",
+     "hisn": 101
+    },
+    {
+     "id": "sleep:sl-janbi",
+     "key": "sl-janbi",
+     "ar": "بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، فَإِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا، بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ",
+     "count": 1,
+     "title": "In Your name I lie down",
+     "meaning": "In Your name, my Lord, I lay down my side, and by You I raise it. If You take my soul, have mercy on it, and if You send it back, protect it as You protect Your righteous servants.",
+     "ref": "Hisn al-Muslim 102 · Al-Bukhari 11/126, Muslim 4/2084",
+     "hisn": 102
+    },
+    {
+     "id": "sleep:sl-khalaqta",
+     "key": "sl-khalaqta",
+     "ar": "اللَّهُمَّ إِنَّكَ خَلَقْتَ نَفْسِي وَأَنْتَ تَوَفَّاهَا، لَكَ مَمَاتُهَا وَمَحْيَاهَا، إِنْ أَحْيَيْتَهَا فَاحْفَظْهَا، وَإِنْ أَمَتَّهَا فَاغْفِرْ لَهَا. اللَّهُمَّ إِنِّي أَسْأَلُكَ العَافِيَةَ",
+     "count": 1,
+     "title": "You created my soul",
+     "meaning": "O Allah, You created my soul and You take it back. Its death and its life belong to You. If You keep it alive, protect it, and if You cause it to die, forgive it. O Allah, I ask You for well-being.",
+     "ref": "Hisn al-Muslim 103 · Muslim 4/2083, Ahmad 2/79",
+     "hisn": 103
+    },
+    {
+     "id": "sleep:sl-qini",
+     "key": "sl-qini",
+     "ar": "اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ",
+     "count": 3,
+     "title": "Protect me on the Day of Rising",
+     "meaning": "O Allah, protect me from Your punishment on the day You raise Your servants.",
+     "ref": "Hisn al-Muslim 104 · Abu Dawud 4/311; Sahih at-Tirmidhi 3/143",
+     "note": "Said with the right hand under the cheek.",
+     "hisn": 104
+    },
+    {
+     "id": "sleep:sl-amutu",
+     "key": "sl-amutu",
+     "ar": "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",
+     "count": 1,
+     "title": "In Your name I die and live",
+     "meaning": "In Your name, O Allah, I die and I live.",
+     "ref": "Hisn al-Muslim 105 · Al-Bukhari (Fath al-Bari 11/113), Muslim 4/2083",
+     "hisn": 105
+    },
+    {
+     "id": "sleep:sl-subhan",
+     "key": "sl-subhan",
+     "ar": "سُبْحَانَ اللَّهِ",
+     "count": 33,
+     "title": "Subhan Allah",
+     "meaning": "Glory be to Allah.",
+     "ref": "Hisn al-Muslim 106 · Al-Bukhari (Fath al-Bari 7/71), Muslim 4/2091",
+     "hisn": 106
+    },
+    {
+     "id": "sleep:sl-hamd",
+     "key": "sl-hamd",
+     "ar": "الْحَمْدُ لِلَّهِ",
+     "count": 33,
+     "title": "Al-hamdu lillah",
+     "meaning": "Praise be to Allah.",
+     "ref": "Hisn al-Muslim 106 · Al-Bukhari (Fath al-Bari 7/71), Muslim 4/2091",
+     "hisn": 106
+    },
+    {
+     "id": "sleep:sl-akbar",
+     "key": "sl-akbar",
+     "ar": "اللَّهُ أَكْبَرُ",
+     "count": 34,
+     "title": "Allahu akbar",
+     "meaning": "Allah is the Greatest.",
+     "ref": "Hisn al-Muslim 106 · Al-Bukhari (Fath al-Bari 7/71), Muslim 4/2091",
+     "hisn": 106
+    },
+    {
+     "id": "sleep:sl-dayn",
+     "key": "sl-dayn",
+     "ar": "اللَّهُمَّ رَبَّ السَّمَوَاتِ السَّبْعِ وَرَبَّ الأَرْضِ، وَرَبَّ الْعَرْشِ الْعَظِيمِ، رَبَّنَا وَرَبَّ كُلِّ شَيْءٍ، فَالِقَ الْحَبِّ وَالنَّوَى، وَمُنْزِلَ التَّوْرَاةِ وَالْإِنْجِيلِ، وَالْفُرْقَانِ، أَعُوذُ بِكَ مِنْ شَرِّ كُلِّ شَيْءٍ أَنْتَ آخِذٌ بِنَاصِيَتِهِ. اللَّهُمَّ أَنْتَ الأَوَّلُ فَلَيْسَ قَبْلَكَ شَيْءٌ، وَأَنْتَ الآخِرُ فَلَيْسَ بَعْدَكَ شَيْءٌ، وَأَنْتَ الظَّاهِرُ فَلَيْسَ فَوْقَكَ شَيْءٌ، وَأَنْتَ الْبَاطِنُ فَلَيْسَ دُونَكَ شَيْءٌ، اقْضِ عَنَّا الدَّيْنَ وَأَغْنِنَا مِنَ الْفَقْرِ",
+     "count": 1,
+     "title": "Settle our debt and free us from poverty",
+     "meaning": "O Allah, Lord of the seven heavens and Lord of the earth, Lord of the Mighty Throne, our Lord and Lord of everything, Splitter of the grain and the date-stone, Revealer of the Torah, the Gospel and the Criterion: I seek refuge in You from the evil of everything You hold by the forelock. O Allah, You are the First, nothing is before You. You are the Last, nothing is after You. You are the Manifest, nothing is above You. You are the Hidden, nothing is beyond You. Settle our debt for us and enrich us from poverty.",
+     "ref": "Hisn al-Muslim 107 · Muslim 4/2084",
+     "hisn": 107
+    },
+    {
+     "id": "sleep:sl-atamana",
+     "key": "sl-atamana",
+     "ar": "الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا، وَكَفَانَا، وَآوَانَا، فَكَمْ مِمَّنْ لاَ كَافِيَ لَهُ وَلاَ مُؤْوِيَ",
+     "count": 1,
+     "title": "Thanks for food, drink and shelter",
+     "meaning": "All praise is for Allah, who fed us and gave us drink, sufficed us and sheltered us. How many have none to suffice them and none to shelter them.",
+     "ref": "Hisn al-Muslim 108 · Muslim 4/2085",
+     "hisn": 108
+    },
+    {
+     "id": "sleep:sl-alim",
+     "key": "sl-alim",
+     "ar": "اللَّهُمَّ عَالِمَ الغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءاً، أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ",
+     "count": 1,
+     "title": "Refuge from the evil of the self",
+     "meaning": "O Allah, Knower of the unseen and the seen, Creator of the heavens and the earth, Lord and Owner of everything, I bear witness that there is no god but You. I seek refuge in You from the evil of my own self, from the evil of Satan and his call to associate partners with You, and from bringing harm upon myself or bringing it upon a Muslim.",
+     "ref": "Hisn al-Muslim 109 · Abu Dawud 4/317; Sahih at-Tirmidhi 3/142",
+     "hisn": 109
+    },
+    {
+     "id": "sleep:sl-aslamtu",
+     "key": "sl-aslamtu",
+     "ar": "اللَّهُمَّ أَسْلَمْتُ نَفْسِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَوَجَّهْتُ وَجْهِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَغْبَةً وَرَهْبَةً إِلَيْكَ، لاَ مَلْجَأَ وَلاَ مَنْجَا مِنْكَ إِلاَّ إِلَيْكَ، آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ، وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ",
+     "count": 1,
+     "title": "I submit myself to You",
+     "meaning": "O Allah, I submit myself to You, entrust my affair to You, turn my face to You and rest my back upon You, in hope of You and in awe of You. There is no refuge and no escape from You except to You. I believe in Your Book that You sent down and in Your Prophet whom You sent.",
+     "ref": "Hisn al-Muslim 111 · Al-Bukhari (Fath al-Bari 11/113), Muslim 4/2081",
+     "note": "Make wudu, lie on your right side, and let these be your last words.",
+     "virtue": "Whoever says it and dies that night dies upon the natural faith.",
+     "hisn": 111
+    }
+   ]
+  },
+  {
+   "id": "daily",
+   "title": "Through the day",
+   "titleAr": "أذكار اليوم",
+   "when": "Short duas tied to daily acts.",
+   "items": [
+    {
+     "id": "daily:d-khala-in",
+     "key": "d-khala-in",
+     "ar": "بِسْمِ اللَّهِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبْثِ وَالْخَبَائِثِ",
+     "count": 1,
+     "title": "Entering the toilet",
+     "meaning": "In the name of Allah. O Allah, I seek refuge in You from the male and female devils.",
+     "ref": "Hisn al-Muslim 10 · Al-Bukhari 1/45, Muslim 1/283",
+     "hisn": 10
+    },
+    {
+     "id": "daily:d-khala-out",
+     "key": "d-khala-out",
+     "ar": "غُفْرَانَكَ",
+     "count": 1,
+     "title": "Leaving the toilet",
+     "meaning": "I ask Your forgiveness.",
+     "ref": "Hisn al-Muslim 11 · Abu Dawud, Ibn Majah, at-Tirmidhi",
+     "hisn": 11
+    },
+    {
+     "id": "daily:d-wudu",
+     "key": "d-wudu",
+     "ar": "أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ وَأَشْهَدُ أَنَّ مُحَمَّداً عَبْدُهُ وَرَسُولُهُ",
+     "count": 1,
+     "title": "After wudu",
+     "meaning": "I bear witness that there is no god but Allah alone, without partner, and I bear witness that Muhammad is His servant and Messenger.",
+     "ref": "Hisn al-Muslim 13 · Muslim 1/209",
+     "hisn": 13
+    },
+    {
+     "id": "daily:d-wudu2",
+     "key": "d-wudu2",
+     "ar": "اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ",
+     "count": 1,
+     "title": "After wudu, continued",
+     "meaning": "O Allah, make me one of those who turn to You in repentance and make me one of those who purify themselves.",
+     "ref": "Hisn al-Muslim 14 · At-Tirmidhi 1/78; Sahih at-Tirmidhi 1/18",
+     "hisn": 14
+    },
+    {
+     "id": "daily:d-out",
+     "key": "d-out",
+     "ar": "بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلاَّ بِاللَّهِ",
+     "count": 1,
+     "title": "Leaving home",
+     "meaning": "In the name of Allah. I put my trust in Allah. There is no power and no strength except with Allah.",
+     "ref": "Hisn al-Muslim 16 · Abu Dawud 4/325, at-Tirmidhi 5/490; Sahih at-Tirmidhi 3/151",
+     "hisn": 16
+    },
+    {
+     "id": "daily:d-out2",
+     "key": "d-out2",
+     "ar": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ أَنْ أَضِلَّ، أَوْ أُضَلَّ، أَوْ أَزِلَّ، أَوْ أُزَلَّ، أَوْ أَظْلِمَ، أَوْ أُظْلَمَ، أَوْ أَجْهَلَ، أَوْ يُجْهَلَ عَلَيَّ",
+     "count": 1,
+     "title": "Leaving home, continued",
+     "meaning": "O Allah, I seek refuge in You from going astray or being led astray, from slipping or being made to slip, from wronging or being wronged, from acting foolishly or being treated foolishly.",
+     "ref": "Hisn al-Muslim 17 · Abu Dawud, Ibn Majah, an-Nasa'i, at-Tirmidhi; Sahih at-Tirmidhi 3/152",
+     "hisn": 17
+    },
+    {
+     "id": "daily:d-in",
+     "key": "d-in",
+     "ar": "بِسْمِ اللَّهِ وَلَجْنَا، وَبِسْمِ اللَّهِ خَرَجْنَا، وَعَلَى اللَّهِ رَبِّنَا تَوَكَّلْنَا",
+     "count": 1,
+     "title": "Entering home",
+     "meaning": "In the name of Allah we enter, in the name of Allah we leave, and upon Allah our Lord we rely.",
+     "ref": "Hisn al-Muslim 18 · Abu Dawud 4/325",
+     "grade": "Da'if, weak (al-Albani) on the Abu Dawud 5096 page",
+     "flag": "weak",
+     "note": "Then greet your family with salam.",
+     "hisn": 18
+    },
+    {
+     "id": "daily:d-masjid-in",
+     "key": "d-masjid-in",
+     "ar": "أَعُوذُ بِاللَّهِ العَظِيمِ، وَبِوَجْهِهِ الْكَرِيمِ، وَسُلْطَانِهِ الْقَدِيمِ، مِنَ الشَّيْطَانِ الرَّجِيمِ، بِسْمِ اللَّهِ، وَالصَّلَاةُ وَالسَّلَامُ عَلَى رَسُولِ اللَّهِ، اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ",
+     "count": 1,
+     "title": "Entering the mosque",
+     "meaning": "I seek refuge in Allah the Almighty, in His noble Face and His eternal authority, from the accursed Satan. In the name of Allah, and blessings and peace upon the Messenger of Allah. O Allah, open for me the gates of Your mercy.",
+     "ref": "Hisn al-Muslim 20 · Abu Dawud (Sahih al-Jami no. 4591), Ibn as-Sunni no. 88, Muslim 1/494",
+     "note": "Enter with the right foot.",
+     "hisn": 20
+    },
+    {
+     "id": "daily:d-masjid-out",
+     "key": "d-masjid-out",
+     "ar": "بِسْمِ اللَّهِ وَالصَّلَاةُ وَالسَّلَامُ عَلَى رَسُولِ اللَّهِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ، اللَّهُمَّ اعْصِمْنِي مِنَ الشَّيْطَانِ الرَّجِيمِ",
+     "count": 1,
+     "title": "Leaving the mosque",
+     "meaning": "In the name of Allah, and blessings and peace upon the Messenger of Allah. O Allah, I ask You of Your bounty. O Allah, protect me from the accursed Satan.",
+     "ref": "Hisn al-Muslim 21 · Abu Dawud, Ibn as-Sunni, Muslim 1/494",
+     "note": "Leave with the left foot.",
+     "hisn": 21
+    },
+    {
+     "id": "daily:d-adhan",
+     "key": "d-adhan",
+     "ar": "اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلاَةِ الْقَائِمَةِ، آتِ مُحَمَّداً الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَاماً مَحْمُوداً الَّذِي وَعَدْتَهُ",
+     "count": 1,
+     "title": "After the adhan",
+     "meaning": "O Allah, Lord of this perfect call and of the prayer about to be established, grant Muhammad the means and the excellence, and raise him to the praised station that You promised him.",
+     "ref": "Hisn al-Muslim 25 · Al-Bukhari 1/152",
+     "note": "First repeat what the muadhdhin says, then send blessings on the Prophet ﷺ, then say this.",
+     "hisn": 25
+    },
+    {
+     "id": "daily:d-eat",
+     "key": "d-eat",
+     "ar": "بِسْمِ اللَّهِ",
+     "count": 1,
+     "title": "Before eating",
+     "meaning": "In the name of Allah.",
+     "ref": "Hisn al-Muslim 178 · Abu Dawud 3/347, at-Tirmidhi 4/288; Sahih at-Tirmidhi 2/167",
+     "note": "If you forget at the start, say: Bismillahi fi awwalihi wa akhirihi (in the name of Allah at its beginning and its end).",
+     "hisn": 178
+    },
+    {
+     "id": "daily:d-ate",
+     "key": "d-ate",
+     "ar": "الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا، وَرَزَقَنِيهِ، مِنْ غَيْرِ حَوْلٍ مِنِّي وَلاَ قُوَّةٍ",
+     "count": 1,
+     "title": "After eating",
+     "meaning": "All praise is for Allah, who fed me this and provided it for me, with no power or strength of my own.",
+     "ref": "Hisn al-Muslim 180 · At-Tirmidhi, Abu Dawud, Ibn Majah; Sahih at-Tirmidhi 3/159",
+     "hisn": 180
+    },
+    {
+     "id": "daily:d-ride",
+     "key": "d-ride",
+     "ar": "بِسْمِ اللَّهِ، وَالْحَمْدُ لِلَّهِ، ﴿سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنقَلِبُونَ﴾، الْحَمْدُ لِلَّهِ، الْحَمْدُ لِلَّهِ، الْحَمْدُ لِلَّهِ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، سُبْحَانَكَ اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي فَاغْفِرْ لِي؛ فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ",
+     "count": 1,
+     "title": "Getting into a car or other transport",
+     "meaning": "In the name of Allah, and praise be to Allah. Glory to Him who placed this at our service, for we could not have done it ourselves, and to our Lord we shall return. Praise be to Allah (three times). Allah is the Greatest (three times). Glory to You, O Allah. I have wronged myself, so forgive me, for none forgives sins but You.",
+     "ref": "Hisn al-Muslim 206 · Abu Dawud 3/34, at-Tirmidhi 5/501; Sahih at-Tirmidhi 3/156",
+     "hisn": 206
+    },
+    {
+     "id": "daily:d-majlis",
+     "key": "d-majlis",
+     "ar": "سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ، أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ",
+     "count": 1,
+     "title": "At the end of a meeting or gathering",
+     "meaning": "Glory and praise to You, O Allah. I bear witness that there is no god but You. I ask Your forgiveness and I turn to You in repentance.",
+     "ref": "Hisn al-Muslim 196 · Abu Dawud, Ibn Majah, at-Tirmidhi, an-Nasa'i; Sahih at-Tirmidhi 3/153",
+     "hisn": 196
+    }
+   ]
+  },
+  {
+   "id": "rizq",
+   "title": "Provision and debt",
+   "titleAr": "الرزق وقضاء الدين",
+   "when": "Any time. The first is said after Fajr.",
+   "items": [
+    {
+     "id": "rizq:r-ilm",
+     "key": "r-ilm",
+     "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْماً نَافِعاً، وَرِزْقاً طَيِّباً، وَعَمَلاً مُتَقَبَّلاً",
+     "count": 1,
+     "title": "Good provision, each morning",
+     "meaning": "O Allah, I ask You for knowledge that benefits, provision that is good, and deeds that are accepted.",
+     "ref": "Hisn al-Muslim 95 · Ibn Majah no. 925",
+     "grade": "Sahih (Darussalam) on the Ibn Majah 925 page",
+     "note": "Said after the salam of Fajr.",
+     "hisn": 95
+    },
+    {
+     "id": "rizq:r-halal",
+     "key": "r-halal",
+     "ar": "اللَّهُمَّ اكْفِنِي بِحَلاَلِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ",
+     "count": 1,
+     "title": "Enough from the lawful, free of need of others",
+     "meaning": "O Allah, suffice me with what You have made lawful instead of what You have forbidden, and make me independent by Your bounty of all besides You.",
+     "ref": "Hisn al-Muslim 136 · At-Tirmidhi 5/560 (no. 3563)",
+     "grade": "Hasan (Darussalam) on the Tirmidhi 3563 page",
+     "virtue": "Taught for one in debt: even a debt like a mountain, Allah would settle it.",
+     "hisn": 136
+    },
+    {
+     "id": "rizq:r-hamm",
+     "key": "r-hamm",
+     "ar": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ",
+     "count": 1,
+     "title": "Refuge from worry, debt and being overpowered",
+     "meaning": "O Allah, I seek refuge in You from worry and grief, from incapacity and laziness, from miserliness and cowardice, from the burden of debt and from being overpowered by men.",
+     "ref": "Hisn al-Muslim 137 · Al-Bukhari 7/158. Also read as Sahih al-Bukhari 6369, with two words in the other order",
+     "hisn": 137
+    },
+    {
+     "id": "rizq:r-ghina",
+     "key": "r-ghina",
+     "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى",
+     "count": 1,
+     "title": "Guidance, piety, chastity and sufficiency",
+     "meaning": "O Allah, I ask You for guidance, piety, chastity and sufficiency.",
+     "ref": "Sahih Muslim 2721"
+    },
+    {
+     "id": "rizq:r-warzuqni",
+     "key": "r-warzuqni",
+     "ar": "اللَّهُمَّ اغْفِرْ لِي، وَارْحَمْنِي، وَاهْدِنِي، وَعَافِنِي وَارْزُقْنِي",
+     "count": 1,
+     "title": "Forgive me, guide me, give me health and provide for me",
+     "meaning": "O Allah, forgive me, have mercy on me, guide me, grant me well-being and provide for me.",
+     "ref": "Hisn al-Muslim 263 · Muslim 4/2073",
+     "virtue": "These words gather the good of this world and the next.",
+     "hisn": 263
+    },
+    {
+     "id": "rizq:r-dayn",
+     "key": "r-dayn",
+     "ar": "اللَّهُمَّ رَبَّ السَّمَوَاتِ السَّبْعِ وَرَبَّ الأَرْضِ، وَرَبَّ الْعَرْشِ الْعَظِيمِ، رَبَّنَا وَرَبَّ كُلِّ شَيْءٍ، فَالِقَ الْحَبِّ وَالنَّوَى، وَمُنْزِلَ التَّوْرَاةِ وَالْإِنْجِيلِ، وَالْفُرْقَانِ، أَعُوذُ بِكَ مِنْ شَرِّ كُلِّ شَيْءٍ أَنْتَ آخِذٌ بِنَاصِيَتِهِ. اللَّهُمَّ أَنْتَ الأَوَّلُ فَلَيْسَ قَبْلَكَ شَيْءٌ، وَأَنْتَ الآخِرُ فَلَيْسَ بَعْدَكَ شَيْءٌ، وَأَنْتَ الظَّاهِرُ فَلَيْسَ فَوْقَكَ شَيْءٌ، وَأَنْتَ الْبَاطِنُ فَلَيْسَ دُونَكَ شَيْءٌ، اقْضِ عَنَّا الدَّيْنَ وَأَغْنِنَا مِنَ الْفَقْرِ",
+     "count": 1,
+     "title": "Settle our debt and free us from poverty",
+     "meaning": "O Allah, Lord of the seven heavens and Lord of the earth, Lord of the Mighty Throne, our Lord and Lord of everything, Splitter of the grain and the date-stone, Revealer of the Torah, the Gospel and the Criterion: I seek refuge in You from the evil of everything You hold by the forelock. O Allah, You are the First, nothing is before You. You are the Last, nothing is after You. You are the Manifest, nothing is above You. You are the Hidden, nothing is beyond You. Settle our debt for us and enrich us from poverty.",
+     "ref": "Hisn al-Muslim 107 · Muslim 4/2084",
+     "note": "Said when going to bed.",
+     "hisn": 107
+    },
+    {
+     "id": "rizq:r-musa",
+     "key": "r-musa",
+     "ar": "رَبِّ إِنِّي لِمَا أَنْزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ",
+     "count": 1,
+     "title": "The dua of Musa in need",
+     "meaning": "My Lord, I am in need of whatever good You send down to me.",
+     "ref": "Quran 28:24"
+    },
+    {
+     "id": "rizq:r-nuh",
+     "key": "r-nuh",
+     "ar": "فَقُلْتُ اسْتَغْفِرُوا رَبَّكُمْ إِنَّهُ كَانَ غَفَّارًا ۝ يُرْسِلِ السَّمَاءَ عَلَيْكُمْ مِدْرَارًا ۝ وَيُمْدِدْكُمْ بِأَمْوَالٍ وَبَنِينَ وَيَجْعَلْ لَكُمْ جَنَّاتٍ وَيَجْعَلْ لَكُمْ أَنْهَارًا",
+     "count": 0,
+     "title": "Istighfar brings provision",
+     "meaning": "I said: Ask forgiveness of your Lord, for He is ever Forgiving. He will send rain upon you in abundance, give you increase in wealth and children, and provide you with gardens and rivers.",
+     "ref": "Quran 71:10-12",
+     "note": "This is the Quranic basis for asking forgiveness often when seeking provision. Use the counter for istighfar."
+    }
+   ]
+  },
+  {
+   "id": "health",
+   "title": "Health and healing",
+   "titleAr": "العافية والشفاء",
+   "when": "Any time, or when ill.",
+   "items": [
+    {
+     "id": "health:h-afini",
+     "key": "h-afini",
+     "ar": "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لاَ إِلَهَ إِلاَّ أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ، وَالفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ القَبْرِ، لاَ إِلَهَ إِلاَّ أَنْتَ",
+     "count": 3,
+     "title": "Health in body, hearing and sight",
+     "meaning": "O Allah, grant me health in my body. O Allah, grant me health in my hearing. O Allah, grant me health in my sight. There is no god but You. O Allah, I seek refuge in You from disbelief and poverty, and I seek refuge in You from the punishment of the grave. There is no god but You.",
+     "ref": "Hisn al-Muslim 82 · Abu Dawud 4/324, Ahmad 5/42; chain graded good (hasan) by Ibn Baz",
+     "note": "Three times each morning and evening.",
+     "hisn": 82
+    },
+    {
+     "id": "health:h-afiya",
+     "key": "h-afiya",
+     "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ: فِي دِينِي وَدُنْيَايَ وَأَهْلِي، وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي، وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي",
+     "count": 1,
+     "title": "Pardon and well-being",
+     "meaning": "O Allah, I ask You for pardon and well-being in this world and the next. O Allah, I ask You for pardon and well-being in my religion, my worldly affairs, my family and my wealth. O Allah, cover my faults and calm my fears. O Allah, guard me from in front of me and behind me, from my right and my left, and from above me, and I seek refuge in Your greatness from being struck down from beneath me.",
+     "ref": "Hisn al-Muslim 84 · Abu Dawud, Ibn Majah; Sahih Ibn Majah 2/332",
+     "grade": "Sahih (al-Albani) on the Abu Dawud 5074 page",
+     "hisn": 84
+    },
+    {
+     "id": "health:h-asqam",
+     "key": "h-asqam",
+     "ar": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْبَرَصِ وَالْجُنُونِ وَالْجُذَامِ وَمِنْ سَيِّئِ الأَسْقَامِ",
+     "count": 1,
+     "title": "Refuge from serious illness",
+     "meaning": "O Allah, I seek refuge in You from leprosy, madness, mutilating disease and from evil illnesses.",
+     "ref": "Sunan Abi Dawud 1554",
+     "grade": "Sahih (al-Albani)"
+    },
+    {
+     "id": "health:h-pain1",
+     "key": "h-pain1",
+     "ar": "بِسْمِ اللَّهِ",
+     "count": 3,
+     "title": "For pain: first",
+     "meaning": "In the name of Allah.",
+     "ref": "Hisn al-Muslim 243 · Muslim 4/1728",
+     "note": "Put your hand on the place that hurts and say it three times.",
+     "hisn": 243
+    },
+    {
+     "id": "health:h-pain2",
+     "key": "h-pain2",
+     "ar": "أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ",
+     "count": 7,
+     "title": "For pain: then",
+     "meaning": "I seek refuge in Allah and in His power from the evil of what I feel and what I fear.",
+     "ref": "Hisn al-Muslim 243 · Muslim 4/1728",
+     "note": "With your hand still on the place that hurts, seven times.",
+     "hisn": 243
+    },
+    {
+     "id": "health:h-shifa",
+     "key": "h-shifa",
+     "ar": "اللَّهُمَّ رَبَّ النَّاسِ أَذْهِبِ الْبَاسَ، اشْفِهِ وَأَنْتَ الشَّافِي، لاَ شِفَاءَ إِلاَّ شِفَاؤُكَ، شِفَاءً لاَ يُغَادِرُ سَقَمًا",
+     "count": 1,
+     "title": "For a sick family member",
+     "meaning": "O Allah, Lord of mankind, remove the harm. Heal him, for You are the Healer. There is no healing but Your healing, a healing that leaves no illness behind.",
+     "ref": "Sahih al-Bukhari 5743",
+     "note": "The Prophet ﷺ said it while wiping the sick person with his right hand."
+    },
+    {
+     "id": "health:h-visit",
+     "key": "h-visit",
+     "ar": "أَسْأَلُ اللَّهَ الْعَظِيمَ رَبَّ الْعَرْشِ الْعَظِيمِ أَنْ يَشْفِيَكَ",
+     "count": 7,
+     "title": "When visiting someone ill",
+     "meaning": "I ask Allah the Almighty, Lord of the Mighty Throne, to heal you.",
+     "ref": "Hisn al-Muslim 148 · At-Tirmidhi, Abu Dawud; Sahih at-Tirmidhi 2/210",
+     "note": "Seven times, in the presence of the sick person.",
+     "hisn": 148
+    },
+    {
+     "id": "health:h-ayyub",
+     "key": "h-ayyub",
+     "ar": "أَنِّي مَسَّنِيَ الضُّرُّ وَأَنْتَ أَرْحَمُ الرَّاحِمِينَ",
+     "count": 1,
+     "title": "The call of Ayyub",
+     "meaning": "Harm has touched me, and You are the Most Merciful of the merciful.",
+     "ref": "Quran 21:83"
+    }
+   ]
+  },
+  {
+   "id": "life",
+   "title": "Worry, hardship and decisions",
+   "titleAr": "الهم والكرب والاستخارة",
+   "when": "When you need it.",
+   "items": [
+    {
+     "id": "life:l-hasana",
+     "key": "l-hasana",
+     "ar": "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً، وَفِي الآخِرَةِ حَسَنَةً، وَقِنَا عَذَابَ النَّارِ",
+     "count": 1,
+     "title": "Good in this world and the next",
+     "meaning": "Our Lord, give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.",
+     "ref": "Sahih al-Bukhari 6389; Quran 2:201",
+     "virtue": "Anas said it was the dua the Prophet ﷺ made most often."
+    },
+    {
+     "id": "life:l-aslih",
+     "key": "l-aslih",
+     "ar": "اللَّهُمَّ أَصْلِحْ لِي دِينِيَ الَّذِي هُوَ عِصْمَةُ أَمْرِي وَأَصْلِحْ لِي دُنْيَايَ الَّتِي فِيهَا مَعَاشِي وَأَصْلِحْ لِي آخِرَتِي الَّتِي فِيهَا مَعَادِي وَاجْعَلِ الْحَيَاةَ زِيَادَةً لِي فِي كُلِّ خَيْرٍ وَاجْعَلِ الْمَوْتَ رَاحَةً لِي مِنْ كُلِّ شَرٍّ",
+     "count": 1,
+     "title": "Set right my religion, my world and my Hereafter",
+     "meaning": "O Allah, set right for me my religion, which is the safeguard of my affairs. Set right for me my world, in which is my livelihood. Set right for me my Hereafter, to which is my return. Make life an increase for me in every good, and make death a rest for me from every evil.",
+     "ref": "Sahih Muslim 2720"
+    },
+    {
+     "id": "life:l-huzn",
+     "key": "l-huzn",
+     "ar": "اللَّهُمَّ إِنِّي عَبْدُكَ، ابْنُ عَبْدِكَ، ابْنُ أَمَتِكَ، نَاصِيَتِي بِيَدِكَ، مَاضٍ فِيَّ حُكْمُكَ، عَدْلٌ فِيَّ قَضَاؤُكَ، أَسْأَلُكَ بِكُلِّ اسْمٍ هُوَ لَكَ، سَمَّيْتَ بِهِ نَفْسَكَ، أَوْ أَنْزَلْتَهُ فِي كِتَابِكَ، أَوْ عَلَّمْتَهُ أَحَداً مِنْ خَلْقِكَ، أَوِ اسْتَأْثَرْتَ بِهِ فِي عِلْمِ الغَيْبِ عِنْدَكَ، أَنْ تَجْعَلَ القُرْآنَ رَبِيعَ قَلْبِي، وَنُورَ صَدْرِي، وَجَلاَءَ حُزْنِي، وَذَهَابَ هَمِّي",
+     "count": 1,
+     "title": "For worry and sadness",
+     "meaning": "O Allah, I am Your servant, son of Your servant, son of Your maidservant. My forelock is in Your hand. Your command over me is carried out, and Your decree upon me is just. I ask You by every name that is Yours, by which You named Yourself, or revealed in Your Book, or taught to any of Your creation, or kept with Yourself in the knowledge of the unseen, to make the Quran the spring of my heart, the light of my chest, the remover of my sadness and the reliever of my worry.",
+     "ref": "Hisn al-Muslim 120 · Ahmad 1/391; graded authentic by al-Albani",
+     "hisn": 120
+    },
+    {
+     "id": "life:l-karb",
+     "key": "l-karb",
+     "ar": "لاَ إِلَهَ إِلاَّ اللَّهُ الْعَظِيمُ الْحَلِيمُ، لاَ إِلَهَ إِلاَّ اللَّهُ رَبُّ الْعَرْشِ الْعَظِيمِ، لاَ إِلَهَ إِلاَّ اللَّهُ رَبُّ السَّمَوَاتِ وَرَبُّ الْأَرْضِ وَرَبُّ الْعَرْشِ الْكَرِيمِ",
+     "count": 1,
+     "title": "In distress",
+     "meaning": "There is no god but Allah, the Almighty, the Forbearing. There is no god but Allah, Lord of the Mighty Throne. There is no god but Allah, Lord of the heavens, Lord of the earth and Lord of the Noble Throne.",
+     "ref": "Hisn al-Muslim 122 · Al-Bukhari 8/154, Muslim 4/2092",
+     "hisn": 122
+    },
+    {
+     "id": "life:l-rahmatak",
+     "key": "l-rahmatak",
+     "ar": "اللَّهُمَّ رَحْمَتَكَ أَرْجُو، فَلاَ تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ، وَأَصْلِحْ لِي شَأْنِي كُلَّهُ، لاَ إِلَهَ إِلاَّ أَنْتَ",
+     "count": 1,
+     "title": "I hope for Your mercy",
+     "meaning": "O Allah, it is Your mercy I hope for, so do not leave me to myself even for the blink of an eye, and set right all my affairs. There is no god but You.",
+     "ref": "Hisn al-Muslim 123 · Abu Dawud 4/324 (no. 5090), Ahmad 5/42",
+     "grade": "Hasan in chain (al-Albani) on the Abu Dawud 5090 page",
+     "hisn": 123
+    },
+    {
+     "id": "life:l-yunus",
+     "key": "l-yunus",
+     "ar": "لاَ إِلَهَ إِلاَّ أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ",
+     "count": 1,
+     "title": "The dua of Yunus",
+     "meaning": "There is no god but You. Glory be to You. I was among the wrongdoers.",
+     "ref": "Hisn al-Muslim 124 · Quran 21:87. At-Tirmidhi 5/529; Sahih at-Tirmidhi 3/168",
+     "virtue": "No Muslim calls with it for anything but Allah answers him.",
+     "hisn": 124
+    },
+    {
+     "id": "life:l-rabbi",
+     "key": "l-rabbi",
+     "ar": "اللَّهُ اللَّهُ رَبِّي لاَ أُشْرِكُ بِهِ شَيْئاً",
+     "count": 1,
+     "title": "Allah is my Lord",
+     "meaning": "Allah, Allah is my Lord. I associate nothing with Him.",
+     "ref": "Hisn al-Muslim 125 · Abu Dawud 2/87; Sahih Ibn Majah 2/335",
+     "hisn": 125
+    },
+    {
+     "id": "life:l-sahl",
+     "key": "l-sahl",
+     "ar": "اللَّهُمَّ لاَ سَهْلَ إِلاَّ مَا جَعَلْتَهُ سَهْلاً، وَأَنْتَ تَجْعَلُ الْحَزْنَ إِذَا شِئْتَ سَهْلاً",
+     "count": 1,
+     "title": "When something is hard",
+     "meaning": "O Allah, nothing is easy except what You make easy, and You make the difficult easy when You will.",
+     "ref": "Hisn al-Muslim 139 · Ibn Hibban no. 2427, Ibn as-Sunni no. 351; authenticated by Ibn Hajar",
+     "hisn": 139
+    },
+    {
+     "id": "life:l-istikhara",
+     "key": "l-istikhara",
+     "ar": "اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ العَظِيمِ؛ فَإِنَّكَ تَقْدِرُ وَلاَ أَقْدِرُ، وَتَعْلَمُ وَلاَ أَعْلَمُ، وَأَنْتَ عَلاَّمُ الغُيُوبِ، اللَّهُمَّ إِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ خَيْرٌ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي فَاقْدُرْهُ لِي وَيَسِّرْهُ لِي ثُمَّ بَارِكْ لِي فِيهِ، وَإِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ شَرٌّ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي فَاصْرِفْهُ عَنِّي وَاصْرِفْنِي عَنْهُ وَاقْدُرْ لِيَ الْخَيْرَ حَيْثُ كَانَ، ثُمَّ أَرْضِنِي بِهِ",
+     "count": 1,
+     "title": "Istikhara, before a decision",
+     "meaning": "O Allah, I ask You to choose for me by Your knowledge, and I ask You for ability by Your power, and I ask You of Your great bounty. You are able and I am not. You know and I do not, and You are the Knower of the unseen. O Allah, if You know this matter to be good for me in my religion, my livelihood and the outcome of my affair, then decree it for me, make it easy for me and bless me in it. And if You know this matter to be bad for me in my religion, my livelihood and the outcome of my affair, then turn it away from me and turn me away from it, and decree for me what is good wherever it may be, then make me content with it.",
+     "ref": "Hisn al-Muslim 74 · Al-Bukhari 7/162",
+     "note": "Pray two rak'ahs other than the obligatory prayer, then say this. Name your matter where the dua says \"this matter\".",
+     "hisn": 74
+    },
+    {
+     "id": "life:l-qalb",
+     "key": "l-qalb",
+     "ar": "يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ",
+     "count": 1,
+     "title": "Keep my heart firm",
+     "meaning": "O Turner of hearts, keep my heart firm upon Your religion.",
+     "ref": "Jami' at-Tirmidhi 2140"
+    },
+    {
+     "id": "life:l-ilm",
+     "key": "l-ilm",
+     "ar": "رَبِّ زِدْنِي عِلْمًا",
+     "count": 1,
+     "title": "Increase me in knowledge",
+     "meaning": "My Lord, increase me in knowledge.",
+     "ref": "Quran 20:114"
+    }
+   ]
+  }
+ ],
+ "tasbih": [
+  {
+   "id": "tasbih:t-istighfar",
+   "key": "t-istighfar",
+   "ar": "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ",
+   "title": "Istighfar",
+   "meaning": "I ask Allah for forgiveness and I turn to Him in repentance.",
+   "ref": "Hisn al-Muslim 96 · Al-Bukhari (Fath al-Bari 11/101), Muslim 4/2075",
+   "virtue": "The Prophet ﷺ asked forgiveness more than seventy times a day (al-Bukhari 6307), and a hundred times a day (Muslim 2702).",
+   "target": 100,
+   "hisn": 96
+  },
+  {
+   "id": "tasbih:t-subhan",
+   "key": "t-subhan",
+   "ar": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+   "title": "Subhan Allahi wa bihamdih",
+   "meaning": "Glory be to Allah, and praise be to Him.",
+   "ref": "Hisn al-Muslim 91 · Al-Bukhari 7/168, Muslim 4/2071",
+   "virtue": "A hundred times in a day: his sins are removed even if they are like the foam of the sea.",
+   "target": 100,
+   "hisn": 91
+  },
+  {
+   "id": "tasbih:t-lailaha",
+   "key": "t-lailaha",
+   "ar": "لاَ إِلَهَ إِلاَّ اللَّهُ",
+   "title": "La ilaha illa Allah",
+   "meaning": "There is no god but Allah.",
+   "ref": "Hisn al-Muslim 264 · At-Tirmidhi 5/462 (no. 3383), Ibn Majah 2/1249",
+   "grade": "Hasan (Darussalam) on the Tirmidhi 3383 page",
+   "virtue": "The best remembrance is La ilaha illa Allah.",
+   "target": 100,
+   "hisn": 264
+  },
+  {
+   "id": "tasbih:t-tahlil",
+   "key": "t-tahlil",
+   "ar": "لاَ إِلَهَ إِلاَّ اللَّهُ، وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+   "title": "La ilaha illa Allah, wahdahu la sharika lah",
+   "meaning": "There is no god but Allah alone, without partner. His is the dominion and His is the praise, and He is able to do all things.",
+   "ref": "Hisn al-Muslim 93 · Al-Bukhari 4/95, Muslim 4/2071",
+   "target": 100,
+   "hisn": 93
+  },
+  {
+   "id": "tasbih:t-azim",
+   "key": "t-azim",
+   "ar": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ",
+   "title": "Two words heavy on the scale",
+   "meaning": "Glory be to Allah and praise be to Him. Glory be to Allah the Almighty.",
+   "ref": "Hisn al-Muslim 256 · Al-Bukhari 7/168, Muslim 4/2072",
+   "virtue": "Light on the tongue, heavy on the scale, beloved to the Most Merciful.",
+   "target": 100,
+   "hisn": 256
+  },
+  {
+   "id": "tasbih:t-baqiyat",
+   "key": "t-baqiyat",
+   "ar": "سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلاَ إِلَهَ إِلاَّ اللَّهُ، وَاللَّهُ أَكْبَرُ",
+   "title": "The four most beloved words",
+   "meaning": "Glory be to Allah, praise be to Allah, there is no god but Allah, and Allah is the Greatest.",
+   "ref": "Hisn al-Muslim 257 · Muslim 4/2072",
+   "virtue": "More beloved to the Prophet ﷺ than all the sun rises upon.",
+   "target": 100,
+   "hisn": 257
+  },
+  {
+   "id": "tasbih:t-hawqala",
+   "key": "t-hawqala",
+   "ar": "لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ",
+   "title": "La hawla wa la quwwata illa billah",
+   "meaning": "There is no power and no strength except with Allah.",
+   "ref": "Hisn al-Muslim 260 · Al-Bukhari (Fath al-Bari 11/213), Muslim 4/2076",
+   "virtue": "A treasure from the treasures of Paradise.",
+   "target": 100,
+   "hisn": 260
+  },
+  {
+   "id": "tasbih:t-salawat",
+   "key": "t-salawat",
+   "ar": "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
+   "title": "Blessings on the Prophet ﷺ",
+   "meaning": "O Allah, send blessings and peace upon our Prophet Muhammad.",
+   "ref": "Hisn al-Muslim 98 · Sahih Muslim 408",
+   "virtue": "Whoever sends one blessing upon him, Allah sends ten upon that person.",
+   "target": 100,
+   "hisn": 98
+  },
+  {
+   "id": "tasbih:t-hamd",
+   "key": "t-hamd",
+   "ar": "الْحَمْدُ لِلَّهِ",
+   "title": "Al-hamdu lillah",
+   "meaning": "Praise be to Allah.",
+   "ref": "Hisn al-Muslim 69 · Muslim 1/418",
+   "target": 33,
+   "hisn": 69
+  },
+  {
+   "id": "tasbih:t-akbar",
+   "key": "t-akbar",
+   "ar": "اللَّهُ أَكْبَرُ",
+   "title": "Allahu akbar",
+   "meaning": "Allah is the Greatest.",
+   "ref": "Hisn al-Muslim 69 · Muslim 1/418",
+   "target": 33,
+   "hisn": 69
+  },
+  {
+   "id": "tasbih:t-subhanallah",
+   "key": "t-subhanallah",
+   "ar": "سُبْحَانَ اللَّهِ",
+   "title": "Subhan Allah",
+   "meaning": "Glory be to Allah.",
+   "ref": "Hisn al-Muslim 69 · Muslim 1/418",
+   "target": 33,
+   "hisn": 69
+  }
+ ],
+ "shortSet": [
+  "kursi",
+  "quls",
+  "asbahna",
+  "bika",
+  "sayyid",
+  "afini",
+  "afiya",
+  "bismillah",
+  "raditu",
+  "hayy",
+  "kalimat"
+ ]
+}
