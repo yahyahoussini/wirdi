@@ -1,7 +1,8 @@
 # Wirdi server
 
 Optional accounts for the Wirdi app, an encrypted backup the server cannot read, anonymous totals,
-and the admin dashboard. One Node.js process, one SQLite file, no outside service needed.
+the content the owner manages for the app (the Quran text file, daily facts), and the admin
+dashboard. One Node.js process, one SQLite file, no outside service needed.
 
 - App and API: `https://wirdi.brandhubos.cloud`
 - Admin dashboard: `https://admin.wirdi.brandhubos.cloud`
@@ -34,6 +35,19 @@ to declare, and that EU law asks for explicit consent. So the rules built in her
 - For an account that does not share, no answer of the server holds anything of the progress.
 - Every time an admin opens one person's progress, the audit log records it.
 - Going live with this part needs the owner's legal steps first (CNDP, privacy policy, store forms).
+- While `ALLOW_SHARING` is `0` (the default): `shareProgress: true` on sign-up or `PATCH` and every
+  `PUT /api/v1/progress` answer `403 sharing_closed`, nothing is stored, and the dashboard says that
+  sharing is switched off. Accounts and backups work as usual. Switching it to `0` later stops new
+  progress from arriving but erases nothing; each person can still erase theirs.
+  - A sign-up that is refused this way makes no account; a `PATCH` that is refused this way changes
+    nothing of what came with it (language, password). `shareProgress: true` is refused whether or
+    not `shareConsent` comes with it; a value that is not `true` or `false` is still a `400`.
+  - `PUT /api/v1/progress` is refused before the token or the body is read, so the answer is
+    `403 sharing_closed` also without a token.
+  - `shareProgress: false` is always taken. What an account shared before stays visible to an admin
+    (with the audit row) until the person erases it.
+  - The app reads the switch as `sharing` in `GET /api/v1/content`; the dashboard reads it as
+    `sharing` in `GET /admin/api/overview` and says it on the overview page.
 
 Everything the server keeps about *when* a person used the app is a day (`YYYY-MM-DD`, UTC), never an
 hour: the creation day, the last-seen day (written at most once a day per account), the day a session
@@ -57,8 +71,9 @@ stand-in for a browser page (`server/test/fake-page.js`). It checks what the scr
 they look: a look in a real browser is still needed before a release.
 
 A database made by an older version of the server is brought up to date when the server (or the
-command line) opens it: the columns for sharing are added to `accounts` and the `progress` table is
-made. Nothing is removed and no account starts to share by this.
+command line) opens it: the columns for sharing are added to `accounts`, and the tables that came
+later are made, empty: `progress`, then `quran_text`, `facts` and `content_versions` for the content
+the owner manages. Nothing is removed and no account starts to share by this.
 
 Settings come from the environment:
 
@@ -72,6 +87,7 @@ Settings come from the environment:
 | `APP_DIR` | `./dist/web` | Built web app (static files) |
 | `TRUST_PROXY` | `1` | Read the caller's address from `X-Forwarded-For` (set `0` without a proxy) |
 | `ALLOW_SIGNUP` | `1` | `0` closes the creation of new accounts |
+| `ALLOW_SHARING` | `0` | `1` lets accounts share their progress with the team. It stays `0` until the owner has done the legal steps for sensitive data (see below) and switches it on himself |
 
 The two host names are told apart by the `Host` header (a port in it is ignored). `/api` and the app's
 files answer only on `APP_HOST`; `/admin/api` and the dashboard only on `ADMIN_HOST`; any other host
@@ -102,13 +118,13 @@ Session tokens are 32 random bytes; the server stores only their SHA-256.
 |---|---|---|
 | `GET /api/v1/health` | | `{ ok: true, version }` |
 | `POST /api/v1/accounts/salt` | `{ email }` | `{ salt }` the per-email salt for key derivation (a stable fake salt for unknown emails) |
-| `POST /api/v1/accounts` | `{ email, authKey, salt, lang, platform, consent: true, shareProgress?, shareConsent? }` | `201 { token, account }`; `409` when the email exists. `shareProgress: true` is accepted only with `shareConsent: true` |
+| `POST /api/v1/accounts` | `{ email, authKey, salt, lang, platform, consent: true, shareProgress?, shareConsent? }` | `201 { token, account }`; `409` when the email exists. `shareProgress: true` is accepted only with `shareConsent: true`, and only while `ALLOW_SHARING` is `1` (`403 sharing_closed` otherwise) |
 | `POST /api/v1/sessions` | `{ email, authKey, platform }` | `{ token, account }`; `401` on a wrong pair, the same answer for an unknown email; `403 disabled` for a disabled account (only with the right key) |
 | `DELETE /api/v1/sessions/current` | | `204` |
 | `GET /api/v1/account` | | `{ account }` = `{ id, email, createdDay, lang, platform, shareProgress, backup: { version, bytes, at } or null }` |
 | `PATCH /api/v1/account` | `{ lang? }` or `{ authKey, newAuthKey, newSalt }` | `{ account }`; a password change ends the other sessions (this one stays) |
-| `PATCH /api/v1/account` | `{ shareProgress: true, shareConsent: true }` or `{ shareProgress: false }` | `{ account }`; switching it off erases the stored progress in the same transaction |
-| `PUT /api/v1/progress` | `{ streak, days: [ { day, prayers, onTime, pages, adhkar, tasbih } ] }` | `204`; replaces those days for this account. `403 sharing_off` when the account does not share. At most 62 days per call; each `day` is `YYYY-MM-DD`, not after tomorrow (server date) and not older than 400 days; `prayers` and `onTime` 0..5 with `onTime <= prayers`; `pages` 0..60; `adhkar` 0..12; `tasbih` 0..100000; `streak` 0..100000. Rows older than 400 days are dropped as new ones arrive |
+| `PATCH /api/v1/account` | `{ shareProgress: true, shareConsent: true }` or `{ shareProgress: false }` | `{ account }`; switching it off erases the stored progress in the same transaction. Switching it on answers `403 sharing_closed` while `ALLOW_SHARING` is `0` |
+| `PUT /api/v1/progress` | `{ streak, days: [ { day, prayers, onTime, pages, adhkar, tasbih } ] }` | `204`; replaces those days for this account. `403 sharing_closed` for everyone while `ALLOW_SHARING` is `0`. `403 sharing_off` when the account does not share. At most 62 days per call; each `day` is `YYYY-MM-DD`, not after tomorrow (server date) and not older than 400 days; `prayers` and `onTime` 0..5 with `onTime <= prayers`; `pages` 0..60; `adhkar` 0..12; `tasbih` 0..100000; `streak` 0..100000. Rows older than 400 days are dropped as new ones arrive |
 | `DELETE /api/v1/account` | `{ authKey }` | `204`; the account, its backup, its shared progress and its sessions are erased at once |
 | `GET /api/v1/backup` | | `{ version, at, data }` (`data` is base64) or `404` |
 | `PUT /api/v1/backup` | `{ data, baseVersion }` | `{ version, at }`; `409 { version }` when `baseVersion` is not the stored one; at most 1 MB |
@@ -142,9 +158,10 @@ The fields:
 - Unknown fields are ignored. A body must be labelled `Content-Type: application/json` (`415` otherwise).
 
 Errors are `{ error: "<code>", message }` with the codes `bad_request` (400, 415), `unauthorized` (401),
-`disabled`, `signup_closed`, `wrong_key`, `sharing_off`, `forbidden` (403), `not_found` (404), `method_not_allowed` (405),
+`disabled`, `signup_closed`, `wrong_key`, `sharing_off`, `sharing_closed`, `forbidden` (403), `not_found` (404), `method_not_allowed` (405),
 `conflict` (409), `too_large` (413), `rate_limited` (429, with `Retry-After`), `server_error` (500) and
-`busy` (503, with `Retry-After`: too many password checks under way). An answer never holds a stack
+`busy` (503, with `Retry-After`: too many password checks under way). The admin side has one more:
+`bad_quran_file` (400), for an uploaded file that fails its check. An answer never holds a stack
 trace or an inside message.
 
 `wrong_key` is the answer to a wrong `authKey` in a password change or an account deletion. It is a
@@ -153,7 +170,7 @@ trace or an inside message.
 Limits: 10 sign-in or sign-up tries per address per 10 minutes and 5 per email per 10 minutes
 (the password check of a password change or an account deletion counts as a try too),
 1 pulse per address per day and platform (counted in memory only), bodies of 1.5 MB at most
-(64 KB for every route but `PUT /api/v1/backup`). "Per day" for a pulse is the reported `day`: one
+(64 KB for every route but `PUT /api/v1/backup`; on the admin side the Quran text file may be 4 MB). "Per day" for a pulse is the reported `day`: one
 address can report each day once per platform, also if it tries again on a later day.
 An account keeps at most 10 sessions (the oldest ends); a session lasts 90 days, counted in whole days.
 
@@ -206,16 +223,18 @@ Without a terminal, `admin:create` reads the password from the environment varia
 | `GET /admin/api/audit?page=` | who did what and when |
 
 - The overview is `{ today, accounts: { total, active, disabled }, newPerDay: [{ day, count }],
-  seen: { last7, last30 }, byLang, byPlatform, backups: { count, bytes }, pulseMinReports,
-  pulse: [{ day, reports, prayers, pages, adhkar }] }`.
+  seen: { last7, last30 }, byLang, byPlatform, backups: { count, bytes }, sharing, pulseMinReports,
+  pulse: [{ day, reports, prayers, pages, adhkar }] }`. `sharing` is `true` or `false` and mirrors
+  `ALLOW_SHARING`; while it is `false` the overview page says that sharing is switched off.
 - **Small numbers stay hidden.** A day's `prayers`, `pages` and `adhkar` are `null` while fewer than
   5 phones reported that day (`pulseMinReports`); `reports` is always given. A sum of one or two
   reports would be close to one person's day. The number is `PULSE_MIN_REPORTS` in `src/admin.js`.
 - The account list and the audit log are `{ items, page, pages, total, pageSize }`. `q` matches a part
   of the email, or a whole account id. An audit item is `{ id, at, admin, action, targetId }`, newest
   first; the actions are `login`, `login.failed` (for a real admin's address only), `logout`,
-  `account.view`, `account.disable`, `account.enable`, `account.delete`, `admin.create` and `admin.remove`.
-  A deleted account is named in the log by its id only.
+  `account.view`, `account.disable`, `account.enable`, `account.delete`, `admin.create` and `admin.remove`,
+  and the five `content.` actions listed further down. A deleted account is named in the log by its
+  id only; for a fact, `targetId` is the number of the fact.
 - Admin sign-in has the same limits as the app's: 10 tries per address and 5 per email in 10 minutes.
 - The admin API answers no other web origin (no CORS at all), and refuses a change whose `Origin` or
   `Sec-Fetch-Site` header shows that it came from another site.
@@ -246,6 +265,107 @@ an email address opens the account page (`#/accounts/<id>`). That page shows the
 table and bar charts (prayers per day, Quran pages per day), says since which day the person shares,
 and says plainly when a person does not share.
 
+## Content the owner manages (Quran text, daily facts)
+
+The owner adds two things himself in the dashboard, and the app takes them from the server:
+
+- **The Quran text.** One file: the Tanzil Project's Uthmani text in its "Text (with aya numbers)"
+  form (`sura|aya|text` lines, then the project's notice in `#` lines). The owner downloads it from the
+  Tanzil site, where he accepts its terms, and uploads it unchanged. The server checks it and stores
+  the bytes exactly as uploaded, because those terms allow verbatim copies only. It is never edited,
+  trimmed or re-encoded here. The app shows the credit and the notice that come with it.
+- **Daily facts.** Short texts about the religion that the owner writes or pastes, each with its
+  source. The app shows one a day. Religious texts should be checked by someone qualified before they
+  are published; the dashboard says so next to the form, and a fact cannot be saved without a source.
+
+### For the app (`/api/v1`, on the app host, no sign-in, nothing about the caller is stored)
+
+| Method and path | Answer |
+|---|---|
+| `GET /api/v1/content` | `{ quran: { version, sha256, bytes } or null, facts: { version, count }, signup: true or false, sharing: true or false }`. Small; the app asks at most once a day, and again when the Account page opens. `signup` and `sharing` mirror `ALLOW_SIGNUP` and `ALLOW_SHARING`, so the app only offers what the server accepts |
+| `GET /api/v1/content/quran` | the stored file, `text/plain; charset=utf-8`, with `ETag` (the sha256) and `Cache-Control: public, max-age=86400`; `304` on a matching `If-None-Match`; `404` when none is uploaded |
+| `GET /api/v1/content/facts` | `{ version, facts: [ { id, ar, fr, en, source } ] }`, published facts only, oldest first, with `ETag`; a missing language is an empty string |
+
+`version` of the Quran text goes up by one on each upload; `version` of the facts goes up on every
+change to a published fact (publish, unpublish, edit, delete). CORS for these three is the same as
+for the rest of the app API.
+
+- No token is read on these three routes: the answer is the same with a good token, a bad one or
+  none, and the account's last-seen day is not touched.
+- `quran` is `null` and `facts` is `{ version: 0, count: 0 }` until the owner adds something.
+  `count` is the number of published facts. `bytes` is the size of the file.
+- The Quran file is sent byte for byte as it was uploaded (a byte-order mark and `\r\n` line endings
+  included, when the upload had them). Its `ETag` is the sha256 in double quotes. A `304` carries
+  the same `ETag` and `Cache-Control` and no body.
+- The Quran `version` is never used twice: the same file uploaded again gets the next number, and so
+  does the first upload after a delete. A refused upload uses up no number.
+- The facts `version` goes up when a fact is added as published, when a published fact is edited,
+  unpublished or deleted, and when a draft is published. Adding, editing or deleting a draft leaves
+  it as it is, because the app's list did not change.
+- The facts answer has `Cache-Control: no-cache` (a copy may be kept, but it is checked each time,
+  so a fact that was taken back goes away at once) and an `ETag` made from its content; `304` on a
+  matching `If-None-Match`. `GET /api/v1/content` itself is `no-store`.
+- The preflight of the app API allows the headers `Authorization` and `Content-Type` only, as
+  before. A page on another origin (the phone app) that sets `If-None-Match` by hand would need a
+  preflight that is refused; it can leave conditional requests to the browser's own cache, or
+  compare `version` and `sha256` from `GET /api/v1/content` with what it holds.
+
+### For the owner (`/admin/api`, on the admin host, admin session required, each change audited)
+
+| Method and path | Body | Answer |
+|---|---|---|
+| `GET /admin/api/content` | | `{ quran: { version, sha256, bytes, uploadedDay, ayahs, notice } or null, facts: { total, published, drafts, version } }` |
+| `PUT /admin/api/content/quran` | the file itself (`Content-Type: text/plain`, at most 4 MB) | the same `quran` object; `400 bad_quran_file` with a plain `message` saying what is wrong |
+| `DELETE /admin/api/content/quran` | | `204` |
+| `GET /admin/api/content/facts?status=&page=` | | 50 per page: `{ id, status, ar, fr, en, source, createdDay, updatedDay }` |
+| `POST /admin/api/content/facts` | `{ ar?, fr?, en?, source, status }` | `201` and the fact |
+| `PATCH /admin/api/content/facts/:id` | any of the same fields | the fact |
+| `DELETE /admin/api/content/facts/:id` | | `204` |
+
+The Quran file check: valid UTF-8; exactly 6,236 `sura|aya|text` lines; suras 1 to 114 in order,
+each with its right number of ayahs in order (the counts are in `src/quran-counts.js`, generated from
+the app's own index, not typed by hand); no empty text; at least one `#` notice line that names
+Tanzil. A file that fails is not stored. `ayahs` in the answer is 6236; `notice` is the file's own
+`#` lines, so the owner sees what he uploaded.
+
+- Every line of the file must be an ayah line in its place, a line that starts with `#`, or an empty
+  line. Anything else (a line someone added, a line twice, a 6,237th ayah line, numbers written as
+  `01|01|`) is refused. The check only reads: a byte-order mark at the very start and a `\r` before a
+  line break are stepped over while reading and stay in the stored bytes.
+- The `message` of `bad_quran_file` names a line number and the sura and aya that were expected. It
+  never repeats the text of a line.
+- `notice` is a list of texts, one for each `#` line, as written in the file (without the line
+  ending). It is read from the stored bytes each time. `uploadedDay` is a day (`YYYY-MM-DD`).
+- A file over 4 MB is `413 too_large`; a body that is not labelled `text/plain` is `415`; neither
+  is stored. Only one file is kept: an upload that passes takes the place of the one before.
+- `DELETE /admin/api/content/quran` answers `404` when no file is stored, and then writes no audit row.
+
+A fact: `status` is `draft` or `published`; `source` is required (3 to 300 characters); at least
+one of `ar`, `fr`, `en` is required; each text is at most 700 characters; plain text only (the
+dashboard and the app show it as text, never as HTML). At most 2,000 facts.
+
+- The list is `{ items, page, pages, total, pageSize }`, newest first. `status` is empty, `draft` or
+  `published`; anything else is a `400`. `createdDay` and `updatedDay` are days.
+- `status` must be sent when a fact is added. Spaces at both ends of a text or a source are dropped
+  and `\r\n` becomes `\n`. A text may have line breaks and tabs, a source is one line; any other
+  control character is a `400`, and so is a value that is not text. Characters are counted as
+  Unicode code points. HTML in a text is not removed: it is kept and shown as the text it is.
+- `PATCH` changes the fields that are sent and leaves the others. A change that would leave the fact
+  without a text in any language is a `400`. A `PATCH` that changes nothing answers the fact as it
+  is, writes no audit row and moves no version. Publishing and unpublishing are a `PATCH` of `status`.
+- A fact's `id` is a whole number that is never used again after a delete. An unknown id is a `404`.
+- Adding a fact when 2,000 are stored is `409 conflict`.
+
+Audit actions: `content.quran.upload`, `content.quran.delete`, `content.fact.create`,
+`content.fact.update`, `content.fact.delete` (with the fact id, never its text).
+
+The dashboard's Content page (`#/content`) has a card for the Quran text (what is stored: the day,
+the size, the 6,236 ayahs, the file's own notice; a file chooser with Upload, the server's sentence
+when a file is refused, and Delete, which asks for the word "delete" to be typed) and the facts: a
+form to add or change one (three boxes, the Arabic one right-to-left, the source, the status) and
+the list, with Publish, Unpublish and Delete, each after a confirmation. The file is sent to the
+server as it is; the dashboard never reads it as text.
+
 ## On every answer
 
 `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, and a
@@ -255,15 +375,31 @@ files). The pages of the built app may also load fonts and pictures written as `
 because the app keeps its fonts inside its style sheet. A page with an inline script, such as the
 one-file preview `wirdi.html`, will not run from this server.
 
+The policy of the built app's pages is, in full:
+`default-src 'self'; font-src 'self' data:; img-src 'self' data:; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'`.
+It names no `worker-src`, `script-src`, `manifest-src` or `connect-src`, so those fall back to
+`default-src 'self'`: a page may register a service worker from its own origin, load its own
+manifest and call its own `/api`. The built app's script files (`.js`, `.mjs`) are sent with this
+same policy, because a service worker lives by the policy that came with its own file, not by the
+page's: with `default-src 'none'` on the file it could be registered but could fetch nothing. Every
+other file, and the server's own scripts, keep `default-src 'none'`.
+
 Files are served from inside their folder only: an address that climbs out (`..`), names a hidden
 file (except `.well-known`) or follows a link to outside is a `404`. On the app host, an address
 without a file extension that matches no file gets the app's `index.html`.
+
+A file ending in `.apk` (the Android package the site offers) is served as
+`application/vnd.android.package-archive` with `Content-Disposition: attachment`, so a browser saves
+it; a `.webmanifest` is served as `application/manifest+json`. Every file is sent as it is on disk.
 
 ## Deploy
 
 `Dockerfile` builds an image with the server and the built web app. `docker-compose.yml` runs it
 with a volume for the data. Point both host names at the server and let the reverse proxy
 (Caddy, Nginx, Traefik) add HTTPS and pass the `Host` header through.
+The proxy has to let request bodies of 4 MB through, or the Quran text file cannot be uploaded from
+the dashboard (Nginx stops at 1 MB unless told otherwise: `client_max_body_size 5m;`).
+`ALLOW_SHARING` is written as `"0"` in the compose file; it is the owner who changes it.
 
 The build context is the repository root, so that `dist/web` can be copied into the image when it
 exists (run `npm run build` first; without it the image still works and shows a one-line page):

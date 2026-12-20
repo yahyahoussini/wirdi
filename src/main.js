@@ -4,6 +4,7 @@ import { App } from './ui/app.js';
 import { nav } from './ui/nav.js';
 import { native } from './native.js';
 import { exportBackup, importBackup, reloadState } from './state.js';
+import { content } from './content/remote.js';
 
 // A hosted preview page can be replaced by a newer version while it is open. When the host offers
 // a way to carry what is on screen across that reload, hand it the saved data and the open tab.
@@ -21,8 +22,12 @@ function boot() {
   else start((hot && hot.data) || null);
 }
 
-// The phone shell first restores saved data and reads its permissions; a browser has nothing to wait for.
-native.ready().then(() => {
+// The phone shell first restores saved data and reads its permissions.
+const shellReady = native.ready().then(() => {
   if (native.kind === 'capacitor') reloadState();
-  boot();
-}, boot);
+}, () => {});
+// What the app took from the server on an earlier day (the Quran text, the daily facts) is read from
+// the device before the first screen, so the Quran tab and the fact of the day are there at once.
+// A device that is slow to answer does not hold the app up: the screens follow when it does.
+const keptRead = Promise.race([content.load(), new Promise((resolve) => setTimeout(resolve, 1500))]);
+Promise.all([shellReady, keptRead]).then(boot, boot);

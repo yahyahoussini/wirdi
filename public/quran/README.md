@@ -13,4 +13,5 @@ The terms (read on tanzil.net, December 2026): the text may be copied and used i
 not changed, the Tanzil Project is credited, a link to tanzil.net is given, and the copyright notice at the
 end of the file stays in place. The app follows them: the file is shipped as it is and only read.
 
-Without this file the build leaves the Quran reader out.
+Without this file the build has no text of its own: the app then takes the text the owner uploads in
+the admin dashboard (the same file, unchanged) and the reader appears once it has arrived on the phone.

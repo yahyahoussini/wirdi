@@ -5,7 +5,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { randomBytes } from 'node:crypto';
 import { startApp, APP, ADMIN } from './helpers.js';
+import { APP_PAGE_CSP, PAGE_CSP } from '../src/static.js';
 
 describe('host separation', () => {
   let s;
@@ -398,6 +400,98 @@ describe('static files', () => {
     assert.match(page.headers['content-type'], /^text\/html/);
     for (const target of ['/delete-account.js', '/delete-account.css', '/kdf.js']) assert.equal((await s.call('GET', target)).status, 200, target);
     assert.match((await s.call('GET', '/kdf.js')).text, /export async function deriveKeys/);
+  });
+});
+
+describe('the installable app: the Android package, the manifest and the service worker', () => {
+  let s;
+  let appDir;
+  // Random bytes behind a zip header: enough to tell whether they arrive untouched.
+  const apk = Buffer.concat([Buffer.from('PK\u0003\u0004'), randomBytes(70000)]);
+  before(async () => {
+    appDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wirdi-install-'));
+    fs.mkdirSync(path.join(appDir, 'download'));
+    fs.mkdirSync(path.join(appDir, 'assets'));
+    fs.writeFileSync(path.join(appDir, 'index.html'), '<!doctype html><title>Wirdi</title><link rel="manifest" href="manifest.webmanifest"><div id="app"></div><script src="assets/app.js"></script>');
+    fs.writeFileSync(path.join(appDir, 'assets', 'app.js'), 'navigator.serviceWorker.register("/sw.js");');
+    fs.writeFileSync(path.join(appDir, 'sw.js'), 'self.addEventListener("fetch", () => {});');
+    fs.writeFileSync(path.join(appDir, 'assets', 'worker.mjs'), 'export {};');
+    fs.writeFileSync(path.join(appDir, 'manifest.webmanifest'), JSON.stringify({ name: 'Wirdi', start_url: '/', display: 'standalone' }));
+    fs.writeFileSync(path.join(appDir, 'download', 'wirdi.apk'), apk);
+    fs.writeFileSync(path.join(appDir, 'download', 'Wirdi-1.0.0.APK'), apk);
+    s = await startApp({ appDir });
+  });
+  after(async () => {
+    await s.close();
+    fs.rmSync(appDir, { recursive: true, force: true });
+  });
+
+  it('serves an .apk as an Android package to save, with its bytes untouched', async () => {
+    for (const target of ['/download/wirdi.apk', '/download/Wirdi-1.0.0.APK']) {
+      const res = await s.call('GET', target);
+      assert.equal(res.status, 200, target);
+      assert.equal(res.headers['content-type'], 'application/vnd.android.package-archive');
+      assert.equal(res.headers['content-disposition'], 'attachment');
+      assert.equal(res.headers['content-length'], String(apk.length));
+      assert.equal(res.headers['x-content-type-options'], 'nosniff');
+      assert.equal(res.bytes.equals(apk), true, 'the package changed on the way');
+    }
+    const head = await s.call('HEAD', '/download/wirdi.apk');
+    assert.equal(head.status, 200);
+    assert.equal(head.headers['content-disposition'], 'attachment');
+    assert.equal(head.headers['content-length'], String(apk.length));
+    assert.equal(head.bytes.length, 0);
+    const first = await s.call('GET', '/download/wirdi.apk');
+    assert.equal((await s.call('GET', '/download/wirdi.apk', { headers: { 'If-None-Match': first.headers.etag } })).status, 304);
+    // Only files of the app's folder: nothing is offered on the admin host, and a missing package is a 404.
+    assert.equal((await s.call('GET', '/download/wirdi.apk', { host: 'admin' })).status, 404);
+    assert.equal((await s.call('GET', '/download/other.apk')).status, 404);
+    // No other kind of file is pushed as a download.
+    for (const target of ['/', '/sw.js', '/manifest.webmanifest', '/assets/app.js']) assert.equal((await s.call('GET', target)).headers['content-disposition'], undefined, target);
+  });
+
+  it('serves a .webmanifest as application/manifest+json', async () => {
+    const res = await s.call('GET', '/manifest.webmanifest');
+    assert.equal(res.status, 200);
+    assert.equal(res.headers['content-type'], 'application/manifest+json');
+    assert.equal(res.json.name, 'Wirdi');
+  });
+
+  it('sends the app page a policy that lets it register a service worker from its own origin and load its own manifest', async () => {
+    const policy = (await s.call('GET', '/')).headers['content-security-policy'];
+    assert.equal(policy, "default-src 'self'; font-src 'self' data:; img-src 'self' data:; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'");
+    assert.equal(policy, APP_PAGE_CSP);
+    const parts = Object.fromEntries(policy.split('; ').map((part) => [part.split(' ')[0], part.split(' ').slice(1)]));
+    // A browser asks worker-src for a service worker and manifest-src for the manifest; with neither
+    // written (and no child-src or script-src in between), both fall back to default-src.
+    for (const name of ['worker-src', 'child-src', 'script-src', 'manifest-src', 'connect-src']) assert.equal(parts[name], undefined, `${name} would take the place of default-src`);
+    assert.deepEqual(parts['default-src'], ["'self'"]);
+    // The worker's file is a script of this host, served as a script.
+    const worker = await s.call('GET', '/sw.js');
+    assert.equal(worker.status, 200);
+    assert.equal(worker.headers['content-type'], 'text/javascript; charset=utf-8');
+    // A changed worker must be seen at once: the browser asks each time.
+    assert.equal(worker.headers['cache-control'], 'no-cache');
+  });
+
+  it('sends the same policy with the app\'s script files, because a worker lives by the policy of its own file', async () => {
+    // With "default-src 'none'" on sw.js the page could register the worker, but the worker itself
+    // could fetch nothing: not the app's files to keep for offline use, not the API.
+    for (const target of ['/sw.js', '/assets/app.js', '/assets/worker.mjs']) {
+      const policy = (await s.call('GET', target)).headers['content-security-policy'];
+      assert.equal(policy, APP_PAGE_CSP, target);
+      assert.equal(/unsafe-inline|unsafe-eval|\*|https?:/.test(policy), false);
+    }
+    // Everything that is no page and no script of the app stays locked: it may load nothing.
+    for (const target of ['/manifest.webmanifest', '/download/wirdi.apk', '/api/v1/health', '/missing.js']) {
+      assert.match((await s.call('GET', target)).headers['content-security-policy'], /^default-src 'none'/, target);
+    }
+    // The server's own scripts (the delete page's, the dashboard's) start no worker and keep the locked policy.
+    assert.match((await s.call('GET', '/kdf.js')).headers['content-security-policy'], /^default-src 'none'/);
+    assert.match((await s.call('GET', '/app.js', { host: 'admin' })).headers['content-security-policy'], /^default-src 'none'/);
+    // And the server's own pages keep theirs, which has no data: addresses at all.
+    assert.equal((await s.call('GET', '/delete-account')).headers['content-security-policy'], PAGE_CSP);
+    assert.equal((await s.call('GET', '/', { host: 'admin' })).headers['content-security-policy'], PAGE_CSP);
   });
 });
 

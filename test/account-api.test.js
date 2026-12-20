@@ -26,8 +26,9 @@ function recorder(answer = { status: 204 }) {
 
 const failsWith = (promise, code) => assert.rejects(promise, (err) => err instanceof ApiError && err.code === code, `expected the code "${code}"`);
 
-test('the build knows where the server is, and has accounts', () => {
+test('the build knows where the server is, may use the network, and has accounts', () => {
   assert.equal(BUILD.apiUrl, 'https://wirdi.invalid');
+  assert.equal(BUILD.hasNetwork, true);
   assert.equal(BUILD.hasAccounts, true);
   assert.equal(createApi().base, BUILD.apiUrl);
 });
@@ -65,6 +66,44 @@ test('every call goes to the right address with the right method, headers and bo
   }
 });
 
+test('what the server holds for every phone is asked for without a token: the list, the facts, and the Quran file as bytes', async () => {
+  const bytes = new TextEncoder().encode('1|1|stand-in line, not a real text\r\n# STAND-IN\r\n');
+  const calls = [];
+  const fetch = async (url, init) => {
+    calls.push({ url, ...init });
+    const file = String(url).endsWith('/content/quran');
+    return {
+      status: 200,
+      headers: { get: () => null },
+      json: async () => ({ ok: true }),
+      arrayBuffer: async () => (file ? bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) : new ArrayBuffer(0)),
+    };
+  };
+  const api = createApi({ base: 'https://wirdi.test', fetch });
+  assert.deepEqual(await api.content(), { ok: true });
+  assert.deepEqual(await api.facts(), { ok: true });
+  const got = await api.quranFile();
+  assert.ok(got instanceof ArrayBuffer);
+  assert.deepEqual(Buffer.from(got), Buffer.from(bytes), 'the bytes as they came, line endings and all');
+  assert.equal(calls[2].cache, 'no-cache', 'the browser checks with the server before it hands back a kept copy of the file');
+  assert.deepEqual(calls.map((c) => [c.method, c.url, c.headers, c.body, c.credentials]), [
+    ['GET', 'https://wirdi.test/api/v1/content', { Accept: 'application/json' }, undefined, 'omit'],
+    ['GET', 'https://wirdi.test/api/v1/content/facts', { Accept: 'application/json' }, undefined, 'omit'],
+    ['GET', 'https://wirdi.test/api/v1/content/quran', { Accept: 'text/plain' }, undefined, 'omit'],
+  ]);
+
+  // No file on the server, a server in trouble, a dead connection, an answer that cannot be read as bytes.
+  const answers = (status) => createApi({ base: 'https://wirdi.test', fetch: recorder({ status, body: { error: 'not_found', message: 'x' } }).fetch });
+  await failsWith(answers(404).quranFile(), 'not_found');
+  await failsWith(answers(500).quranFile(), 'server_error');
+  await failsWith(answers(200).quranFile(), 'network');
+  await failsWith(createApi({ base: 'https://wirdi.test', fetch: async () => { throw new TypeError('fetch failed'); } }).quranFile(), 'network');
+  const cut = async () => ({ status: 200, arrayBuffer: async () => { throw new Error('cut'); } });
+  await failsWith(createApi({ base: 'https://wirdi.test', fetch: cut }).quranFile(), 'network');
+  const never = (url, init) => new Promise((resolve, reject) => init.signal.addEventListener('abort', () => reject(new Error('aborted'))));
+  await failsWith(createApi({ base: 'https://wirdi.test', fetch: never, timeoutMs: 20 }).quranFile(), 'network');
+});
+
 test('an answer with data comes back as it is, and "204 No Content" as null', async () => {
   const data = createApi({ base: 'https://wirdi.test', fetch: recorder({ status: 200, body: { version: 2, at: '2026-12-20' } }).fetch });
   assert.deepEqual(await data.putBackup(TOKEN, 'AAAA', 1), { version: 2, at: '2026-12-20' });
@@ -75,7 +114,7 @@ test('an answer with data comes back as it is, and "204 No Content" as null', as
 
 test('each error code of the server keeps its name', async () => {
   const table = [
-    [400, 'bad_request'], [415, 'bad_request'], [401, 'unauthorized'], [403, 'disabled'], [403, 'signup_closed'], [403, 'wrong_key'],
+    [400, 'bad_request'], [415, 'bad_request'], [401, 'unauthorized'], [403, 'disabled'], [403, 'signup_closed'], [403, 'sharing_closed'], [403, 'wrong_key'],
     [403, 'sharing_off'], [403, 'forbidden'], [404, 'not_found'], [405, 'method_not_allowed'], [409, 'conflict'], [413, 'too_large'],
     [429, 'rate_limited'], [500, 'server_error'], [503, 'busy'],
   ];

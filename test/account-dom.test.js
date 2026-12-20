@@ -11,6 +11,7 @@ import { nav, goTab, openPage } from '../src/ui/nav.js';
 import { App } from '../src/ui/app.js';
 import { account } from '../src/account/index.js';
 import { getSession, isSignedIn, startSession, forgetSession, _reloadSession } from '../src/account/session.js';
+import { content } from '../src/content/remote.js';
 import { dayKey } from '../src/lib/dates.js';
 
 // The page the app runs in. The app code finds window, document and localStorage as in a browser.
@@ -67,6 +68,8 @@ let server;
 function freshPhone(lang = 'en') {
   localStorage.clear();
   _reloadSession();
+  // What the server offers is not known yet: the app asks as it opens, and as the Account page opens.
+  content._restart();
   S._reset('');
   S.setSetting('lang', lang);
   S.setCity({ name: 'Casablanca', country: 'MA', lat: 33.5731, lon: -7.5898 });
@@ -108,7 +111,11 @@ test.after(() => {
   window.close();
 });
 
-test('the More tab opens the Account page, and an incomplete form says what is missing without calling the server', async () => {
+// Asking what the server offers is not part of the form: those calls are set apart.
+const formCalls = () => server.calls.filter((c) => !c.path.startsWith('content'));
+
+test('the More tab opens the Account page, and an incomplete form says what is missing without sending it', async () => {
+  assert.ok(server.calls.some((c) => c.path === 'content'), 'the app asked what the server offers as it opened');
   click(all('nav.tabs button').pop());
   await sleep(20);
   await press(t('account.title'));
@@ -133,7 +140,8 @@ test('the More tab opens the Account page, and an incomplete form says what is m
   submit();
   await warns(t('account.need.consent'));
   assert.equal(fields('checkbox')[0].checked, false, 'the box starts unticked');
-  assert.equal(server.calls.length, 0, 'nothing was sent');
+  assert.equal(formCalls().length, 0, 'nothing of the form was sent');
+  assert.deepEqual([...new Set(server.calls.map((c) => `${c.method} ${c.path} ${c.auth}`))], ['GET content '], 'only the open question, without a token');
   assert.equal(isSignedIn(), false);
 
   // Switching to "Sign in" hides what belongs to a new account, and keeps what was typed.
@@ -317,6 +325,8 @@ for (const lang of ['en', 'fr', 'ar']) {
   test(`${lang}: every button behind the sign-in can be pressed with the server out of reach`, async () => {
     freshPhone(lang);
     server.offline = true;
+    // The page as it is where sharing is offered: the fullest one.
+    content._set({ offers: { signup: true, sharing: true } });
     const seedSession = (extra = {}) => startSession({ email: EMAIL, token: 'tok'.repeat(14), backupKey: 'ab'.repeat(32), share: true, backupVersion: 2, backupDay: today, sharedDay: today, syncDay: today, lastResult: 'network', ...extra });
     const targets = () => all('.app button, .app input[type="checkbox"]').filter((el) => !el.closest('nav.tabs') && !el.disabled);
     const check = (where) => {
@@ -366,6 +376,124 @@ for (const lang of ['en', 'fr', 'ar']) {
     await sleep(20);
   });
 }
+
+test('the Account page asks what the server offers each time it opens: without sharing, an account is made with no box and no numbers', async () => {
+  freshPhone();
+  server.offers = { signup: true, sharing: false };
+  await openAccount();
+  await until(() => server.calls.filter((c) => c.path === 'content').length === 1, 'the question to the server');
+  await says(t('account.lead'));
+  assert.equal(fields('checkbox').length, 0, 'sharing is not offered: no box');
+  assert.ok(!text().includes(t('account.consent')));
+  await fill(fields('email')[0], EMAIL);
+  await fill(fields('password')[0], PASSWORD);
+  await fill(fields('password')[1], PASSWORD);
+  click(document.querySelector('form.account-form button[type="submit"]'));
+  await says(t('account.signedInAs'));
+  // The first backup goes right after; the page says "created" once it is through.
+  await says(t('account.created'));
+  const a = server.accounts.get(EMAIL);
+  const sent = server.calls.find((c) => c.method === 'POST' && c.path === 'accounts').body;
+  assert.ok(!('shareProgress' in sent) && !('shareConsent' in sent), 'nothing about sharing was sent');
+  assert.deepEqual([a.share, a.backup.version, a.progress.size], [false, 1, 0]);
+  assert.ok(!server.calls.some((c) => c.path === 'progress'), 'no numbers were sent');
+  await says(t('account.shareClosed'));
+  assert.equal(document.querySelector('input[role="switch"]'), null);
+  assert.ok(!text().includes(t('account.numbersHead')));
+
+  // The server begins to offer sharing: the next time the page opens, the switch is there, off.
+  server.offers.sharing = true;
+  await openAccount();
+  const toggle = await until(() => document.querySelector('input[role="switch"]'), 'the switch');
+  assert.equal(toggle.checked, false);
+  assert.ok(text().includes(t('account.numbersHead')) && !text().includes(t('account.shareClosed')));
+  click(toggle);
+  await press(t('account.shareOnDo'));
+  await says(t('account.shareStarted'));
+  assert.deepEqual([a.share, a.progress.size], [true, 14]);
+
+  // The server closes it again: the page says so, sends nothing new, and still lets the person erase.
+  server.offers.sharing = false;
+  await openAccount();
+  await says(t('account.shareClosed'));
+  await says(t('account.shareHeld'));
+  server.took();
+  S.setPrayer(today, 'isha', 'on');
+  await press(t('account.backUpNow'));
+  await says(t('account.backedUp'));
+  assert.ok(!server.took().includes('PUT progress'));
+  click(document.querySelector('input[role="switch"]'));
+  await press(t('account.shareOffDo'));
+  await says(t('account.shareStopped'));
+  assert.deepEqual([a.share, a.progress.size], [false, 0]);
+  await until(() => !document.querySelector('input[role="switch"]'), 'the switch to go');
+  forgetSession();
+});
+
+test('the server closes sharing, or new accounts, after the page asked: a plain sentence, and the page follows', async () => {
+  freshPhone();
+  await openAccount();
+  await until(() => fields('checkbox').length === 1, 'the box, as sharing is offered');
+  await fill(fields('email')[0], EMAIL);
+  await fill(fields('password')[0], PASSWORD);
+  await fill(fields('password')[1], PASSWORD);
+  click(fields('checkbox')[0]);
+  await sleep(20);
+  server.offers.sharing = false;
+  const submit = () => click(document.querySelector('form.account-form button[type="submit"]'));
+  submit();
+  await warns(t('account.err.sharingClosed'));
+  assert.deepEqual([isSignedIn(), server.accounts.size], [false, 0]);
+  // The page asked again by itself: the box is gone, what was typed is still there, and the form now goes through.
+  await until(() => fields('checkbox').length === 0, 'the box to go');
+  assert.equal(fields('email')[0].value, EMAIL);
+  // Were sharing offered again while the form is open, the box would come back unticked.
+  server.offers.sharing = true;
+  await content.check({ force: true });
+  await until(() => fields('checkbox').length === 1, 'the box to come back');
+  assert.equal(fields('checkbox')[0].checked, false);
+  server.offers.sharing = false;
+  await content.check({ force: true });
+  await until(() => fields('checkbox').length === 0, 'the box to go again');
+  submit();
+  await says(t('account.signedInAs'));
+  await says(t('account.created'));
+  assert.equal(server.accounts.get(EMAIL).share, false);
+  await press(t('account.signOut'));
+  await says(t('account.signedOut'));
+
+  // New accounts are closed while the form is open.
+  all('.seg button')[0].click();
+  await sleep(20);
+  server.offers.signup = false;
+  await fill(fields('email')[0], 'someone.else@example.com');
+  await fill(fields('password')[0], PASSWORD);
+  await fill(fields('password')[1], PASSWORD);
+  submit();
+  await says(t('account.signupClosed'));
+  assert.equal(document.querySelector('form.account-form'), null, 'the create form is put away');
+  assert.equal(server.accounts.has('someone.else@example.com'), false);
+  // Signing in is not closed.
+  await press(t('account.signIn'));
+  assert.equal(fields('password').length, 1);
+  await fill(fields('email')[0], EMAIL);
+  await fill(fields('password')[0], PASSWORD);
+  submit();
+  await says(t('account.signedInAs'));
+  // The account has a backup, so the restore is offered; it is left for later here.
+  await says(t('account.offerTitle'));
+  await press(t('account.notNow'));
+  forgetSession();
+
+  // Opened while new accounts are closed: the page says so from the start.
+  freshPhone();
+  server.offers = { signup: false, sharing: false };
+  await openAccount();
+  await says(t('account.signupClosed'));
+  assert.equal(fields('password').length, 0);
+  goTab('today');
+  await sleep(20);
+});
 
 test('nothing went wrong on the page while all of this was pressed', () => {
   assert.deepEqual(problems, []);

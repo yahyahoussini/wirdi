@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Android's own cloud backup stays off: nothing leaves the phone through the system.
+    <!-- Android's own cloud backup stays off: nothing the person logs leaves the phone through the system.
          The only backup that leaves it is the optional account's, encrypted in the app before it is sent. -->
     <application
         android:allowBackup="false"
@@ -51,7 +51,9 @@
 
     <!-- Reminders (notifications, exact times, restart after reboot, vibration) are declared by their plug-ins. -->
 
-    <!-- The optional account (encrypted backup, and shared progress when the person agreed) talks to the
-         Wirdi server. While nobody is signed in, the app makes no network call. -->
+    <!-- Two things talk to the Wirdi server. About once a day the app asks whether there is a Quran text
+         or new daily facts, also without an account: that request carries no sign-in and nothing about the
+         person, and the server stores nothing about who asked. And the optional account (encrypted backup,
+         and shared progress when the person agreed). Nothing the person logs is sent without an account. -->
     <uses-permission android:name="android.permission.INTERNET" />
 </manifest>

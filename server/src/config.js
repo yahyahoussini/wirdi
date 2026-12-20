@@ -18,5 +18,7 @@ export function fromEnv(env = process.env) {
     appDir: path.resolve(env.APP_DIR || './dist/web'),
     trustProxy: isOn(env.TRUST_PROXY, true),
     allowSignup: isOn(env.ALLOW_SIGNUP, true),
+    // Off unless the owner switches it on himself: shared progress is sensitive data (see the README).
+    allowSharing: isOn(env.ALLOW_SHARING, false),
   };
 }

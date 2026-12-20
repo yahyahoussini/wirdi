@@ -14,6 +14,8 @@ export const PROGRESS_KEEP_DAYS = 400;
 export const STREAK_MAX = 100000;
 
 const sharingOff = () => new HttpError(403, 'sharing_off', 'This account does not share its progress.');
+// The owner's switch (ALLOW_SHARING). While it is off nobody can start to share and nothing new is taken.
+export const sharingClosed = () => new HttpError(403, 'sharing_closed', 'Sharing progress is switched off on this server.');
 
 /** One day of a report: checked field by field. `name` says where it sits, for the message. */
 function dayLine(item, name, oldest, newest) {
@@ -40,6 +42,8 @@ function dayLine(item, name, oldest, newest) {
  * days that are not sent stay as they are. Nothing is taken from an account that does not share.
  */
 async function putProgress(ctx) {
+  // Asked first of all: while the owner keeps sharing closed, neither the token nor the body is read.
+  if (!ctx.config.allowSharing) throw sharingClosed();
   const { account } = requireSession(ctx);
   // Asked before the body is read: what a phone sends is not even looked at when sharing is off.
   if (!account.share_progress) throw sharingOff();

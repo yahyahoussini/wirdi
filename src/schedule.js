@@ -6,7 +6,9 @@ import { dayKey, addDays, atTime, clock } from './lib/dates.js';
 import { PRAYERS, timesFor, isValidTime } from './lib/prayer.js';
 import { itemsOf } from './content/index.js';
 import { dhikrOfDay, themesOf } from './lib/daily.js';
-import { t } from './i18n/index.js';
+import { factOfDay, factText } from './lib/facts.js';
+import { content } from './content/remote.js';
+import { t, lang } from './i18n/index.js';
 
 export const HORIZON_DAYS = 60;
 /** iPhone keeps only the 64 soonest pending notifications of an app; stay under it there. */
@@ -32,6 +34,7 @@ export function plan(now = new Date(), { days = HORIZON_DAYS, limit = 0 } = {}) 
   const nMorning = itemsOf('morning', settings.adhkarMode).length;
   const nEvening = itemsOf('evening', settings.adhkarMode).length;
   const nSleep = itemsOf('sleep').length;
+  const facts = content.facts();
 
   for (let i = 0; i < days; i++) {
     const key = addDays(today, i);
@@ -75,6 +78,18 @@ export function plan(now = new Date(), { days = HORIZON_DAYS, limit = 0 } = {}) 
           id: 'd:daily', ch: 'wird', title: `${t('daily.title')} · ${pick.title}`, body: pick.item.ar,
           // The phone shows this when the reminder is opened out: the dhikr, its meaning, its source.
           big: [pick.item.ar, pick.item.meaning, pick.item.ref].filter(Boolean).join('\n\n'), route: 'dhikr',
+        });
+      }
+    }
+    if (r.fact) {
+      // Only on days that have a fact: with none published, nothing is planned.
+      const fact = factOfDay(key, facts);
+      const said = fact && factText(fact, lang());
+      if (said) {
+        add(atTime(key, r.factAt), {
+          id: 'f:fact', ch: 'wird', title: t('fact.title'), body: said.text,
+          // Opened out, the reminder shows the fact whole, with its source.
+          big: [said.text, fact.source].filter(Boolean).join('\n\n'), route: 'fact',
         });
       }
     }

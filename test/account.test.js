@@ -177,6 +177,68 @@ test('create: the account stands even when its first backup cannot be saved yet'
   assert.equal(acc !== flaky, true);
 });
 
+// --- what the server offers ----------------------------------------------------------------------
+
+test('create while the server does not offer sharing: no yes is asked for, and nothing about sharing is sent', async () => {
+  const { server, clock } = phone();
+  server.offers = { signup: true, sharing: false };
+  const acc = makeAccount({ api: createApi({ base: 'https://wirdi.test', fetch: server.fetch }), now: () => clock.t, offers: () => server.offers });
+  const form = { email: EMAIL, password: PASSWORD, again: PASSWORD };
+  assert.equal(checkCreate({ ...form, agree: false, share: false }), '');
+  assert.equal(checkCreate({ ...form, agree: false, share: true }), 'need_consent');
+  assert.equal(checkCreate({ ...form, agree: false }), 'need_consent', 'left out, the box counts as needed');
+  assert.equal(checkCreate({ ...form, password: 'short', again: 'short', share: false }), 'need_password_length', 'the rest of the form is checked as ever');
+
+  await acc.create({ ...form, agree: false });
+  assert.deepEqual(server.took(), ['POST accounts', 'PUT backup'], 'no numbers are sent');
+  assert.deepEqual([server.accounts.get(EMAIL).share, server.accounts.get(EMAIL).progress.size], [false, 0]);
+  assert.deepEqual([getSession().share, getSession().sharedDay, getSession().backupVersion, getSession().lastResult], [false, '', 1, 'ok']);
+
+  // A box that was ticked before the server closed sharing changes nothing: sharing is not sent.
+  forgetSession();
+  server.accounts.clear();
+  server.calls.length = 0;
+  await acc.create({ ...form, agree: true });
+  assert.deepEqual(Object.keys(server.calls[0].body).sort(), ['authKey', 'consent', 'email', 'lang', 'platform', 'salt']);
+  assert.equal(getSession().share, false);
+});
+
+test('sharing_closed: the refusal has its own name, an account that agreed earlier sends nothing, and can still erase', async () => {
+  const { server, clock } = phone();
+  const api = createApi({ base: 'https://wirdi.test', fetch: server.fetch });
+  // This phone last heard that sharing is offered; the server has closed it since.
+  const stale = makeAccount({ api, now: () => clock.t, offers: () => ({ signup: true, sharing: true }) });
+  server.offers.sharing = false;
+  await failsWith(stale.create({ email: EMAIL, password: PASSWORD, again: PASSWORD, agree: true }), 'sharing_closed');
+  assert.equal(isSignedIn(), false);
+  assert.equal(server.accounts.size, 0, 'no account was made');
+
+  // An account that agreed while sharing was open.
+  const a = seed(server, { share: true });
+  a.progress.set('2026-12-19', { day: '2026-12-19', prayers: 5, onTime: 5, pages: 1, adhkar: 2, tasbih: 33 });
+  server.took();
+  await failsWith(stale.setSharing(true, true), 'sharing_closed');
+  assert.equal(await stale.upkeep(), 'sharing_closed', 'the refusal is kept for the Account page');
+  assert.deepEqual(server.took(), ['PATCH account', 'PUT progress', 'PUT backup'], 'the backup goes on as usual');
+  assert.deepEqual([getSession().share, getSession().backupVersion, getSession().lastResult], [true, 1, 'sharing_closed']);
+
+  // Once the phone knows, it sends no numbers at all.
+  const knows = makeAccount({ api, now: () => clock.t, offers: () => server.offers });
+  S.setPrayer(TODAY, 'asr', 'on');
+  assert.equal(await knows.upkeep({ force: true }), 'ok');
+  assert.deepEqual(server.took(), ['PUT backup']);
+  // A backup from another phone settled: still no numbers.
+  a.backup = { ...a.backup, version: 9 };
+  await failsWith(knows.backUp(), 'conflict');
+  await knows.backUp({ keepPhone: true });
+  assert.deepEqual(server.took(), ['PUT backup', 'PUT backup']);
+  assert.equal(a.progress.size, 1, 'what the server held stays until the person erases it');
+
+  // Stopping is always possible, and erases what the server still holds.
+  assert.deepEqual(await knows.setSharing(false), { share: false });
+  assert.deepEqual([a.share, a.progress.size, getSession().share], [false, 0, false]);
+});
+
 // --- sign in, restore --------------------------------------------------------------------------
 
 test('sign in on a second phone: the backup is offered, nothing is sent before the choice, and restore brings the data back', async () => {

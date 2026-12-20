@@ -3,12 +3,8 @@
 // and account deletion. The server needs Node 24.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import os from 'node:os';
-import net from 'node:net';
-import path from 'node:path';
-import { spawn } from 'node:child_process';
 import { installStorage } from './account-helpers.js';
+import { realServer, CAN_RUN } from './real-server.js';
 import * as S from '../src/state.js';
 import { setLang } from '../src/i18n/index.js';
 import { createApi, ApiError } from '../src/account/api.js';
@@ -17,65 +13,9 @@ import { getSession, isSignedIn, _reloadSession } from '../src/account/session.j
 import { dayKey } from '../src/lib/dates.js';
 
 const storage = installStorage();
-const ROOT = process.cwd();
-// The server needs Node 24. On a machine whose own Node is older, one may sit beside the repository.
-const NODE_24 = path.join(ROOT, '..', 'node24', 'node_modules', '.bin', 'node');
-const SERVER_NODE = fs.existsSync(NODE_24) ? NODE_24 : process.execPath;
-const CAN_RUN = SERVER_NODE !== process.execPath || Number(process.versions.node.split('.')[0]) >= 24;
 const EMAIL = `e2e-${Date.now().toString(36)}@example.com`;
 const PASSWORD = 'e2e pass phrase 1';
 const failsWith = (promise, code) => assert.rejects(promise, (err) => err instanceof ApiError && err.code === code, `expected the code "${code}"`);
-
-function freePort() {
-  return new Promise((resolve, reject) => {
-    const probe = net.createServer();
-    probe.once('error', reject);
-    probe.listen(0, '127.0.0.1', () => {
-      const { port } = probe.address();
-      probe.close(() => resolve(port));
-    });
-  });
-}
-
-let child = null;
-let dataDir = '';
-let base = '';
-let output = '';
-
-async function startServer() {
-  const port = await freePort();
-  dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wirdi-e2e-'));
-  base = `http://127.0.0.1:${port}`;
-  child = spawn(SERVER_NODE, ['server/src/main.js'], {
-    cwd: ROOT,
-    // The server tells its two sides apart by the Host header, so APP_HOST is the address called here.
-    env: { ...process.env, PORT: String(port), BIND: '127.0.0.1', WIRDI_DATA: dataDir, TRUST_PROXY: '0', APP_HOST: '127.0.0.1' },
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  child.stdout.on('data', (chunk) => { output += chunk; });
-  child.stderr.on('data', (chunk) => { output += chunk; });
-  const gone = new Promise((resolve) => child.once('exit', resolve));
-  for (let i = 0; i < 100; i++) {
-    if (child.exitCode !== null) break;
-    try {
-      const res = await fetch(`${base}/api/v1/health`);
-      if (res.ok) return;
-    } catch {}
-    await Promise.race([gone, new Promise((r) => setTimeout(r, 100))]);
-  }
-  throw new Error(`The server did not start.\n${output}`);
-}
-
-async function stopServer() {
-  if (child && child.exitCode === null && child.signalCode === null) {
-    const gone = new Promise((resolve) => child.once('exit', resolve));
-    child.kill('SIGTERM');
-    const slow = setTimeout(() => child.kill('SIGKILL'), 5000);
-    await gone;
-    clearTimeout(slow);
-  }
-  if (dataDir) fs.rmSync(dataDir, { recursive: true, force: true });
-}
 
 /** A phone with nothing on it, past the first-start screens, signed out. */
 function emptyPhone() {
@@ -88,12 +28,24 @@ function emptyPhone() {
 }
 
 test('end to end with the real server', { skip: CAN_RUN ? false : 'the server needs Node 24, and none was found' }, async (t) => {
+  // Sharing is closed on a server until its owner opens it; this walk-through has it open, to go through it.
+  const server = realServer({ ALLOW_SHARING: '1' });
   // Registered first: the server is stopped also when it starts but never answers.
-  t.after(stopServer);
-  await startServer();
+  t.after(server.stop);
+  await server.start();
+  const { base } = server;
+  // The account sends what the server says it offers, as in the app. A server from before that
+  // question existed answers 404: it took the progress of everyone who agreed.
+  let offers = { signup: true, sharing: true };
+  try {
+    const said = await createApi({ base }).content();
+    offers = { signup: said.signup === true, sharing: said.sharing === true };
+  } catch (err) {
+    if (!(err instanceof ApiError) || err.code !== 'not_found') throw err;
+  }
   // The server allows five password tries per email in ten minutes (sign-up, sign-in and deletion
   // each count as one), so this walk-through makes exactly five.
-  const acc = makeAccount({ api: createApi({ base }) });
+  const acc = makeAccount({ api: createApi({ base }), offers: () => offers });
   const today = dayKey();
   let shares = false;
   let first = '';
@@ -176,7 +128,7 @@ test('end to end with the real server', { skip: CAN_RUN ? false : 'the server ne
   });
 
   await t.test('the server log holds no email and no password', () => {
-    assert.ok(output.includes('listening'));
-    assert.ok(!output.includes(EMAIL) && !output.includes(PASSWORD));
+    assert.ok(server.output.includes('listening'));
+    assert.ok(!server.output.includes(EMAIL) && !server.output.includes(PASSWORD));
   });
 });

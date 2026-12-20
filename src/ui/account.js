@@ -1,5 +1,7 @@
-// The Account page and its sheets. An account is optional: it adds a backup and, when the person
-// agreed, shares a few daily numbers with the Wirdi team.
+// The Account page and its sheets. An account is optional: it adds a backup and, where the server
+// offers it and the person agreed, shares a few daily numbers with the Wirdi team.
+// The page follows what the server offers at the moment: whether new accounts are open, and
+// whether sharing is offered at all. It asks the server each time it opens.
 // A password lives in its field only while it is typed. It is handed to src/account and never kept.
 import { useState, useEffect, useReducer } from 'preact/hooks';
 import { html } from './html.js';
@@ -8,6 +10,7 @@ import { openPage, openSheet, closeSheet, toast } from './nav.js';
 import { account, MIN_PASSWORD } from '../account/index.js';
 import { getSession, watchSession } from '../account/session.js';
 import { daySummary, progressSummary } from '../account/progress.js';
+import { content } from '../content/remote.js';
 import { dayKey, longDate } from '../lib/dates.js';
 import { t, locale } from '../i18n/index.js';
 
@@ -15,7 +18,7 @@ import { t, locale } from '../i18n/index.js';
 const NEED = { need_email: 'email', need_email_shape: 'emailShape', need_password: 'password', need_password_length: 'passwordLength', need_password_match: 'passwordMatch', need_consent: 'consent' };
 const ERR = {
   network: 'network', unauthorized: 'unauthorized', ended: 'ended', wrong_key: 'wrongKey', rate_limited: 'rateLimited', disabled: 'disabled',
-  signup_closed: 'signupClosed', exists: 'exists', conflict: 'conflict', backup_first: 'backupFirst', too_large: 'tooLarge', busy: 'busy',
+  signup_closed: 'signupClosed', sharing_closed: 'sharingClosed', exists: 'exists', conflict: 'conflict', backup_first: 'backupFirst', too_large: 'tooLarge', busy: 'busy',
   server_error: 'server', bad_request: 'refused', forbidden: 'refused', not_found: 'refused', method_not_allowed: 'refused',
   sharing_off: 'sharingOff', no_backup: 'noBackup', cannot_open: 'cannotOpen', bad_backup: 'badBackup', unsupported: 'unsupported',
 };
@@ -46,6 +49,8 @@ function useWork() {
       (err) => {
         setBusy(false);
         const code = codeOf(err);
+        // The server stopped offering this since the page asked: ask again, so the page follows.
+        if (code === 'sharing_closed' || code === 'signup_closed') content.check({ force: true });
         if (code === 'ended') {
           // The server ended the sign-in. The page behind now shows the sign-in form.
           closeSheet();
@@ -80,6 +85,11 @@ function SignedOut({ last }) {
   const [agree, setAgree] = useState(false);
   const { busy, problem, run, clear } = useWork();
   const creating = mode === 'create';
+  const offers = content.offers();
+  // A box that went away comes back unticked: a yes is given to the box that is on the screen.
+  useEffect(() => {
+    if (!offers.sharing) setAgree(false);
+  }, [offers.sharing]);
   const choose = (id) => {
     setMode(id);
     clear();
@@ -101,25 +111,29 @@ function SignedOut({ last }) {
       <div class="card fields">
         <${Segments} value=${mode} options=${[['create', t('account.create')], ['signin', t('account.signIn')]]} onChange=${choose} />
       </div>
-      <form class="account-form" novalidate onSubmit=${submit}>
-        <div class="form">
-          <label>${t('account.email')}
-            <input type="email" dir="ltr" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck=${false} value=${email} onInput=${(e) => setEmail(e.target.value)} />
-          </label>
-          <${PasswordField} label=${t('account.password')} hint=${creating ? t('account.passwordHint', { n: MIN_PASSWORD }) : ''} value=${password} onInput=${setPassword} fresh=${creating} />
-          ${creating && html`<${PasswordField} label=${t('account.passwordAgain')} value=${again} onInput=${setAgain} fresh=${true} />`}
-        </div>
-        ${creating && html`
-          <label class="agree">
-            <input type="checkbox" checked=${agree} onChange=${(e) => setAgree(e.target.checked)} />
-            <span>${t('account.consent')}</span>
-          </label>
-          <p class="note">${t('account.consentNote')}</p>
+      ${creating && !offers.signup
+        ? html`<p class="notice">${t('account.signupClosed')}</p>`
+        : html`
+          <form class="account-form" novalidate onSubmit=${submit}>
+            <div class="form">
+              <label>${t('account.email')}
+                <input type="email" dir="ltr" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck=${false} value=${email} onInput=${(e) => setEmail(e.target.value)} />
+              </label>
+              <${PasswordField} label=${t('account.password')} hint=${creating ? t('account.passwordHint', { n: MIN_PASSWORD }) : ''} value=${password} onInput=${setPassword} fresh=${creating} />
+              ${creating && html`<${PasswordField} label=${t('account.passwordAgain')} value=${again} onInput=${setAgain} fresh=${true} />`}
+            </div>
+            ${creating && offers.sharing && html`
+              <label class="agree">
+                <input type="checkbox" checked=${agree} onChange=${(e) => setAgree(e.target.checked)} />
+                <span>${t('account.consent')}</span>
+              </label>
+              <p class="note">${t('account.consentNote')}</p>
+            `}
+            <p class="note">${t('account.forgetNote')}</p>
+            <${Problem} text=${problem} />
+            <button class="btn wide" type="submit" disabled=${busy}>${busy ? t('account.working') : creating ? t('account.create') : t('account.signIn')}</button>
+          </form>
         `}
-        <p class="note">${t('account.forgetNote')}</p>
-        <${Problem} text=${problem} />
-        <button class="btn wide" type="submit" disabled=${busy}>${busy ? t('account.working') : creating ? t('account.create') : t('account.signIn')}</button>
-      </form>
       <${PrivacyLink} />
     <//>
   `;
@@ -136,6 +150,7 @@ function SignedIn({ s }) {
   const today = dayKey();
   const numbers = daySummary(today);
   const { streak } = progressSummary(today);
+  const offered = content.offers().sharing;
   const choose = () => openSheet({ name: 'accountConflict' });
   // Another phone saved in between: that is a question for the person, not an error to show.
   const orChoose = (err) => {
@@ -178,16 +193,24 @@ function SignedIn({ s }) {
 
       <section class="block">
         <div class="block-head"><h2>${t('account.share')}</h2></div>
-        <div class="card fields">
-          <${Toggle} label=${t('account.shareToggle')} hint=${s.share ? t('account.shareOn') : t('account.shareOff')} value=${!!s.share} onChange=${(on) => openSheet({ name: 'accountShare', on })} />
-        </div>
-        <div class="card pad shared">
-          <p class="shared-head">${t('account.numbersHead')}</p>
-          ${NUMBERS.map((id) => html`<div class="shared-row" key=${id}><span>${t(`account.num.${id}`)}</span><b dir="ltr">${numbers[id]}</b></div>`)}
-          <div class="shared-row"><span>${t('account.num.streak')}</span><b dir="ltr">${streak}</b></div>
-        </div>
-        ${s.share && html`<p class="note">${isDay(s.sharedDay) ? t('account.lastSent', { date: dateText(s.sharedDay) }) : t('account.notSent')}</p>`}
-        <p class="note">${t('account.consentNote')}</p>
+        ${!offered && html`<p class="notice">${t('account.shareClosed')}</p>`}
+        ${!offered && !!s.share && html`
+          <div class="card fields">
+            <${Toggle} label=${t('account.shareToggle')} hint=${t('account.shareHeld')} value=${true} onChange=${() => openSheet({ name: 'accountShare', on: false })} />
+          </div>
+        `}
+        ${offered && html`
+          <div class="card fields">
+            <${Toggle} label=${t('account.shareToggle')} hint=${s.share ? t('account.shareOn') : t('account.shareOff')} value=${!!s.share} onChange=${(on) => openSheet({ name: 'accountShare', on })} />
+          </div>
+          <div class="card pad shared">
+            <p class="shared-head">${t('account.numbersHead')}</p>
+            ${NUMBERS.map((id) => html`<div class="shared-row" key=${id}><span>${t(`account.num.${id}`)}</span><b dir="ltr">${numbers[id]}</b></div>`)}
+            <div class="shared-row"><span>${t('account.num.streak')}</span><b dir="ltr">${streak}</b></div>
+          </div>
+          ${s.share && html`<p class="note">${isDay(s.sharedDay) ? t('account.lastSent', { date: dateText(s.sharedDay) }) : t('account.notSent')}</p>`}
+          <p class="note">${t('account.consentNote')}</p>
+        `}
       </section>
 
       <section class="block">
@@ -206,6 +229,12 @@ export function AccountPage() {
   const [, redraw] = useReducer((n) => n + 1, 0);
   // The quiet upkeep can finish, or the server can end the sign-in, while this page is open.
   useEffect(() => watchSession(redraw), []);
+  // What the server offers can have changed since the daily check: ask as the page opens, and follow the answer.
+  useEffect(() => {
+    const stop = content.watch(redraw);
+    content.check({ force: true });
+    return stop;
+  }, []);
   const s = getSession();
   return s && s.token ? html`<${SignedIn} s=${s} />` : html`<${SignedOut} last=${s} />`;
 }

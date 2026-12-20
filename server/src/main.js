@@ -14,6 +14,7 @@ app.server.listen(config.port, config.bind, () => {
   const admins = app.store.q.listAdmins.all().length;
   console.log(`Wirdi server ${app.config.version} listening on port ${app.server.address().port}`);
   console.log(`  app:   ${app.config.appHost}   admin: ${app.config.adminHost}`);
+  console.log(`  new accounts: ${app.config.allowSignup ? 'open' : 'closed'}   shared progress: ${app.config.allowSharing ? 'open' : 'closed (ALLOW_SHARING=0)'}`);
   if (!admins) console.log('  No admin yet. Make one with: node server/src/cli.js admin:create you@example.com');
 });
 

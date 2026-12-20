@@ -1,5 +1,6 @@
-// Talks to the Wirdi server (server/README.md has the contract). Every failure comes back as an
-// ApiError with a short code, so the screens can say it in plain words and never show a raw error.
+// Talks to the Wirdi server (server/README.md has the contract): the optional account, and what
+// the server holds for every phone (the Quran text, the daily facts). Every failure comes back as
+// an ApiError with a short code, so the screens can say it in plain words and never show a raw error.
 import { BUILD } from '../build-info.js';
 
 /** `code` is one of the server's error codes, or 'network' when no usable answer came. */
@@ -17,7 +18,7 @@ export class ApiError extends Error {
 }
 
 const SERVER_CODES = new Set([
-  'bad_request', 'unauthorized', 'disabled', 'signup_closed', 'wrong_key', 'sharing_off', 'forbidden', 'not_found',
+  'bad_request', 'unauthorized', 'disabled', 'signup_closed', 'sharing_closed', 'wrong_key', 'sharing_off', 'forbidden', 'not_found',
   'method_not_allowed', 'conflict', 'too_large', 'rate_limited', 'server_error', 'busy',
 ]);
 // For an answer without a code we know (a proxy's own error page, say).
@@ -86,8 +87,37 @@ export function createApi({ base = BUILD.apiUrl, fetch: fetchFn = null, timeoutM
     });
   }
 
+  /**
+   * The stored Quran file, as the very bytes the server sent: its terms allow exact copies only,
+   * so it is not read as text here. It is public and carries no token.
+   */
+  async function file(path) {
+    const stop = typeof AbortController === 'function' ? new AbortController() : null;
+    // More than a megabyte on a weak connection gets twice the time.
+    const timer = stop ? setTimeout(() => stop.abort(), timeoutMs * 2) : 0;
+    let status = 0;
+    try {
+      const doFetch = fetchFn || globalThis.fetch;
+      // The browser may keep the file for a day; it is asked to check with the server first, so that
+      // a copy from before the owner's last upload is never handed back as the new one.
+      const res = await doFetch(`${base}/api/v1/${path}`, { method: 'GET', headers: { Accept: 'text/plain' }, credentials: 'omit', cache: 'no-cache', signal: stop ? stop.signal : undefined });
+      status = Number(res && res.status) || 0;
+      if (status >= 200 && status < 300 && typeof res.arrayBuffer === 'function') return await res.arrayBuffer();
+    } catch {
+      throw new ApiError('network');
+    } finally {
+      clearTimeout(timer);
+    }
+    throw new ApiError(BY_STATUS[status] || (status >= 500 ? 'server_error' : 'network'), { status });
+  }
+
   return {
     base,
+    // What the server has for every phone, and what it offers. These three carry no token and
+    // nothing about the person, with or without an account.
+    content: () => call('GET', 'content'),
+    facts: () => call('GET', 'content/facts'),
+    quranFile: () => file('content/quran'),
     /** The salt the keys of this email are derived with. Says nothing about whether the account exists. */
     salt: (email) => call('POST', 'accounts/salt', { body: { email } }),
     signUp: (fields) => call('POST', 'accounts', { body: fields }),

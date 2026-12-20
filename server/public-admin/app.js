@@ -47,13 +47,16 @@ function bytes(n) {
   return `${value.toFixed(value < 10 ? 1 : 0)} ${units[i]}`;
 }
 
-/** One call to the admin API. A 401 anywhere but the sign-in form means the session ended. */
-async function api(method, path, body) {
+/**
+ * One call to the admin API. A 401 anywhere but the sign-in form means the session ended.
+ * `file` is sent as it is, byte for byte (the Quran text file); everything else goes as JSON.
+ */
+async function api(method, path, body, file) {
   const res = await fetch(`/admin/api${path}`, {
     method,
     credentials: 'same-origin',
-    headers: body ? { 'Content-Type': 'application/json' } : {},
-    body: body ? JSON.stringify(body) : undefined,
+    headers: file ? { 'Content-Type': 'text/plain' } : body ? { 'Content-Type': 'application/json' } : {},
+    body: file || (body ? JSON.stringify(body) : undefined),
   });
   if (res.status === 204) return null;
   let data = null;
@@ -66,6 +69,8 @@ async function api(method, path, body) {
     const err = new Error((data && data.message) || 'The request did not work. Try again.');
     err.status = res.status;
     if (res.status === 429) err.message = 'Too many tries. Wait a few minutes, then try again.';
+    // A "too large" that is not the server's own came from the proxy in front of it.
+    if (res.status === 413 && !(data && data.message)) err.message = 'The upload was refused as too large before it reached the Wirdi server. The proxy in front of it has to let 4 MB through.';
     throw err;
   }
   return data;
@@ -295,6 +300,9 @@ async function overviewScreen(view) {
     h('div', { class: 'head' }, h('h1', null, 'Overview'), h('span', { class: 'muted small' }, `Server day: ${longDay(o.today)} (UTC)`)),
     h('section', { class: 'notice' },
       h('h2', null, 'What this dashboard can and cannot show'),
+      o.sharing === false && h('p', { class: 'switched-off' },
+        h('strong', null, 'Sharing is switched off on this server.'),
+        ' No phone can switch it on and no new progress is taken (the setting ALLOW_SHARING is 0). What a person shared before stays until they erase it, which they can still do at any time.'),
       h('p', null, 'For anyone who has not agreed to share their progress, it cannot show what a person prays or reads. Their prayers, Quran pages and adhkar stay on the phone; the server does not hold them, so nobody here can look them up. For them an account is an email address, a language, a platform and the day it was last used.'),
       h('p', null, 'A person who switched sharing on, with a separate yes, sends one line a day: how many prayers (and how many on time), Quran pages, adhkar sets and counter taps, and their streak. Never which prayer, which page or at what hour. They can stop at any time, and what they shared is erased in the same step. Opening one person’s page is written to the audit log. A backup is encrypted on the phone and cannot be opened here.')),
     h('div', { class: 'tiles' },
@@ -316,8 +324,11 @@ async function overviewScreen(view) {
       barChart({ title: 'Adhkar sets per day', unit: 'adhkar sets', rows: pulse('adhkar'), withheldNote: `Hidden: fewer than ${least} reports` })));
 }
 
-/** A small window that asks before a change. With `mustType`, the button works only once that text is typed. */
-function ask({ title, text, action, danger, mustType, onYes }) {
+/**
+ * A small window that asks before a change. With `mustType`, the button works only once that text is
+ * typed; `typeLabel` says what to type when it is not an email address.
+ */
+function ask({ title, text, action, danger, mustType, typeLabel, onYes }) {
   const typed = mustType ? h('input', { type: 'text', id: 'confirm-text', autocomplete: 'off' }) : null;
   const yes = h('button', { class: `btn ${danger ? 'danger solid' : 'primary'}`, type: 'submit', disabled: !!mustType }, action);
   const problem = h('p', { class: 'error', role: 'alert', hidden: true });
@@ -338,7 +349,7 @@ function ask({ title, text, action, danger, mustType, onYes }) {
     },
   },
   h('h2', null, title), h('p', null, text),
-  typed && h('div', null, h('label', { htmlFor: 'confirm-text' }, 'Type the email address to confirm'), typed),
+  typed && h('div', null, h('label', { htmlFor: 'confirm-text' }, typeLabel || 'Type the email address to confirm'), typed),
   problem,
   h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => box.close() }, 'Cancel'), yes)));
   box.addEventListener('close', () => box.remove());
@@ -520,6 +531,271 @@ async function accountScreen(view, id) {
   });
 }
 
+// ---- content: the Quran text and the daily facts ----
+
+// The same ceiling as the server's. Checked here too, so a wrong file is not sent for nothing.
+const QURAN_FILE_MAX = 4 * 1024 * 1024;
+const FACT_LANGS = [['ar', 'Arabic'], ['fr', 'French'], ['en', 'English']];
+// What the list of facts was last asked for; kept while the dashboard is open, like the account list.
+const factsState = { status: '', page: 1 };
+
+/** The start of a fact, short enough for one line of the list: the first language that has a text. */
+function preview(f) {
+  const chars = Array.from((f.en || f.fr || f.ar).replace(/\s+/g, ' '));
+  return chars.length > 90 ? `${chars.slice(0, 90).join('')}…` : chars.join('');
+}
+
+/**
+ * The Quran text: what is stored now, and the one way to change it, which is a whole new file.
+ * `q` is null when nothing is stored. `after(message)` draws the card again once something changed.
+ */
+function quranCard(q, after, said) {
+  const file = h('input', { type: 'file', id: 'quran-file', accept: '.txt,text/plain' });
+  const upload = h('button', { class: 'btn primary', type: 'button' }, q ? 'Upload and replace' : 'Upload');
+  const problem = h('p', { class: 'error', role: 'alert', hidden: true });
+  const refuse = (text) => {
+    problem.textContent = text;
+    problem.hidden = false;
+  };
+  upload.addEventListener('click', async () => {
+    const chosen = file.files && file.files[0];
+    problem.hidden = true;
+    if (!chosen) {
+      refuse('Choose the file first.');
+      return;
+    }
+    if (chosen.size > QURAN_FILE_MAX) {
+      refuse('The file is larger than 4 MB. The Tanzil file is much smaller: is this the right one?');
+      return;
+    }
+    upload.disabled = true;
+    try {
+      // The file itself is handed over, not its text: reading it here could change a byte.
+      await api('PUT', '/content/quran', null, chosen);
+      await after('The file was checked and stored.');
+    } catch (err) {
+      if (err.status === 401) {
+        me = null;
+        render();
+        return;
+      }
+      // The server's own sentence says what is wrong with the file.
+      refuse(err.message);
+      upload.disabled = false;
+    }
+  });
+  const remove = q && h('button', { class: 'btn danger', type: 'button', onclick: () => ask({
+    title: 'Delete the Quran text?',
+    text: 'The server will hold no Quran text, and the app will find none to download until you upload the file again. A phone that already has it keeps its copy.',
+    action: 'Delete',
+    danger: true,
+    mustType: 'delete',
+    typeLabel: 'Type the word delete to confirm',
+    onYes: async () => {
+      await api('DELETE', '/content/quran');
+      await after('The Quran text was deleted.');
+    },
+  }) }, 'Delete');
+
+  return h('section', { class: 'card content-card' },
+    h('h2', null, 'Quran text'),
+    h('p', { class: 'form-note' }, 'Upload the file from the Tanzil Project unchanged. Its terms allow exact copies only and ask for a credit, which the app shows.'),
+    q
+      ? [
+        h('dl', { class: 'facts' },
+          fact('Stored since', longDay(q.uploadedDay)),
+          fact('Size', bytes(q.bytes)),
+          fact('Ayahs', count(q.ayahs)),
+          fact('Version', count(q.version)),
+          fact('SHA-256 of the file', h('code', null, q.sha256))),
+        h('h3', { class: 'sub-title' }, 'The notice that came with the file'),
+        // The file's own lines, put on the page as text.
+        h('pre', { class: 'notice-lines', tabindex: '0' }, q.notice.join('\n')),
+      ]
+      : h('p', { class: 'none-yet' }, 'No Quran text is stored yet, so the app has none to download.'),
+    h('div', { class: 'upload' },
+      h('div', { class: 'pick' }, h('label', { htmlFor: 'quran-file' }, q ? 'Another file, to replace this one' : 'The file to upload'), file),
+      h('div', { class: 'row-btns' }, upload, remove)),
+    said && h('p', { class: 'ok', role: 'status' }, said),
+    problem);
+}
+
+/** The Quran text card, the form for one fact, and the list of facts. */
+async function contentScreen(view) {
+  const state = factsState;
+  const quranBox = h('div', null, h('p', { class: 'loading' }, 'Loading…'));
+  const sums = h('p', { class: 'section-note' });
+  const list = h('div', null);
+  // The fact that is in the form now, or null while the form adds a new one.
+  let editing = null;
+
+  const showSums = (f) => {
+    sums.textContent = `${count(f.total)} ${f.total === 1 ? 'fact' : 'facts'}: ${count(f.published)} published, ${count(f.drafts)} ${f.drafts === 1 ? 'draft' : 'drafts'}. The app shows one published fact a day.`;
+  };
+  const showQuran = (said) => load(quranBox, async () => {
+    const c = await api('GET', '/content');
+    showSums(c.facts);
+    quranBox.replaceChildren(quranCard(c.quran, showQuran, said));
+  });
+
+  // ---- the form ----
+  const boxes = Object.fromEntries(FACT_LANGS.map(([lang]) => [lang, h('textarea', {
+    id: `fact-${lang}`,
+    lang,
+    // Arabic is written from the right; the other two from the left.
+    dir: lang === 'ar' ? 'rtl' : 'ltr',
+    rows: 4,
+    maxLength: 700,
+  })]));
+  const source = h('input', { type: 'text', id: 'fact-source', required: true, maxLength: 300, autocomplete: 'off' });
+  const status = h('select', { id: 'fact-status' }, h('option', { value: 'draft' }, 'Draft'), h('option', { value: 'published' }, 'Published'));
+  const formTitle = h('h2', null);
+  const save = h('button', { class: 'btn primary', type: 'submit' });
+  const cancel = h('button', { class: 'btn', type: 'button', onclick: () => fill(null) }, 'Cancel');
+  const saved = h('p', { class: 'ok', role: 'status', hidden: true });
+  const problem = h('p', { class: 'error', role: 'alert', hidden: true });
+
+  /** Puts a fact in the form to change it, or empties the form for a new one. */
+  function fill(f) {
+    editing = f;
+    for (const [lang] of FACT_LANGS) boxes[lang].value = f ? f[lang] : '';
+    source.value = f ? f.source : '';
+    status.value = f ? f.status : 'draft';
+    formTitle.textContent = f ? `Change fact ${f.id}` : 'Add a fact';
+    save.textContent = f ? 'Save the changes' : 'Add the fact';
+    cancel.hidden = !f;
+    problem.hidden = true;
+  }
+
+  const form = h('form', {
+    class: 'card content-card fact-form',
+    onsubmit: async (event) => {
+      event.preventDefault();
+      const body = { ar: boxes.ar.value, fr: boxes.fr.value, en: boxes.en.value, source: source.value, status: status.value };
+      const publishes = body.status === 'published' && (!editing || editing.status !== 'published');
+      const send = async () => {
+        if (editing) await api('PATCH', `/content/facts/${editing.id}`, body);
+        else await api('POST', '/content/facts', body);
+        saved.textContent = body.status === 'published' ? 'Saved. The app shows this fact.' : 'Saved as a draft. The app does not show it.';
+        saved.hidden = false;
+        fill(null);
+        await showFacts();
+      };
+      problem.hidden = true;
+      saved.hidden = true;
+      // Publishing asks first, from the form as from the list.
+      if (publishes) {
+        askToPublish(body.source, send);
+        return;
+      }
+      save.disabled = true;
+      try {
+        await send();
+      } catch (err) {
+        if (err.status === 401) {
+          me = null;
+          render();
+          return;
+        }
+        problem.textContent = err.message;
+        problem.hidden = false;
+      }
+      save.disabled = false;
+    },
+  },
+  formTitle,
+  h('p', { class: 'form-note' }, 'Each fact needs its source. Have someone qualified check a religious text before you publish it.'),
+  h('div', { class: 'fact-texts' }, FACT_LANGS.map(([lang, name]) => h('div', null, h('label', { htmlFor: `fact-${lang}` }, name), boxes[lang]))),
+  h('div', { class: 'fact-meta' },
+    h('div', null, h('label', { htmlFor: 'fact-source' }, 'Source (needed): where this comes from'), source),
+    h('div', null, h('label', { htmlFor: 'fact-status' }, 'Status'), status)),
+  h('div', { class: 'row-btns' }, save, cancel),
+  saved, problem);
+
+  // ---- the list ----
+  function askToPublish(sourceText, onYes) {
+    ask({
+      title: 'Publish this fact?',
+      text: `The app will show it to everyone, with its source (${sourceText}). Have someone qualified check a religious text before you publish it.`,
+      action: 'Publish',
+      onYes,
+    });
+  }
+  const setStatus = (f, next) => api('PATCH', `/content/facts/${f.id}`, { status: next }).then(() => {
+    if (editing && editing.id === f.id) fill(null);
+    return showFacts();
+  });
+
+  const filter = h('select', { id: 'facts-status' }, h('option', { value: '' }, 'All'), h('option', { value: 'published' }, 'Published'), h('option', { value: 'draft' }, 'Drafts'));
+  filter.value = state.status;
+  filter.addEventListener('change', () => {
+    state.status = filter.value;
+    state.page = 1;
+    showFacts();
+  });
+
+  function showFacts() {
+    return load(list, async () => {
+      const [c, data] = await Promise.all([api('GET', '/content'), api('GET', `/content/facts?status=${state.status}&page=${state.page}`)]);
+      // The last fact of the last page was deleted or changed its status: show the page before it.
+      if (data.page > data.pages) {
+        state.page = data.pages;
+        await showFacts();
+        return;
+      }
+      showSums(c.facts);
+      const cell = (label, value, cls) => h('td', { 'data-label': label, class: cls }, value);
+      const rows = data.items.map((f) => h('tr', null,
+        cell('Status', h('span', { class: `badge ${f.status}` }, f.status)),
+        // dir="auto" lets a line of Arabic start from the right and a line of French from the left.
+        cell('Fact', h('div', { class: 'preview' },
+          h('span', { dir: 'auto' }, preview(f)),
+          h('span', { class: 'langs' }, FACT_LANGS.filter(([lang]) => f[lang]).map(([, name]) => name).join(' · '))), 'fact-text'),
+        cell('Source', f.source, 'source'),
+        cell('Changed', shortDay(f.updatedDay)),
+        h('td', { class: 'actions' },
+          h('button', { class: 'btn small', onclick: () => { saved.hidden = true; fill(f); boxes.ar.focus(); } }, 'Change'),
+          f.status === 'draft'
+            ? h('button', { class: 'btn small', onclick: () => askToPublish(f.source, () => setStatus(f, 'published')) }, 'Publish')
+            : h('button', { class: 'btn small', onclick: () => ask({
+              title: 'Unpublish this fact?',
+              text: 'The app stops showing it. It stays here as a draft, and you can publish it again.',
+              action: 'Unpublish',
+              onYes: () => setStatus(f, 'draft'),
+            }) }, 'Unpublish'),
+          h('button', { class: 'btn small danger', onclick: () => ask({
+            title: 'Delete this fact?',
+            text: `Fact ${f.id} (“${preview(f)}”) is erased from the server for good.${f.status === 'published' ? ' The app stops showing it.' : ''}`,
+            action: 'Delete for good',
+            danger: true,
+            onYes: async () => {
+              await api('DELETE', `/content/facts/${f.id}`);
+              if (editing && editing.id === f.id) fill(null);
+              await showFacts();
+            },
+          }) }, 'Delete'))));
+      list.replaceChildren(
+        h('div', { class: 'card table-card wide' }, rows.length
+          ? h('table', { class: 'stack' },
+            h('thead', null, h('tr', null, ['Status', 'Fact', 'Source', 'Changed', ''].map((t) => h('th', null, t)))),
+            h('tbody', null, rows))
+          : h('p', { class: 'empty' }, state.status ? 'No fact matches.' : 'No fact yet.')),
+        pager(data, data.total === 1 ? 'fact' : 'facts', (page) => { state.page = page; showFacts(); }));
+    });
+  }
+
+  fill(null);
+  view.replaceChildren(
+    h('div', { class: 'head' }, h('h1', null, 'Content'), h('span', { class: 'muted small' }, 'What the app takes from this server. Every change here is written to the audit log.')),
+    quranBox,
+    h('h2', { class: 'section-title' }, 'Daily facts'),
+    sums,
+    form,
+    h('div', { class: 'filters one' }, h('div', null, h('label', { htmlFor: 'facts-status' }, 'Show'), filter)),
+    list);
+  await Promise.all([showQuran(), showFacts()]);
+}
+
 const ACTIONS = {
   login: 'Signed in',
   logout: 'Signed out',
@@ -530,7 +806,18 @@ const ACTIONS = {
   'account.view': 'Opened an account’s page',
   'admin.create': 'Admin created (command line)',
   'admin.remove': 'Admin removed (command line)',
+  'content.quran.upload': 'Uploaded the Quran text',
+  'content.quran.delete': 'Deleted the Quran text',
+  'content.fact.create': 'Added a fact',
+  'content.fact.update': 'Changed a fact',
+  'content.fact.delete': 'Deleted a fact',
 };
+
+/** What a log line is about: an account id, or the number of a fact. Never a text. */
+function auditTarget(row) {
+  if (!row.targetId) return '–';
+  return row.action.startsWith('content.fact.') ? `fact ${row.targetId}` : h('code', null, row.targetId);
+}
 
 async function auditScreen(view) {
   const list = h('div', null);
@@ -539,12 +826,12 @@ async function auditScreen(view) {
     list.replaceChildren(
       h('div', { class: 'card table-card' }, data.items.length
         ? h('table', { class: 'stack' },
-          h('thead', null, h('tr', null, ['When', 'Admin', 'What', 'Account id'].map((t) => h('th', null, t)))),
+          h('thead', null, h('tr', null, ['When', 'Admin', 'What', 'Account or fact'].map((t) => h('th', null, t)))),
           h('tbody', null, data.items.map((row) => h('tr', null,
             h('td', { 'data-label': 'When' }, new Date(row.at).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' })),
             h('td', { 'data-label': 'Admin', class: 'email' }, row.admin),
             h('td', { 'data-label': 'What' }, ACTIONS[row.action] || row.action),
-            h('td', { 'data-label': 'Account id' }, row.targetId ? h('code', null, row.targetId) : '–')))))
+            h('td', { 'data-label': 'Account or fact' }, auditTarget(row))))))
         : h('p', { class: 'empty' }, 'Nothing has been done yet.')),
       pager(data, data.total === 1 ? 'entry' : 'entries', go));
   });
@@ -554,7 +841,7 @@ async function auditScreen(view) {
   await go(1);
 }
 
-const SCREENS = { overview: ['Overview', overviewScreen], accounts: ['Accounts', accountsScreen], audit: ['Audit log', auditScreen] };
+const SCREENS = { overview: ['Overview', overviewScreen], accounts: ['Accounts', accountsScreen], content: ['Content', contentScreen], audit: ['Audit log', auditScreen] };
 
 function render() {
   if (!me) {

@@ -15,6 +15,8 @@ services:
       # A reverse proxy (Caddy, Nginx, Traefik) adds HTTPS in front and passes the Host header through.
       TRUST_PROXY: "1"
       ALLOW_SIGNUP: "1"
+      # Shared progress is sensitive data: this stays "0" until the owner's legal steps are done (see the README).
+      ALLOW_SHARING: "0"
     # Reachable from this machine only: the reverse proxy is the one door to the internet.
     ports:
       - "127.0.0.1:8787:8787"

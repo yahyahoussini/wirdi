@@ -9,6 +9,9 @@ import { DatabaseSync } from 'node:sqlite';
 // which prayer was prayed or which page was read. Times about a person are days, never hours.
 // The one table about worship is "progress": five numbers a day, and only for an account that agreed
 // to share them (share_progress = 1, with the day of that consent). It is emptied when they stop.
+// The last three tables are about no person: the Quran text file the owner uploaded (one row, the
+// bytes as they came), the daily facts he wrote, and a counter for each that only ever goes up, so a
+// phone can tell that something changed, also after a delete.
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS accounts (
   id            TEXT PRIMARY KEY,
@@ -93,6 +96,31 @@ CREATE TABLE IF NOT EXISTS meta (
   key   TEXT PRIMARY KEY,
   value BLOB NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS quran_text (
+  id           INTEGER PRIMARY KEY CHECK (id = 1),
+  version      INTEGER NOT NULL,
+  sha256       TEXT NOT NULL,
+  uploaded_day TEXT NOT NULL,
+  data         BLOB NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS facts (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  status      TEXT NOT NULL CHECK (status IN ('draft', 'published')),
+  ar          TEXT NOT NULL DEFAULT '',
+  fr          TEXT NOT NULL DEFAULT '',
+  en          TEXT NOT NULL DEFAULT '',
+  source      TEXT NOT NULL,
+  created_day TEXT NOT NULL,
+  updated_day TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS facts_status ON facts (status, id);
+
+CREATE TABLE IF NOT EXISTS content_versions (
+  name    TEXT PRIMARY KEY,
+  version INTEGER NOT NULL
+) WITHOUT ROWID;
 `;
 
 // Columns that came after the first release. A new database has them from the table above; one made
@@ -103,7 +131,10 @@ const ADDED_COLUMNS = [
   ['accounts', 'streak', 'INTEGER NOT NULL DEFAULT 0'],
 ];
 
-/** Brings an older database up to today's tables. New tables come from SCHEMA; this adds the columns. */
+/**
+ * Brings an older database up to today's tables. New tables (progress, and later the Quran text and
+ * the facts) come from SCHEMA, which only makes what is missing; this adds the columns.
+ */
 function upgrade(db) {
   const missing = () => ADDED_COLUMNS.filter(([table, column]) => !db.prepare(`PRAGMA table_info(${table})`).all().some((c) => c.name === column));
   if (!missing().length) return;
@@ -228,6 +259,27 @@ export function openDb(dataDir) {
                      a.share_progress, a.share_consent_day, a.streak,
                      EXISTS (SELECT 1 FROM backups b WHERE b.account_id = a.id) AS has_backup
                    FROM accounts a WHERE a.id = ?`),
+
+    // Content the owner manages. The Quran text is one row; its bytes go in and come out untouched.
+    quranInfo: p('SELECT version, sha256, uploaded_day, length(data) AS bytes FROM quran_text WHERE id = 1'),
+    quranData: p('SELECT sha256, data FROM quran_text WHERE id = 1'),
+    quranPut: p(`INSERT INTO quran_text (id, version, sha256, uploaded_day, data) VALUES (1, :version, :sha256, :day, :data)
+                 ON CONFLICT (id) DO UPDATE SET version = excluded.version, sha256 = excluded.sha256,
+                   uploaded_day = excluded.uploaded_day, data = excluded.data`),
+    dropQuran: p('DELETE FROM quran_text WHERE id = 1'),
+    factById: p('SELECT * FROM facts WHERE id = ?'),
+    factAdd: p(`INSERT INTO facts (status, ar, fr, en, source, created_day, updated_day)
+                VALUES (:status, :ar, :fr, :en, :source, :day, :day)`),
+    factSet: p('UPDATE facts SET status = :status, ar = :ar, fr = :fr, en = :en, source = :source, updated_day = :day WHERE id = :id'),
+    dropFact: p('DELETE FROM facts WHERE id = ?'),
+    factCounts: p(`SELECT COUNT(*) AS total, COALESCE(SUM(status = 'published'), 0) AS published FROM facts`),
+    factCount: p(`SELECT COUNT(*) AS n FROM facts WHERE (:status = '' OR status = :status)`),
+    factPage: p(`SELECT * FROM facts WHERE (:status = '' OR status = :status) ORDER BY id DESC LIMIT :limit OFFSET :offset`),
+    factsPublished: p(`SELECT id, ar, fr, en, source FROM facts WHERE status = 'published' ORDER BY id`),
+    // Counters that never go down ("quran", "facts"): no row yet reads as 0.
+    versionGet: p('SELECT version FROM content_versions WHERE name = ?'),
+    versionBump: p(`INSERT INTO content_versions (name, version) VALUES (?, 1)
+                    ON CONFLICT (name) DO UPDATE SET version = version + 1`),
 
     metaGet: p('SELECT value FROM meta WHERE key = ?'),
     metaAdd: p('INSERT OR IGNORE INTO meta (key, value) VALUES (?, ?)'),

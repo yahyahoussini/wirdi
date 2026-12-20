@@ -5,13 +5,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { openDb } from './db.js';
 import { createLimiter } from './ratelimit.js';
-import { HttpError, sendJson, sendText, readJson, pathOf, queryOf, callerAddress } from './http.js';
+import { HttpError, sendJson, sendText, readJson, readBody, pathOf, queryOf, callerAddress } from './http.js';
 import { dayOf, addDays } from './days.js';
 import { accountRoutes } from './accounts.js';
 import { backupRoutes } from './backup.js';
 import { pulseRoutes } from './pulse.js';
 import { progressRoutes, PROGRESS_KEEP_DAYS } from './progress.js';
 import { adminRoutes } from './admin.js';
+import { contentRoutes, contentAdminRoutes } from './content.js';
 import { cleanPath, serveFile, PAGE_CSP, APP_PAGE_CSP } from './static.js';
 
 const here = import.meta.dirname;
@@ -67,7 +68,7 @@ function routeTable(rows) {
 const under = (pathname, prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`);
 
 /**
- * Options: dataDir, appHost, adminHost, appDir, trustProxy, allowSignup (the settings of the README),
+ * Options: dataDir, appHost, adminHost, appDir, trustProxy, allowSignup, allowSharing (the settings of the README),
  * now (a clock, for tests), log (a function for the request lines, or false for none),
  * publicDir and adminDir (where the server's own pages are).
  */
@@ -79,6 +80,8 @@ export function createApp(options = {}) {
     appDir: options.appDir ?? path.resolve('dist/web'),
     trustProxy: options.trustProxy ?? true,
     allowSignup: options.allowSignup ?? true,
+    // Closed unless the owner opens it: shared progress is sensitive data.
+    allowSharing: options.allowSharing ?? false,
     publicDir: options.publicDir ?? path.join(here, '..', 'public'),
     adminDir: options.adminDir ?? path.join(here, '..', 'public-admin'),
     version: readVersion(),
@@ -93,8 +96,8 @@ export function createApp(options = {}) {
   const today = () => dayOf(now());
 
   const health = () => ({ body: { ok: true, version: config.version } });
-  const findAppRoute = routeTable([['GET', '/api/v1/health', health], ...accountRoutes, ...backupRoutes, ...progressRoutes, ...pulseRoutes]);
-  const findAdminRoute = routeTable(adminRoutes);
+  const findAppRoute = routeTable([['GET', '/api/v1/health', health], ...accountRoutes, ...backupRoutes, ...progressRoutes, ...pulseRoutes, ...contentRoutes]);
+  const findAdminRoute = routeTable([...adminRoutes, ...contentAdminRoutes]);
   // The phone app runs on its own origin; these three and no other may call the API from a browser.
   const allowedOrigins = new Set([`https://${config.appHost}`, 'https://localhost', 'capacitor://localhost']);
 
@@ -144,6 +147,8 @@ export function createApp(options = {}) {
       today,
       query: queryOf(req.url),
       json: (limit) => readJson(req, limit),
+      /** The body as the bytes that were sent, for the one route that takes a file. */
+      body: (limit) => readBody(req, limit),
       address: () => callerAddress(req, config.trustProxy),
       /** One sign-in, sign-up or password try: counted per address and per email. */
       countTry(scope, email) {
@@ -163,9 +168,13 @@ export function createApp(options = {}) {
       throw new HttpError(405, 'method_not_allowed', 'This method is not allowed here.', { headers: { Allow: Object.keys(route.methods).join(', ') } });
     }
     const out = await handler(contextFor(req, res, route.params));
-    if (out.status === 204) {
-      res.writeHead(204, { 'Cache-Control': 'no-store', ...out.headers });
+    if (out.status === 204 || out.status === 304) {
+      res.writeHead(out.status, { 'Cache-Control': 'no-store', ...out.headers });
       res.end();
+    } else if (out.bytes) {
+      // Bytes that are sent as they are (the Quran text file): nothing here reads or re-encodes them.
+      res.writeHead(out.status || 200, { 'Content-Type': out.type, 'Content-Length': out.bytes.length, 'Cache-Control': 'no-store', ...out.headers });
+      res.end(out.bytes);
     } else {
       sendJson(res, out.status || 200, out.body, out.headers);
     }
@@ -227,7 +236,9 @@ export function createApp(options = {}) {
         const own = parts.length === 1 && parts[0] === 'delete-account' ? ['delete-account.html'] : parts;
         if (own.length && (await serveFile(req, res, config.publicDir, own, LOCKED_PAGE))) return;
         const appPage = { 'Content-Security-Policy': APP_PAGE_CSP };
-        if (await serveFile(req, res, config.appDir, parts.length ? parts : ['index.html'], appPage)) return;
+        // A service worker takes its policy from its own script file, not from the page that registered
+        // it. So the app's script files carry the page policy too; otherwise the worker could fetch nothing.
+        if (await serveFile(req, res, config.appDir, parts.length ? parts : ['index.html'], appPage, appPage)) return;
         // The app draws its own screens for addresses like /today, so those get its first page.
         // A missing file with an extension (a script, a picture) stays a 404.
         const last = parts.length ? parts[parts.length - 1] : '';

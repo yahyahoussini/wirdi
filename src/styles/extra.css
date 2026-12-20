@@ -165,12 +165,12 @@ a.btn.ghost:visited { color: inherit; }
 .surah-name { font-weight: 600; }
 .surah-name small { font-weight: 400; font-size: 13px; color: var(--ink-soft); margin-inline-start: 8px; }
 .surah-detail { font-size: 12.5px; color: var(--ink-soft); }
-.surah-ar { flex: none; font-family: var(--ar); font-size: 19px; color: var(--ink); }
+.surah-ar { flex: none; font-family: var(--naskh); font-size: 19px; color: var(--ink); }
 
 .mushaf .session-body { padding-bottom: 8px; }
 .mushaf-page {
   --mushaf-size: calc(25px * var(--ar-scale, 1));
-  font-family: "Amiri Quran", var(--ar);
+  font-family: "Amiri Quran", var(--naskh);
   font-size: var(--mushaf-size);
   line-height: 2.25;
   color: var(--ink);
@@ -188,7 +188,7 @@ a.btn.ghost:visited { color: inherit; }
   border: 1px solid var(--rule);
   border-radius: 14px;
   background: var(--surface);
-  font-family: var(--ar);
+  font-family: var(--naskh);
   font-size: calc(19px * var(--ar-scale, 1));
   font-weight: 600;
   line-height: 1.8;
@@ -196,7 +196,7 @@ a.btn.ghost:visited { color: inherit; }
 }
 .basmala { margin: 6px 0 2px; text-align: center; }
 .mushaf-wait { text-align: center; padding: 40px 0; }
-.mushaf-quote { font-family: "Amiri Quran", var(--ar); line-height: 2.1; max-height: 40vh; overflow-y: auto; }
+.mushaf-quote { font-family: "Amiri Quran", var(--naskh); line-height: 2.1; max-height: 40vh; overflow-y: auto; }
 .mushaf-bar {
   position: sticky;
   bottom: 0;
@@ -255,6 +255,48 @@ a.btn.ghost:visited { color: inherit; }
 .dhikr-full { margin-bottom: 14px; }
 .dhikr-full .dhikr-meaning { font-size: 15px; color: var(--ink); }
 .note.source { margin-top: 10px; }
+
+/* --- fact of the day ------------------------------------------------------------------------ */
+.fact-text {
+  display: block;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+/* A fact can be in another language than the screen: Arabic gets the Arabic face and more air. */
+.fact-text[lang="ar"] { font-family: var(--naskh); font-size: 17px; line-height: 1.9; }
+.fact-text.clamp { display: -webkit-box; -webkit-line-clamp: 4; }
+.fact-source {
+  display: block;
+  margin-top: 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+.fact-full { margin-bottom: 6px; }
+.fact-full .fact-text { font-size: 16px; }
+.fact-full .fact-text[lang="ar"] { font-size: 19px; }
+
+/* --- the notice that comes with the Quran text file, shown as it is ------------------------- */
+.quran-notice {
+  margin: 8px 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--paper);
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--ink-soft);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+  max-height: 46vh;
+  overflow-y: auto;
+  -webkit-user-select: text;
+  user-select: text;
+}
 
 /* --- account ------------------------------------------------------------------------------- */
 .account-form { display: grid; gap: 12px; margin-top: 14px; }

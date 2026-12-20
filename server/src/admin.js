@@ -62,7 +62,7 @@ export function removeAdmin(store, emailText, now = Date.now()) {
 }
 
 /** The signed-in admin of this request, or a 401. Each use moves the end of the session 12 hours on. */
-function requireAdmin(ctx) {
+export function requireAdmin(ctx) {
   const token = cookieToken(ctx.req);
   if (!token) throw denied();
   const tokenHash = hashToken(token);
@@ -141,6 +141,8 @@ function overview(ctx) {
       byLang: tally(ctx.q.countByLang.all(), 'lang', v.LANGS),
       byPlatform: tally(ctx.q.countByPlatform.all(), 'platform', v.PLATFORMS),
       backups: { count: backups.n, bytes: backups.bytes },
+      // Whether phones may share progress at all (ALLOW_SHARING), so the dashboard can say when they may not.
+      sharing: !!ctx.config.allowSharing,
       pulseMinReports: PULSE_MIN_REPORTS,
       pulse: days.map((day) => {
         const row = reported.get(day);
@@ -190,7 +192,7 @@ function progressOf(ctx, row) {
   };
 }
 
-function pageNumber(query) {
+export function pageNumber(query) {
   const text = query.get('page') || '1';
   if (!/^\d{1,6}$/.test(text) || Number(text) < 1) throw bad('page must be a whole number from 1.');
   return Number(text);

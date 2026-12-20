@@ -12,6 +12,8 @@ import { distanceKm } from '../lib/geo.js';
 import { travelInfo, RAKAT, SCHOOLS, STAY_LIMIT_DAYS } from '../lib/travel.js';
 import { BUILD, hasSupportPage, MAKER_SITE } from '../build-info.js';
 import { isSignedIn } from '../account/session.js';
+import { hasQuran } from '../quran-text.js';
+import { useQuranText } from './quran.js';
 import { t, tn, locale } from '../i18n/index.js';
 
 export function MoreTab() {
@@ -24,7 +26,7 @@ export function MoreTab() {
       <div class="rows card">
         <${Row} icon="compass" title=${t('qibla.title')} detail=${t('more.qiblaDetail', { place: placeName(s.loc) })} onOpen=${go('qibla')} />
         <${Row} icon="plane" title=${t('travel.title')} detail=${travel.on ? tn('travel.dayN', travel.days) : t('more.travelDetail')} isNow=${travel.on} onOpen=${go('travel')} />
-        ${BUILD.hasQuran && html`<${Row} icon="chart" title=${t('tab.insights')} detail=${t('more.insightsDetail')} onOpen=${go('insights')} />`}
+        ${hasQuran() && html`<${Row} icon="chart" title=${t('tab.insights')} detail=${t('more.insightsDetail')} onOpen=${go('insights')} />`}
         <${Row} icon="settings" title=${t('settings.title')} detail=${t('more.settingsDetail')} onOpen=${go('settings')} />
         ${BUILD.hasAccounts && html`<${Row} icon="user" title=${t('account.title')} detail=${isSignedIn() ? t('more.accountOn') : t('more.accountDetail')} onOpen=${go('account')} />`}
       </div>
@@ -36,6 +38,7 @@ export function MoreTab() {
           ${hasSupportPage() && html`<${Row} icon="heart" title=${t('support.title')} onOpen=${go('support')} />`}
         </div>
       </section>
+      ${!hasQuran() && BUILD.hasNetwork && html`<p class="note">${t('more.quranComing')}</p>`}
       <p class="note">${t('more.coming')}</p>
     </div>
   `;
@@ -173,9 +176,12 @@ export function AboutPage() {
   `;
 }
 
-const SOURCES = ['adhkar', 'prayer', 'cities', 'fonts', 'code', 'quran'];
+const SOURCES = ['adhkar', 'prayer', 'cities', 'fonts', 'code', 'facts'];
+const TANZIL_SITE = 'https://tanzil.net';
 
 export function SourcesPage() {
+  // The notice is the file's own, so the text is read here as the reader reads it.
+  const text = useQuranText();
   return html`
     <${Page} title=${t('sources.title')}>
       <p class="notice">${t('sources.lead')}</p>
@@ -185,6 +191,17 @@ export function SourcesPage() {
           <p>${t(`sources.${id}.text`)}</p>
         </div>
       `)}
+      <div class="card pad source-card">
+        <h3>${t('sources.quran.title')}</h3>
+        <p>${t('sources.quran.text')}</p>
+        ${!hasQuran() && html`<p>${t('sources.quran.notYet')}</p>`}
+        ${text.standIn && html`<p class="notice warn">${t('mushaf.standIn')}</p>`}
+        ${text.ready && text.notice && html`
+          <p>${t('sources.quran.noticeLead')}</p>
+          <pre class="quran-notice" lang="en" dir="ltr">${text.notice}</pre>
+        `}
+        <${OutLink} url=${TANZIL_SITE} cls="btn ghost wide"><${Icon} name="globe" size=${18} /> tanzil.net<//>
+      </div>
     <//>
   `;
 }

@@ -10,7 +10,7 @@ const TYPES = {
   '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
-  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json',
   '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
   '.svg': 'image/svg+xml',
@@ -28,7 +28,13 @@ const TYPES = {
   '.mp3': 'audio/mpeg',
   '.ogg': 'audio/ogg',
   '.map': 'application/json; charset=utf-8',
+  '.apk': 'application/vnd.android.package-archive',
 };
+
+// Files a browser should save, not show: the Android app package the site offers for download.
+const DOWNLOADS = new Set(['.apk']);
+// Files a worker can be started from. The caller may give these a policy of their own (see serveFile).
+const SCRIPTS = new Set(['.js', '.mjs']);
 
 // The server's own pages: everything from this host only, scripts from files only, no framing.
 export const PAGE_CSP = "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'";
@@ -59,9 +65,10 @@ export function cleanPath(pathname) {
 
 /**
  * Sends the file at `parts` inside `root`. Gives false when there is no such file there, so the caller
- * can try the next place. `pageHeaders` are added when the file is an HTML page.
+ * can try the next place. `pageHeaders` are added when the file is an HTML page, `scriptHeaders` when
+ * it is a script (a worker started from a script file lives by the policy sent with that file).
  */
-export async function serveFile(req, res, root, parts, pageHeaders = {}) {
+export async function serveFile(req, res, root, parts, pageHeaders = {}, scriptHeaders = {}) {
   const base = path.resolve(root);
   const wanted = path.join(base, ...parts);
   if (!wanted.startsWith(base + path.sep)) return false;
@@ -85,6 +92,8 @@ export async function serveFile(req, res, root, parts, pageHeaders = {}) {
   // Browsers keep a copy but ask each time whether it changed, so a new build shows at once.
   res.setHeader('Cache-Control', 'no-cache');
   if (ext === '.html') for (const [name, value] of Object.entries(pageHeaders)) res.setHeader(name, value);
+  if (SCRIPTS.has(ext)) for (const [name, value] of Object.entries(scriptHeaders)) res.setHeader(name, value);
+  if (DOWNLOADS.has(ext)) res.setHeader('Content-Disposition', 'attachment');
   if (req.headers['if-none-match'] === etag) {
     res.writeHead(304);
     res.end();

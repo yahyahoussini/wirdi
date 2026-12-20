@@ -31,7 +31,7 @@ describe('shared progress: consent', () => {
   let s;
   const { dayAt, patch, stored } = tools(() => s);
   before(async () => {
-    s = await startApp();
+    s = await startApp({ allowSharing: true });
   });
   after(() => s.close());
 
@@ -113,7 +113,7 @@ describe('shared progress: what a phone sends', () => {
   let s;
   const { dayAt, line, put, patch, rowsOf, stored, rowCount } = tools(() => s);
   before(async () => {
-    s = await startApp();
+    s = await startApp({ allowSharing: true });
   });
   after(() => s.close());
 
@@ -315,7 +315,7 @@ describe('shared progress: the admin side', () => {
   let fresh;
 
   before(async () => {
-    s = await startApp();
+    s = await startApp({ allowSharing: true });
     await addAdmin(s.app.store, ADMIN_EMAIL, ADMIN_PASSWORD, s.clock.t);
     await login();
     sharer = await s.signUp('sharer@example.com', { ...SHARE, lang: 'ar' });
@@ -473,6 +473,160 @@ describe('shared progress: the admin side', () => {
   });
 });
 
+describe('shared progress: switched off on the server (ALLOW_SHARING=0, the default)', () => {
+  let s;
+  const { dayAt, line, put, patch, rowsOf, stored, rowCount } = tools(() => s);
+  const closed = (res, what) => {
+    assert.equal(res.status, 403, what);
+    assert.equal(res.json.error, 'sharing_closed', what);
+    assert.deepEqual(Object.keys(res.json), ['error', 'message']);
+  };
+  before(async () => {
+    // No option at all: a server that was not told otherwise takes no shared progress.
+    s = await startApp();
+  });
+  after(() => s.close());
+
+  it('says so to the app, and opens accounts and backups as usual', async () => {
+    assert.equal(s.app.config.allowSharing, false);
+    assert.equal((await s.call('GET', '/api/v1/content')).json.sharing, false);
+    const a = await s.signUp('usual@example.com');
+    assert.deepEqual(stored(a.id), { share_progress: 0, share_consent_day: null, streak: 0 });
+    // Saying "no" to sharing in so many words is fine too.
+    const no = await s.signUp('said-no@example.com', { shareProgress: false, shareConsent: true });
+    assert.equal(stored(no.id).share_progress, 0);
+    const backup = await s.call('PUT', '/api/v1/backup', { token: a.token, body: { data: Buffer.from('sealed').toString('base64'), baseVersion: 0 } });
+    assert.equal(backup.status, 200);
+    assert.equal((await s.call('GET', '/api/v1/backup', { token: a.token })).status, 200);
+    assert.equal((await patch(a, { lang: 'fr' })).json.account.lang, 'fr');
+    assert.equal((await s.call('POST', '/api/v1/sessions', { ip: freshAddress(), body: { email: a.email, authKey: a.authKey, platform: 'ios' } })).status, 200);
+  });
+
+  it('refuses a sign-up that asks to share (403 sharing_closed) and makes no account', async () => {
+    const good = { email: 'wants@example.com', authKey: randomKey(), salt: randomSalt(), lang: 'ar', platform: 'android', consent: true };
+    for (const change of [SHARE, { shareProgress: true }, { shareProgress: true, shareConsent: false }]) {
+      closed(await s.call('POST', '/api/v1/accounts', { ip: freshAddress(), body: { ...good, ...change } }), JSON.stringify(change));
+    }
+    assert.equal(s.db.prepare('SELECT COUNT(*) AS n FROM accounts WHERE email = ?').get(good.email).n, 0);
+    assert.equal(s.db.prepare('SELECT COUNT(*) AS n FROM sessions s JOIN accounts a ON a.id = s.account_id WHERE a.email = ?').get(good.email).n, 0);
+    // A value that is not true or false is still a plain mistake, not a closed door.
+    for (const change of [{ shareProgress: 'true', shareConsent: true }, { shareProgress: 1 }, { shareProgress: null }]) {
+      const res = await s.call('POST', '/api/v1/accounts', { ip: freshAddress(), body: { ...good, ...change } });
+      assert.equal(res.status, 400, JSON.stringify(change));
+    }
+    // The same person without the wish to share gets the account.
+    const res = await s.call('POST', '/api/v1/accounts', { ip: freshAddress(), body: good });
+    assert.equal(res.status, 201);
+    assert.equal(res.json.account.shareProgress, false);
+  });
+
+  it('refuses to switch sharing on (403 sharing_closed), also together with another change, and changes nothing', async () => {
+    const a = await s.signUp('later@example.com');
+    closed(await patch(a, SHARE), 'with consent');
+    closed(await patch(a, { shareProgress: true }), 'without consent');
+    closed(await patch(a, { lang: 'ar', ...SHARE }), 'with a language');
+    const newKey = randomKey();
+    closed(await s.call('PATCH', '/api/v1/account', { token: a.token, ip: freshAddress(), body: { ...SHARE, authKey: a.authKey, newAuthKey: newKey, newSalt: randomSalt() } }), 'with a password change');
+    assert.deepEqual(stored(a.id), { share_progress: 0, share_consent_day: null, streak: 0 });
+    const me = await s.call('GET', '/api/v1/account', { token: a.token });
+    assert.equal(me.json.account.lang, 'en', 'the language that came with it was not changed');
+    assert.equal(me.json.account.shareProgress, false);
+    // The password is the old one still.
+    assert.equal((await s.call('POST', '/api/v1/sessions', { ip: freshAddress(), body: { email: a.email, authKey: a.authKey, platform: 'android' } })).status, 200);
+    assert.equal((await s.call('POST', '/api/v1/sessions', { ip: freshAddress(), body: { email: a.email, authKey: newKey, platform: 'android' } })).status, 401);
+    // Switching off is never refused.
+    assert.equal((await patch(a, { shareProgress: false })).status, 200);
+    assert.equal((await patch(a, { shareProgress: 'true', shareConsent: true })).status, 400);
+  });
+
+  it('answers 403 sharing_closed to every PUT /api/v1/progress and stores nothing', async () => {
+    const a = await s.signUp('sender@example.com');
+    closed(await put(a, { streak: 4, days: [line(0)] }), 'a good body');
+    closed(await put(a, { streak: 'junk', days: 7 }), 'a bad body');
+    closed(await put(a, {}), 'an empty body');
+    // Before the token is read: with none, and with one that is no session.
+    closed(await s.call('PUT', '/api/v1/progress', { body: { streak: 1, days: [] } }), 'no token');
+    closed(await s.call('PUT', '/api/v1/progress', { token: randomBytes(32).toString('base64url'), body: { streak: 1, days: [line(0)] } }), 'a forged token');
+    assert.equal(rowCount(), 0);
+    assert.equal(stored(a.id).streak, 0);
+    assert.equal((await s.call('GET', '/api/v1/progress', { token: a.token })).status, 405);
+  });
+
+  it('tells the dashboard that sharing is off, and shows no account as sharing', async () => {
+    await addAdmin(s.app.store, ADMIN_EMAIL, ADMIN_PASSWORD, s.clock.t);
+    const cookie = cookieOf(await s.call('POST', '/admin/api/login', { host: 'admin', ip: freshAddress(), body: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD } }));
+    const overview = await s.call('GET', '/admin/api/overview', { host: 'admin', cookie });
+    assert.equal(overview.status, 200);
+    assert.equal(overview.json.sharing, false);
+    const list = await s.call('GET', '/admin/api/accounts', { host: 'admin', cookie });
+    assert.ok(list.json.items.length >= 4);
+    assert.ok(list.json.items.every((item) => item.sharing === false && item.streak === undefined && item.last7 === undefined));
+    // On a server that takes shared progress the overview says so.
+    const open = await startApp({ allowSharing: true });
+    try {
+      await addAdmin(open.app.store, ADMIN_EMAIL, ADMIN_PASSWORD, open.clock.t);
+      const mine = cookieOf(await open.call('POST', '/admin/api/login', { host: 'admin', ip: freshAddress(), body: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD } }));
+      assert.equal((await open.call('GET', '/admin/api/overview', { host: 'admin', cookie: mine })).json.sharing, true);
+      assert.equal((await open.call('GET', '/api/v1/content')).json.sharing, true);
+    } finally {
+      await open.close();
+    }
+  });
+
+  it('erases nothing when it is switched off later: no new progress arrives, and each person can still erase theirs', async () => {
+    // A server that took shared progress, with two people who share.
+    let open = await startApp({ allowSharing: true });
+    const dataDir = open.dataDir;
+    const get = () => open;
+    const t = tools(get);
+    const stays = await open.signUp('stays@example.com', SHARE);
+    const stops = await open.signUp('stops@example.com', SHARE);
+    const leaves = await open.signUp('leaves@example.com', SHARE);
+    for (const person of [stays, stops, leaves]) assert.equal((await t.put(person, { streak: 9, days: [t.line(0), t.line(-1)] })).status, 204);
+    await addAdmin(open.app.store, ADMIN_EMAIL, ADMIN_PASSWORD, open.clock.t);
+    await open.app.close();
+
+    // The owner switches it to 0 and starts the server again.
+    open = await startApp({ dataDir, allowSharing: false });
+    try {
+      assert.equal(t.rowCount(), 6, 'switching it off erased rows');
+      for (const person of [stays, stops, leaves]) assert.deepEqual(t.stored(person.id), { share_progress: 1, share_consent_day: t.dayAt(), streak: 9 });
+      assert.equal((await open.call('GET', '/api/v1/account', { token: stays.token })).json.account.shareProgress, true);
+
+      // Nothing new is taken, also from a person who agreed to share before.
+      const late = await t.put(stays, { streak: 10, days: [t.line(0, 1, 1, 1, 1, 1), t.line(1)] });
+      assert.equal(late.status, 403);
+      assert.equal(late.json.error, 'sharing_closed');
+      assert.equal(t.rowsOf(stays.id).length, 2);
+      assert.equal(t.rowsOf(stays.id).at(-1).prayers, 5, 'the stored day was not replaced');
+      assert.equal(t.stored(stays.id).streak, 9);
+      // Agreeing again changes nothing either: the door is closed, the first consent day stays.
+      assert.equal((await t.patch(stays, SHARE)).json.error, 'sharing_closed');
+
+      // What is stored can still be seen by an admin, with the trace it leaves.
+      const cookie = cookieOf(await open.call('POST', '/admin/api/login', { host: 'admin', ip: freshAddress(), body: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD } }));
+      const detail = await open.call('GET', `/admin/api/accounts/${stays.id}`, { host: 'admin', cookie });
+      assert.equal(detail.json.progress.days.length, 2);
+      assert.equal(detail.json.account.sharing, true);
+
+      // One person stops sharing: their rows go in that step. Another erases the account.
+      const off = await t.patch(stops, { shareProgress: false });
+      assert.equal(off.status, 200);
+      assert.equal(off.json.account.shareProgress, false);
+      assert.deepEqual(t.rowsOf(stops.id), []);
+      assert.deepEqual(t.stored(stops.id), { share_progress: 0, share_consent_day: null, streak: 0 });
+      // And cannot come back while it is closed.
+      assert.equal((await t.patch(stops, SHARE)).json.error, 'sharing_closed');
+      const gone = await open.call('DELETE', '/api/v1/account', { token: leaves.token, ip: freshAddress(), body: { authKey: leaves.authKey } });
+      assert.equal(gone.status, 204);
+      assert.deepEqual(t.rowsOf(leaves.id), []);
+      assert.equal(t.rowsOf(stays.id).length, 2, 'the person who did nothing keeps their rows');
+    } finally {
+      await open.close();
+    }
+  });
+});
+
 // The tables as the server made them before shared progress existed.
 const OLD_SCHEMA = `
 CREATE TABLE IF NOT EXISTS accounts (
@@ -560,12 +714,18 @@ describe('a database made by the older server', () => {
 
   it('gets the new columns and the progress table on start, and keeps what it held', async () => {
     const { dataDir, person } = oldDatabase();
-    let s = await startApp({ dataDir });
+    let s = await startApp({ dataDir, allowSharing: true });
     const { line, put, patch, rowsOf, stored, dayAt } = tools(() => s);
     try {
       const names = s.db.prepare('PRAGMA table_info(accounts)').all().map((c) => c.name);
       for (const column of ['share_progress', 'share_consent_day', 'streak']) assert.ok(names.includes(column), `${column} is missing`);
       assert.ok(s.db.prepare("SELECT 1 AS yes FROM sqlite_master WHERE type = 'table' AND name = 'progress'").get());
+      // The tables that came later still (the Quran text, the facts and their counters) are made too, empty.
+      for (const table of ['quran_text', 'facts', 'content_versions']) {
+        assert.ok(s.db.prepare("SELECT 1 AS yes FROM sqlite_master WHERE type = 'table' AND name = ?").get(table), `${table} is missing`);
+        assert.equal(s.db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n, 0);
+      }
+      assert.deepEqual((await s.call('GET', '/api/v1/content')).json, { quran: null, facts: { version: 0, count: 0 }, signup: true, sharing: true });
 
       // The old account is as it was: nothing shared, still signed in, the backup untouched.
       assert.deepEqual(stored(person.id), { share_progress: 0, share_consent_day: null, streak: 0 });
@@ -589,6 +749,7 @@ describe('a database made by the older server', () => {
       try {
         assert.deepEqual(shape(s.db, 'accounts').sort(), shape(made.db, 'accounts').sort());
         assert.deepEqual(shape(s.db, 'progress'), shape(made.db, 'progress'));
+        for (const table of ['quran_text', 'facts', 'content_versions']) assert.deepEqual(shape(s.db, table), shape(made.db, table), table);
         assert.throws(() => made.db.prepare("INSERT INTO accounts (id, email, auth_salt, auth_hash, kdf_salt, created_day, last_seen_day, lang, platform, share_progress) VALUES ('x', 'x@example.com', x'00', x'00', 'ab', '2026-12-20', '2026-12-20', 'en', 'web', 2)").run(), /CHECK|constraint/i);
       } finally {
         await made.close();
@@ -596,7 +757,7 @@ describe('a database made by the older server', () => {
 
       // A second start changes nothing and loses nothing.
       await s.app.close();
-      s = await startApp({ dataDir });
+      s = await startApp({ dataDir, allowSharing: true });
       assert.equal(s.db.prepare('PRAGMA table_info(accounts)').all().length, names.length);
       assert.deepEqual(stored(person.id), { share_progress: 1, share_consent_day: dayAt(), streak: 6 });
       assert.equal(rowsOf(person.id).length, 2);
@@ -608,7 +769,7 @@ describe('a database made by the older server', () => {
 
   it('finishes an upgrade that was only half done', async () => {
     const { dataDir, person } = oldDatabase('ALTER TABLE accounts ADD COLUMN streak INTEGER NOT NULL DEFAULT 0;');
-    const s = await startApp({ dataDir });
+    const s = await startApp({ dataDir, allowSharing: true });
     try {
       const names = s.db.prepare('PRAGMA table_info(accounts)').all().map((c) => c.name);
       assert.equal(names.filter((name) => name === 'streak').length, 1);

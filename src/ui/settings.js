@@ -103,6 +103,8 @@ export function SettingsPage({ info }) {
           <${Toggle} label=${t('daily.title')} hint=${t('settings.dailyHint')} value=${r.daily} onChange=${(v) => setSetting('remind.daily', v)} />
           ${r.daily && html`<${TimeField} label=${t('settings.dailyTime')} value=${r.dailyAt} onChange=${(v) => setSetting('remind.dailyAt', v)} />`}
           ${r.daily && THEMES.map((id) => html`<${Toggle} key=${id} label=${section(id).title} value=${r[`daily_${id}`] !== false} onChange=${(v) => setSetting(`remind.daily_${id}`, v)} />`)}
+          <${Toggle} label=${t('fact.title')} hint=${t('settings.factHint')} value=${r.fact} onChange=${(v) => setSetting('remind.fact', v)} />
+          ${r.fact && html`<${TimeField} label=${t('settings.factTime')} value=${r.factAt} onChange=${(v) => setSetting('remind.factAt', v)} />`}
         </div>
         <p class="note">${t('settings.remindNote')}</p>
         ${native.onPhone && html`

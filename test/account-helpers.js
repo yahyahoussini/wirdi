@@ -25,6 +25,8 @@ const whole = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
  * `server.fetch` goes where the app expects fetch. `server.calls` lists every request as
  * { method, path, body, auth }. `server.next(status, body, headers)` prepares the answer to the
  * next request; `server.offline = true` makes every request fail like a dead connection.
+ * `server.offers` is what it says it offers (ALLOW_SIGNUP and ALLOW_SHARING of the README); it holds
+ * no Quran text and no facts (test/content-helpers.js has a stand-in for those).
  */
 export function fakeServer({ today = '2026-12-20' } = {}) {
   const accounts = new Map();
@@ -50,10 +52,16 @@ export function fakeServer({ today = '2026-12-20' } = {}) {
     const me = tokens.has(token) ? accounts.get(tokens.get(token)) : null;
     const key = `${method} ${path}`;
 
+    // Open to everyone: no token is read for these.
+    if (key === 'GET content') return { status: 200, body: { quran: null, facts: { version: 0, count: 0 }, signup: server.offers.signup, sharing: server.offers.sharing } };
+    if (key === 'GET content/facts') return { status: 200, body: { version: 0, facts: [] } };
+    if (key === 'GET content/quran') return err(404, 'not_found');
     if (key === 'POST accounts/salt') return { status: 200, body: { salt: accounts.has(b.email) ? accounts.get(b.email).salt : 'f'.repeat(32) } };
     if (key === 'POST accounts') {
+      if (!server.offers.signup) return err(403, 'signup_closed');
       if (!HEX64.test(b.authKey) || !HEX32.test(b.salt) || b.consent !== true) return err(400, 'bad_request');
       if (b.shareProgress === true && b.shareConsent !== true) return err(400, 'bad_request');
+      if (b.shareProgress === true && !server.offers.sharing) return err(403, 'sharing_closed');
       if (accounts.has(b.email)) return err(409, 'conflict');
       const a = { id: `id${++count}`, email: b.email, authKey: b.authKey, salt: b.salt, lang: b.lang, platform: b.platform, status: 'active', share: b.shareProgress === true, backup: null, progress: new Map(), streak: 0 };
       accounts.set(a.email, a);
@@ -78,6 +86,7 @@ export function fakeServer({ today = '2026-12-20' } = {}) {
     if (key === 'PATCH account') {
       if (b.shareProgress === true) {
         if (b.shareConsent !== true) return err(400, 'bad_request');
+        if (!server.offers.sharing) return err(403, 'sharing_closed');
         me.share = true;
       } else if (b.shareProgress === false) {
         me.share = false;
@@ -112,6 +121,7 @@ export function fakeServer({ today = '2026-12-20' } = {}) {
       return { status: 200, body: { version: current + 1, at: today } };
     }
     // PUT progress
+    if (!server.offers.sharing) return err(403, 'sharing_closed');
     if (!me.share) return err(403, 'sharing_off');
     const fine = whole(b.streak, 0, 100000) && Array.isArray(b.days) && b.days.length <= 62 && b.days.every((d) =>
       DAY.test(d.day) && whole(d.prayers, 0, 5) && whole(d.onTime, 0, d.prayers) && whole(d.pages, 0, 60) && whole(d.adhkar, 0, 12) && whole(d.tasbih, 0, 100000));
@@ -126,6 +136,7 @@ export function fakeServer({ today = '2026-12-20' } = {}) {
     tokens,
     calls,
     offline: false,
+    offers: { signup: true, sharing: true },
     today,
     next(status, body, headers = {}) {
       prepared = { status, body, headers };

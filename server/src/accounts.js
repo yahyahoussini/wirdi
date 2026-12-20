@@ -4,7 +4,7 @@ import { createHmac, randomBytes } from 'node:crypto';
 import { HttpError, bad } from './http.js';
 import * as v from './validate.js';
 import { makeHash, checkHash, fakeCheck, keyBytes, openSession, requireSession } from './auth.js';
-import { stopSharing } from './progress.js';
+import { stopSharing, sharingClosed } from './progress.js';
 
 const wrongPair = () => new HttpError(401, 'unauthorized', 'The email or the password is not right.');
 // Not a 401: the token is still good, so the app must not sign the person out over a mistyped password.
@@ -36,10 +36,14 @@ export function eraseAccount(ctx, id) {
 /**
  * What a body says about sharing progress: true, false, or null when it says nothing.
  * Switching it on needs its own plain yes (shareConsent: true). The consent to have an account is not that yes.
+ * It also needs the server to take shared progress at all (ALLOW_SHARING); otherwise the answer is 403 sharing_closed.
  */
-function shareWish(body) {
+function shareWish(ctx, body) {
   if (body.shareProgress === undefined) return null;
   if (typeof body.shareProgress !== 'boolean') throw bad('shareProgress must be true or false.');
+  // While the owner keeps sharing closed nobody can switch it on, whatever consent comes with it.
+  // Switching it off stays possible, so a person can always erase what they shared.
+  if (body.shareProgress && !ctx.config.allowSharing) throw sharingClosed();
   if (body.shareProgress && body.shareConsent !== true) throw bad('Sharing your progress needs its own consent (shareConsent: true).');
   return body.shareProgress;
 }
@@ -65,7 +69,7 @@ async function signUp(ctx) {
   const lang = v.oneOf(body.lang, v.LANGS, 'lang');
   const platform = v.oneOf(body.platform, v.PLATFORMS, 'platform');
   if (body.consent !== true) throw bad('An account needs your consent (consent: true).');
-  const share = shareWish(body) === true;
+  const share = shareWish(ctx, body) === true;
   ctx.countTry('app', email);
 
   const { salt: authSalt, hash: authHash } = await makeHash(keyBytes(authKey));
@@ -125,7 +129,7 @@ async function patchAccount(ctx) {
     throw bad('Send lang, or authKey with newAuthKey and newSalt, or shareProgress.');
   }
   const lang = body.lang === undefined ? null : v.oneOf(body.lang, v.LANGS, 'lang');
-  const share = shareWish(body);
+  const share = shareWish(ctx, body);
 
   let next = null;
   if (changesKey) {

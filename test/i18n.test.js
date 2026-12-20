@@ -33,7 +33,7 @@ test('keys built at run time are covered', () => {
   for (const s of ['maliki', 'hanafi', 'shafii', 'hanbali']) need.push(`school.${s}`, `travel.rule.status.${s}`, `travel.rule.stay.${s}`, `travel.rule.combine.${s}`);
   for (const m of ['morocco', 'mwl', 'egyptian', 'karachi', 'ummalqura', 'dubai', 'moonsighting', 'northamerica', 'kuwait', 'qatar', 'singapore', 'tehran', 'turkey']) need.push(`method.${m}`);
   for (const c of ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw', 'north']) need.push(`compass.${c}`);
-  for (const s of ['adhkar', 'prayer', 'cities', 'fonts', 'code', 'quran']) need.push(`sources.${s}.title`, `sources.${s}.text`);
+  for (const s of ['adhkar', 'prayer', 'cities', 'fonts', 'code', 'facts', 'quran']) need.push(`sources.${s}.title`, `sources.${s}.text`);
   for (const s of ['none', 'place', 'stays', 'backup', 'internet']) need.push(`privacy.${s}.title`, `privacy.${s}.text`);
   for (const s of ['morning', 'evening', 'sleep']) need.push(`set.${s}`);
   assert.deepEqual(need.filter((k) => en[k] === undefined), []);

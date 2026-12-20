@@ -104,7 +104,10 @@ export class Element extends Node {
 
   showModal() {}
 
-  close() {}
+  /** As on a real page: closing a dialog tells its listeners, and the dashboard then takes it off the page. */
+  close() {
+    for (const fn of this.listeners.close || []) fn();
+  }
 }
 
 /**

@@ -7,7 +7,7 @@ import { getState, day, setReaderPage, isMarked, toggleMark, readPageInReader } 
 import { native } from '../native.js';
 import { dayKey } from '../lib/dates.js';
 import { SURAHS, PAGES, surah, pageOf, juzOf, juzList, surahsOnPage, pageParts, pageRange, ayahAt, arabicDigits, ayahId } from '../lib/quran.js';
-import { quranText, loadQuran } from '../quran-text.js';
+import { quranText, loadQuran, hasQuran } from '../quran-text.js';
 import { t, tn, lang } from '../i18n/index.js';
 
 /** A surah's name in the reader's language, with its meaning where there is one. */
@@ -20,11 +20,13 @@ export function surahName(n) {
 
 const openMushaf = (page, focus = null) => openPage({ name: 'mushaf', page, focus });
 
-function useQuranText() {
+/** The text, read on first use. A screen that is open when a text arrives from the server reads it then. */
+export function useQuranText() {
   const [, redraw] = useReducer((n) => n + 1, 0);
+  const have = hasQuran();
   useEffect(() => {
-    if (!quranText.ready) loadQuran().then(redraw, redraw);
-  }, []);
+    if (have && !quranText.ready) loadQuran().then(redraw, redraw);
+  }, [have, quranText.stamp]);
   return quranText;
 }
 
@@ -159,7 +161,7 @@ export function MushafPage({ page: view }) {
   const juz = juzOf(opens.s, opens.a);
 
   let body;
-  if (text.failure) body = html`<p class="notice">${t(text.failure === 'bad' ? 'mushaf.bad' : 'mushaf.missing')}</p>`;
+  if (text.failure || !hasQuran()) body = html`<p class="notice">${t(text.failure === 'bad' ? 'mushaf.bad' : 'mushaf.missing')}</p>`;
   else if (!text.ready) body = html`<p class="note mushaf-wait">${t('mushaf.loading')}</p>`;
   else {
     const parts = pageParts(page, text.ayahs);

@@ -1,8 +1,9 @@
 // Builds the web app into dist/<target>/ : index.html, app.js, app.css.
 //   node tools/build.mjs [--target=web|direct|play|appstore] [--shell=capacitor] [--out=name] [--single] [--preview] [--support-url=https://…] [--api=https://…]
-// --preview adds the short description that a hosted preview page carries, and leaves the Account page out:
-//   a preview page has no network.
-// --api is the address of the Wirdi server that holds the optional accounts.
+// --preview adds the short description that a hosted preview page carries. A preview page has no network:
+//   it has no Account page and asks the server for nothing.
+// --api is the address of the Wirdi server: the Quran text and the daily facts come from it, and the
+//   optional accounts live there.
 // --single also writes one self-contained page (dist/<target>/wirdi.html) for previews.
 import { build } from 'esbuild';
 import fs from 'node:fs';
@@ -23,7 +24,8 @@ const preview = process.argv.includes('--preview');
 // --shell=capacitor builds for the Android and iPhone shells; --out=<name> writes to dist/<name>.
 const shell = arg('shell', 'none');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-// The Quran text is the publisher's own file, kept unchanged in public/quran/. Without it the reader is left out.
+// The Quran text is the publisher's own file, kept unchanged in public/quran/. A build without it has no
+// reader at first: the app takes the text from the server and the reader appears then.
 // --quran=standin uses a made-up text to check the page layout; such a build is never shipped.
 const quranDir = path.join(root, 'public/quran');
 const quranMode = arg('quran', 'real');
@@ -47,16 +49,20 @@ await build({
     __SUPPORT_URL__: JSON.stringify(supportUrl),
     __HAS_QURAN__: JSON.stringify(hasQuran),
     __API_URL__: JSON.stringify(apiUrl),
-    __HAS_ACCOUNTS__: JSON.stringify(!preview),
+    __HAS_NETWORK__: JSON.stringify(!preview),
   },
   legalComments: 'none',
 });
 
 let css = fs.readFileSync(path.join(root, 'src/styles/base.css'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'src/styles/extra.css'), 'utf8');
-if (hasQuran) {
+// The reader's font goes into every build that can show the reader: one that has the text, and one
+// that may take it from the server later (no new install is needed for the reader to appear).
+if (hasQuran || !preview) {
   // Amiri Quran (SIL Open Font License 1.1), made for Quranic text.
   const font = fs.readFileSync(path.join(root, 'node_modules/@fontsource/amiri-quran/files/amiri-quran-arabic-400-normal.woff2')).toString('base64');
   css += `\n@font-face{font-family:"Amiri Quran";font-style:normal;font-weight:400;font-display:swap;src:url(data:font/woff2;base64,${font}) format("woff2")}\n`;
+}
+if (hasQuran) {
   fs.mkdirSync(path.join(out, 'quran'), { recursive: true });
   if (quranMode === 'standin') {
     const { standInText } = await import('./standin-quran.mjs');
@@ -85,5 +91,5 @@ if (single) {
   fs.writeFileSync(path.join(out, 'wirdi.html'), one);
 }
 const size = (f) => `${f} ${(fs.statSync(path.join(out, f)).size / 1024).toFixed(0)} KB`;
-console.log(hasQuran ? (quranMode === 'standin' ? 'Quran: STAND-IN text for layout checks only' : 'Quran: text file included') : 'Quran: no text file in public/quran, reader left out');
+console.log(hasQuran ? (quranMode === 'standin' ? 'Quran: STAND-IN text for layout checks only' : 'Quran: text file included') : (preview ? 'Quran: no text file in public/quran, reader left out' : 'Quran: no text file in public/quran, the reader appears once the app has taken the text from the server'));
 console.log(`built ${target} ${pkg.version}: ${['app.js', 'app.css', ...(single ? ['wirdi.html'] : [])].map(size).join(', ')}`);

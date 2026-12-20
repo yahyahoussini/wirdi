@@ -2,6 +2,8 @@
 // that every error has a plain sentence. (test/account-dom.test.js presses the buttons.)
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { installStorage } from './account-helpers.js';
@@ -14,6 +16,7 @@ import { SettingsPage } from '../src/ui/settings.js';
 import { AccountPage, AccountRestoreSheet, AccountConflictSheet, AccountShareSheet, AccountPasswordSheet, AccountDeleteSheet, problemText } from '../src/ui/account.js';
 import { startSession, endSession, _reloadSession } from '../src/account/session.js';
 import { MIN_PASSWORD } from '../src/account/index.js';
+import { content } from '../src/content/remote.js';
 import { dayKey } from '../src/lib/dates.js';
 
 const storage = installStorage();
@@ -23,9 +26,12 @@ const EMAIL = 'amina@example.com';
 const today = dayKey();
 const en = dictionaries.en;
 
-function start(lang) {
+/** A phone on which the server has said what it offers. As most tests want it: everything offered. */
+function start(lang, offers = { signup: true, sharing: true }) {
   storage.clear();
   _reloadSession();
+  content._restart();
+  if (offers) content._set({ offers });
   S._reset('');
   S.setSetting('lang', lang);
   S.setCity({ name: 'Casablanca', country: 'MA', lat: 33.5731, lon: -7.5898 });
@@ -47,14 +53,14 @@ function fine(name, out) {
 
 // Every key the Account code builds at run time.
 const CODES = ['need_email', 'need_email_shape', 'need_password', 'need_password_length', 'need_password_match', 'need_consent',
-  'network', 'unauthorized', 'ended', 'wrong_key', 'rate_limited', 'disabled', 'signup_closed', 'exists', 'conflict', 'backup_first', 'too_large',
+  'network', 'unauthorized', 'ended', 'wrong_key', 'rate_limited', 'disabled', 'signup_closed', 'sharing_closed', 'exists', 'conflict', 'backup_first', 'too_large',
   'busy', 'server_error', 'bad_request', 'forbidden', 'not_found', 'method_not_allowed', 'sharing_off', 'no_backup', 'cannot_open', 'bad_backup', 'unsupported'];
 
 test('keys built at run time for the account exist in English', () => {
   const need = [];
   for (const id of ['prayers', 'onTime', 'pages', 'adhkar', 'tasbih', 'streak']) need.push(`account.num.${id}`);
   for (const id of ['email', 'emailShape', 'password', 'passwordLength', 'passwordMatch', 'consent']) need.push(`account.need.${id}`);
-  for (const id of ['network', 'unauthorized', 'ended', 'wrongKey', 'rateLimited', 'disabled', 'signupClosed', 'exists', 'conflict', 'backupFirst', 'tooLarge', 'busy', 'server', 'refused', 'sharingOff', 'noBackup', 'cannotOpen', 'badBackup', 'unsupported', 'unknown']) need.push(`account.err.${id}`);
+  for (const id of ['network', 'unauthorized', 'ended', 'wrongKey', 'rateLimited', 'disabled', 'signupClosed', 'sharingClosed', 'exists', 'conflict', 'backupFirst', 'tooLarge', 'busy', 'server', 'refused', 'sharingOff', 'noBackup', 'cannotOpen', 'badBackup', 'unsupported', 'unknown']) need.push(`account.err.${id}`);
   for (const id of ['account', 'control']) need.push(`privacy.${id}.title`, `privacy.${id}.text`);
   assert.deepEqual(need.filter((key) => en[key] === undefined), []);
   // And nothing is left over that no screen uses.
@@ -160,6 +166,63 @@ for (const { id } of LANGS) {
     assert.ok(sheets.remove.includes(t('account.deleteNote')) && sheets.remove.includes('type="password"'));
   });
 
+  test(`${id}: the create form follows what the server offers`, () => {
+    // Sharing is not offered: no box, no sentence about it, and the form can still be sent.
+    start(id, { signup: true, sharing: false });
+    const plain = draw(AccountPage);
+    fine('without sharing', plain);
+    assert.ok(!plain.includes('type="checkbox"') && !plain.includes(t('account.consent')) && !plain.includes(t('account.consentNote')));
+    assert.equal((plain.match(/type="password"/g) || []).length, 2);
+    assert.ok(/<button[^>]*type="submit"/.test(plain) && plain.includes(t('account.forgetNote')));
+
+    // Offered: the page is as it always was, with its one box.
+    content._set({ offers: { signup: true, sharing: true } });
+    const offered = draw(AccountPage);
+    assert.equal((offered.match(/type="checkbox"/g) || []).length, 1);
+    assert.ok(offered.includes(t('account.consent')) && offered.includes(t('account.consentNote')));
+
+    // New accounts are closed: the create form says so and has nothing to fill in. Signing in stays.
+    content._set({ offers: { signup: false, sharing: true } });
+    const closed = draw(AccountPage);
+    fine('closed', closed);
+    assert.ok(closed.includes(t('account.signupClosed')));
+    assert.ok(!closed.includes('<form') && !closed.includes('type="password"') && !closed.includes('type="checkbox"') && !closed.includes('type="submit"'));
+    assert.ok(closed.includes(`>${t('account.signIn')}</button>`) && closed.includes(t('account.privacyLink')));
+    // Someone who had an account lands on "Sign in", where nothing is closed.
+    signIn();
+    endSession();
+    const back = draw(AccountPage);
+    assert.ok(!back.includes(t('account.signupClosed')) && /<button[^>]*type="submit"/.test(back));
+    assert.equal((back.match(/type="password"/g) || []).length, 1);
+
+    // Before the server has said anything: accounts count as open, and nobody is asked about sharing.
+    start(id, null);
+    const unknown = draw(AccountPage);
+    fine('not asked yet', unknown);
+    assert.ok(/<button[^>]*type="submit"/.test(unknown) && !unknown.includes('type="checkbox"') && !unknown.includes(t('account.signupClosed')));
+  });
+
+  test(`${id}: signed in while sharing is not offered, the page says so in one line`, () => {
+    start(id, { signup: true, sharing: false });
+    signIn({ share: false, sharedDay: '' });
+    const out = draw(AccountPage);
+    fine('sharing closed', out);
+    assert.ok(out.includes(`<h2>${t('account.share')}</h2>`) && out.includes(`<p class="notice">${t('account.shareClosed')}</p>`));
+    for (const key of ['account.shareToggle', 'account.shareOn', 'account.shareOff', 'account.numbersHead', 'account.num.prayers', 'account.consentNote', 'account.notSent']) {
+      assert.ok(!out.includes(t(key)), `${key} is not on the page`);
+    }
+    assert.ok(!out.includes('role="switch"'), 'there is nothing to switch');
+    for (const key of ['account.backUpNow', 'account.restore', 'account.changePassword', 'account.signOut', 'account.delete']) assert.ok(out.includes(t(key)), `${key} stays`);
+
+    // Someone who agreed while it was offered: nothing new goes out, and the switch is there to erase what the server holds.
+    signIn({ share: true });
+    const held = draw(AccountPage);
+    fine('agreed earlier', held);
+    assert.ok(held.includes(t('account.shareClosed')) && held.includes(t('account.shareHeld')) && /role="switch"[^>]*checked/.test(held));
+    assert.ok(!held.includes(t('account.shareOn')) && !held.includes(t('account.numbersHead')) && !held.includes(t('account.consentNote')));
+    assert.ok(draw(AccountShareSheet, { sheet: { name: 'accountShare', on: false } }).includes(t('account.shareOffNote')));
+  });
+
   test(`${id}: the More tab, Privacy and Settings say what is true with an account`, () => {
     start(id);
     const more = draw(MoreTab);
@@ -178,6 +241,38 @@ for (const { id } of LANGS) {
     nav.page = null;
   });
 }
+
+test('the claims about privacy changed again when the app began to take the Quran text and the facts from the server', () => {
+  // These sentences were true only while the app made no call without an account.
+  const gone = [/only when you create or use an account/i, /Without an account it sends nothing/i, /works fully offline/i, /no network call/i, /No server is involved/i, /nothing leaves your phone/i, /not in this (build|version)/i];
+  for (const text of Object.values(en)) for (const old of gone) assert.ok(!old.test(text), text);
+  const internet = en['privacy.internet.text'];
+  assert.match(internet, /once a day/i);
+  assert.match(internet, /when you open the Account page/);
+  assert.match(internet, /whether there is a Quran text or new daily facts/);
+  assert.match(internet, /without an account too/);
+  assert.match(internet, /carries nothing about you/);
+  assert.match(internet, /The server keeps nothing about who asked/);
+  assert.match(internet, /only if you create or use an account/);
+  assert.match(en['privacy.stays.text'], /planned on the phone itself/);
+  assert.match(en['privacy.none.title'], /what you log stays on your phone/);
+  // What a person logs still never leaves the phone without an account.
+  assert.match(en['privacy.none.text'], /saved on this phone only/);
+  for (const { id } of LANGS) {
+    setLang(id);
+    assert.ok(draw(PrivacyPage).includes(t('privacy.internet.text')));
+    if (id !== 'en') assert.notEqual(t('privacy.internet.text'), internet, `${id} has its own sentence`);
+  }
+  // The same holds for what the repository says about the app.
+  const root = process.cwd();
+  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  const manifest = fs.readFileSync(path.join(root, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
+  for (const [name, text] of [['README.md', readme], ['AndroidManifest.xml', manifest]]) {
+    assert.ok(!/no network call|for the optional account only|nothing leaves the phone\b(?! through)/.test(text.replace(/\s+/g, ' ')), name);
+    assert.match(text.replace(/\s+/g, ' '), /once a day/i, name);
+    assert.match(text.replace(/\s+/g, ' '), /nothing about the person/, name);
+  }
+});
 
 test('the claims about privacy changed with the account', () => {
   // These sentences were true only while the app had no account and no network.

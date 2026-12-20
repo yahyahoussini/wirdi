@@ -6,6 +6,7 @@ import { BUILD } from '../build-info.js';
 import { createApi, ApiError } from './api.js';
 import { getSession, startSession, patchSession, forgetSession, endSession } from './session.js';
 import { progressSummary } from './progress.js';
+import { content } from '../content/remote.js';
 import { getState, exportBackup, importBackup } from '../state.js';
 import { native } from '../native.js';
 import { dayKey } from '../lib/dates.js';
@@ -33,8 +34,9 @@ function newPasswordProblem(password, again) {
 
 /** What stops a form from being sent, as an error code, or '' when it can go. */
 export const checkSignIn = ({ email, password }) => emailProblem(email) || (password ? '' : 'need_password');
-export const checkCreate = ({ email, password, again, agree }) =>
-  emailProblem(email) || (password ? '' : 'need_password') || newPasswordProblem(password, again) || (agree === true ? '' : 'need_consent');
+// `share` false is a server that does not offer sharing: then no yes is asked for.
+export const checkCreate = ({ email, password, again, agree, share = true }) =>
+  emailProblem(email) || (password ? '' : 'need_password') || newPasswordProblem(password, again) || (!share || agree === true ? '' : 'need_consent');
 export const checkNewPassword = ({ current, password, again }) => (current ? '' : 'need_password') || newPasswordProblem(password, again);
 
 const toHex = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
@@ -95,13 +97,16 @@ export async function dataMark() {
 }
 
 /**
- * The account's actions. `api` and `now` can be replaced (the tests do).
+ * The account's actions. `api` and `now` can be replaced (the tests do). `offers` gives what the
+ * server offers at the moment, { signup, sharing }; nothing about sharing is asked or sent while
+ * the server does not take it.
  * Every action rejects with an ApiError; its `code` is what the screen puts into words.
  */
-export function makeAccount({ api = createApi(), now = () => Date.now() } = {}) {
+export function makeAccount({ api = createApi(), now = () => Date.now(), offers = () => ({ signup: true, sharing: true }) } = {}) {
   let running = null;
   let last = Promise.resolve();
   const today = () => dayKey(new Date(now()));
+  const sharingOpen = () => offers().sharing === true;
 
   /**
    * One action at a time. Two backups sent together (a press on "Back up now" while the upkeep
@@ -222,7 +227,8 @@ export function makeAccount({ api = createApi(), now = () => Date.now() } = {}) 
     // While this phone and the account hold different backups nothing is sent: the person chooses first.
     if (s.conflict && !s.replaceBackup) result = 'conflict';
     else {
-      if (s.share) await attempt(sendProgress);
+      // Where the server has closed sharing it would refuse the numbers, so none are sent.
+      if (s.share && sharingOpen()) await attempt(sendProgress);
       const after = getSession();
       if (after && after.token) {
         await attempt(async () => {
@@ -235,15 +241,21 @@ export function makeAccount({ api = createApi(), now = () => Date.now() } = {}) 
   }
 
   const actions = {
-    /** A new account. The box about sharing has to be ticked: `agree` must be true. */
+    /**
+     * A new account. Where the server offers sharing, the box about it has to be ticked: `agree`
+     * must be true. Where it does not, the account is made without sharing and says nothing of it.
+     */
     async create({ email, password, again, agree }) {
-      stop(checkCreate({ email, password, again, agree }));
+      const share = sharingOpen();
+      stop(checkCreate({ email, password, again, agree, share }));
       const address = cleanEmail(email);
       const salt = freshSalt();
       const keys = await keysFor(password, address, salt);
+      const fields = { email: address, authKey: keys.authKey, salt, lang: lang(), platform: platform(), consent: true };
+      if (share) Object.assign(fields, { shareProgress: true, shareConsent: true });
       let answer;
       try {
-        answer = await api.signUp({ email: address, authKey: keys.authKey, salt, lang: lang(), platform: platform(), consent: true, shareProgress: true, shareConsent: true });
+        answer = await api.signUp(fields);
       } catch (err) {
         if (codeOf(err) === 'conflict') throw new ApiError('exists', { status: 409 });
         throw err;
@@ -281,7 +293,7 @@ export function makeAccount({ api = createApi(), now = () => Date.now() } = {}) 
       const saved = await backUp({ keepPhone });
       patchSession({ lastResult: 'ok' });
       // Sending was held while the two backups differed.
-      if (held && getSession().share) await sendProgress().catch(() => {});
+      if (held && getSession().share && sharingOpen()) await sendProgress().catch(() => {});
       return saved;
     },
 
@@ -289,7 +301,7 @@ export function makeAccount({ api = createApi(), now = () => Date.now() } = {}) 
       const held = !!(getSession() || {}).conflict;
       const taken = await restore();
       patchSession({ lastResult: 'ok' });
-      if (held && getSession().share) await sendProgress().catch(() => {});
+      if (held && getSession().share && sharingOpen()) await sendProgress().catch(() => {});
       return taken;
     },
 
@@ -379,5 +391,5 @@ export function makeAccount({ api = createApi(), now = () => Date.now() } = {}) 
   return account;
 }
 
-/** The account as the screens use it. */
-export const account = makeAccount();
+/** The account as the screens use it. It follows what the server last said it offers. */
+export const account = makeAccount({ offers: () => content.offers() });

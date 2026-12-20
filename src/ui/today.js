@@ -3,7 +3,8 @@ import { useState } from 'preact/hooks';
 import { html } from './html.js';
 import { Icon, Sheet, Rosette, Row, Arabic, tick, placeName } from './common.js';
 import { goTab, openPage, openSheet, closeSheet, toast } from './nav.js';
-import { BUILD } from '../build-info.js';
+import { hasQuran } from '../quran-text.js';
+import { content } from '../content/remote.js';
 import { getState, day, setPrayer, toggleExtra, setProgress, markSet, readQuranPage, undoQuranPage, toggleQuranDay, setQuranPage, dismissTravelHint } from '../state.js';
 import { native } from '../native.js';
 import { dayKey, addDays, lastDays, clock, longDate, weekdayLetter, hijriDate, atTime, yearOf } from '../lib/dates.js';
@@ -12,7 +13,8 @@ import { tiles, dayScore, streak, allFivePrayed, quranRead, bothAdhkar, prayerTa
 import { travelInfo } from '../lib/travel.js';
 import { itemsOf, repeats } from '../content/index.js';
 import { dhikrOfDay, themesOf } from '../lib/daily.js';
-import { t, tn, locale } from '../i18n/index.js';
+import { factOfDay, factText } from '../lib/facts.js';
+import { t, tn, locale, lang } from '../i18n/index.js';
 
 /** "in 2 h 5 min" */
 export function fromNow(ms) {
@@ -240,6 +242,8 @@ export function Today({ now, info = {} }) {
 
       ${isToday && html`<${DhikrCard} today=${today} />`}
 
+      ${isToday && html`<${FactCard} today=${today} />`}
+
       ${isToday && html`<${Week} today=${today} />`}
     </div>
   `;
@@ -277,6 +281,46 @@ export function DhikrSheet() {
         ${item.ref && html`<p class="note source">${item.ref}</p>`}
       </div>
       <button class="btn wide" onClick=${() => { closeSheet(); goTab('adhkar'); openPage({ name: 'session', setId: theme, prayer: null }); }}>${t('daily.moreIn', { set: title })}</button>
+      <button class="link" onClick=${closeSheet}>${t('common.close')}</button>
+    <//>
+  `;
+}
+
+/**
+ * The fact of the day: a short text about the religion from the Wirdi team, with its source.
+ * It is plain text and is drawn as text only. With no facts on the device there is no card.
+ */
+function FactCard({ today }) {
+  const fact = factOfDay(today, content.facts());
+  const said = fact && factText(fact, lang());
+  if (!said) return null;
+  return html`
+    <section class="block">
+      <div class="block-head"><h2>${t('fact.title')}</h2></div>
+      <button class="card pad dhikr-card fact-card" onClick=${() => openSheet({ name: 'fact' })}>
+        <span class="fact-text clamp" lang=${said.lang} dir=${said.dir}>${said.text}</span>
+        <span class="fact-source" dir="auto">${fact.source}</span>
+        <span class="dhikr-more">${t('daily.open')} <${Icon} name="next" size=${14} /></span>
+      </button>
+    </section>
+  `;
+}
+
+/** The fact of the day, whole. A reminder can be opened after its fact was taken back: then the sheet says so. */
+export function FactSheet() {
+  const fact = factOfDay(dayKey(), content.facts());
+  const said = fact && factText(fact, lang());
+  return html`
+    <${Sheet} title=${t('fact.title')}>
+      ${said
+        ? html`
+            <div class="fact-full">
+              <p class="fact-text" lang=${said.lang} dir=${said.dir}>${said.text}</p>
+              <p class="note source">${t('fact.sourceLabel')} <bdi>${fact.source}</bdi></p>
+            </div>
+          `
+        : html`<p class="note">${t('fact.none')}</p>`}
+      <p class="note">${t('fact.note')}</p>
       <button class="link" onClick=${closeSheet}>${t('common.close')}</button>
     <//>
   `;
@@ -338,7 +382,7 @@ export function QuranSheet() {
         <input type="number" inputmode="numeric" min="1" max=${pages} value=${page} aria-label=${t('quran.pageNumber')} onChange=${(e) => setQuranPage(Number(e.target.value))} />
         <button class="round" aria-label=${t('quran.pageForward')} onClick=${() => setQuranPage(page + 1)}><${Icon} name="plus" /></button>
       </div>
-      ${BUILD.hasQuran && pages === 604 && html`
+      ${hasQuran() && pages === 604 && html`
         <button class="btn ghost wide" onClick=${() => { closeSheet(); openPage({ name: 'mushaf', page, focus: null }); }}><${Icon} name="book" size=${18} /> ${t('mushaf.openAt', { page })}</button>
       `}
       <p class="note">${t('quran.finishNote', { date: longDate(endKey, locale()), year: yearOf(endKey), pages })}</p>

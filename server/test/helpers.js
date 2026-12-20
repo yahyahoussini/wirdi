@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { createApp } from '../src/app.js';
+import { AYAH_COUNTS } from '../src/quran-counts.js';
 
 export const APP = 'app.wirdi.test';
 export const ADMIN = 'admin.wirdi.test';
@@ -22,6 +23,11 @@ export const freshAddress = () => {
   return `203.0.${Math.floor(addressCounter / 250)}.${(addressCounter % 250) + 1}`;
 };
 
+/**
+ * Starts a server for one test. `options` go to the server as they are, on top of the test's own data
+ * folder and clock: `allowSharing: true` for the tests of shared progress (it is off unless asked for,
+ * as on a real server), `allowSignup: false`, `appDir`, `trustProxy`, `now`.
+ */
 export async function startApp(options = {}) {
   const dataDir = options.dataDir ?? fs.mkdtempSync(path.join(os.tmpdir(), 'wirdi-test-'));
   const clock = { t: START };
@@ -55,14 +61,15 @@ export async function startApp(options = {}) {
         const chunks = [];
         res.on('data', (chunk) => chunks.push(chunk));
         res.on('end', () => {
-          const text = Buffer.concat(chunks).toString('utf8');
+          const bytes = Buffer.concat(chunks);
+          const text = bytes.toString('utf8');
           let json = null;
           try {
             json = JSON.parse(text);
           } catch {
             // Not JSON: a page or an empty answer.
           }
-          resolve({ status: res.statusCode, headers: res.headers, text, json });
+          resolve({ status: res.statusCode, headers: res.headers, text, json, bytes });
         });
       });
       req.on('error', reject);
@@ -88,4 +95,37 @@ export async function startApp(options = {}) {
   }
 
   return { app, db: app.db, port, call, signUp, clock, logs, dataDir, close };
+}
+
+// Words for the stand-in file below. They are made up; none of it is Quran text, and no test holds any.
+const FILLER = ['filler', 'stand-in', 'sample', 'made-up', 'words', 'only', 'ünïcode', 'remplissage', '✦'];
+
+/**
+ * The lines of a file shaped like the Tanzil "Text (with aya numbers)" download, with filler in the
+ * place of every text: 6,236 "sura|aya|text" lines with the right numbers, and a "#" notice that names
+ * Tanzil and says what this is. A test changes the lines it wants wrong before it joins them.
+ */
+export function fillerQuranLines() {
+  const ayahs = [];
+  AYAH_COUNTS.forEach((count, i) => {
+    for (let aya = 1; aya <= count; aya++) {
+      ayahs.push(`${i + 1}|${aya}|filler ${FILLER[(i + aya) % FILLER.length]} ${FILLER[(i * 7 + aya * 3) % FILLER.length]} ${i + 1}-${aya}`);
+    }
+  });
+  const notice = [
+    '# STAND-IN FILE FOR TESTS. THIS IS NOT THE QURAN TEXT.',
+    '#====================================================================',
+    '#',
+    '#  Every line above is made-up filler in the shape of the Tanzil Project',
+    '#  download "Text (with aya numbers)", so that the file check can be tried.',
+    '#  The real file comes from tanzil.net and is uploaded unchanged.',
+    '#',
+    '#====================================================================',
+  ];
+  return { ayahs, notice };
+}
+
+/** The stand-in file as bytes: the ayah lines, two empty lines, the notice. `eol` is the line ending. */
+export function fillerQuranFile({ ayahs, notice } = fillerQuranLines(), eol = '\n') {
+  return Buffer.from([...ayahs, '', '', ...notice, ''].join(eol), 'utf8');
 }

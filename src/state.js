@@ -56,6 +56,8 @@ export function defaults() {
         quran: true, quranAt: '21:00', sleep: true, sleepAt: '22:30',
         // One dhikr a day from the chosen themes.
         daily: true, dailyAt: '10:00', daily_rizq: true, daily_life: true, daily_health: true,
+        // The fact of the day, on the days the app has one.
+        fact: true, factAt: '16:00',
       },
       travel: { on: false, since: null, shorten: true, combine: false, dismissedAt: '' },
     },

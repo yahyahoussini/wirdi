@@ -2,8 +2,10 @@
 // and finding the caller's address for the rate limits.
 import net from 'node:net';
 
-// The largest body any route takes (a backup as base64 text), and the much smaller ceiling for every
+// The largest body an app route takes (a backup as base64 text), and the much smaller ceiling for every
 // other route: their bodies are a few fields, so nobody can make the server hold megabytes before signing in.
+// One admin route takes more, with its own limit: the Quran text file (see quran-file.js), read only
+// after the admin's session was checked.
 export const BODY_LIMIT = 1.5 * 1024 * 1024;
 export const SMALL_BODY_LIMIT = 64 * 1024;
 // Past its limit a body is no longer kept, only read to its end so the caller gets a clear answer.

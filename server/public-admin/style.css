@@ -95,7 +95,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 56px; }
 .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
 
 /* Buttons and fields */
-button, input, select { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
 .btn {
   border: 1px solid var(--line);
   background: var(--surface);
@@ -115,7 +115,7 @@ button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 
 label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
-input[type="text"], input[type="email"], input[type="password"], input[type="search"], select {
+input[type="text"], input[type="email"], input[type="password"], input[type="search"], select, textarea {
   width: 100%;
   padding: 9px 11px;
   border: 1px solid var(--line);
@@ -241,6 +241,46 @@ table.days th, table.days td { padding: 7px 12px; white-space: nowrap; }
 table.days tr.gap td { color: var(--muted); }
 
 .filters { display: grid; grid-template-columns: minmax(0, 1fr) 170px; gap: 12px; margin-bottom: 12px; }
+.filters.one { grid-template-columns: 170px; }
+
+/* Content: the Quran text and the daily facts */
+.content-card { margin-bottom: 16px; }
+.content-card h2 { margin-bottom: 4px; }
+.form-note { color: var(--muted); font-size: 13px; max-width: 70ch; }
+.none-yet { margin-top: 12px; color: var(--muted); }
+.sub-title { font-size: 13px; font-weight: 600; color: var(--muted); margin: 14px 0 6px; }
+/* The file's own notice, as it is written: kept in its lines, and it scrolls when it is long. */
+.notice-lines {
+  margin: 0;
+  padding: 10px 12px;
+  max-height: 220px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--page);
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.upload { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.upload .pick { flex: 1 1 240px; min-width: 0; }
+input[type="file"] { display: block; width: 100%; max-width: 100%; font-size: 14px; }
+.row-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.ok { color: var(--ok); margin-top: 12px; }
+.fact-form { display: grid; gap: 12px; }
+.fact-form .error, .fact-form .ok { margin-top: 0; }
+.fact-texts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.fact-meta { display: grid; grid-template-columns: minmax(0, 1fr) 170px; gap: 12px; }
+textarea { display: block; min-height: 104px; line-height: 1.5; resize: vertical; }
+/* Arabic is easier to read a little larger and with more air between the lines. */
+textarea[dir="rtl"] { font-size: 17px; line-height: 1.8; }
+.badge.published { color: var(--ok); border-color: currentColor; }
+.badge.draft { color: var(--muted); }
+td.fact-text { min-width: 220px; overflow-wrap: anywhere; }
+td.source { max-width: 260px; overflow-wrap: anywhere; color: var(--muted); }
+.preview { display: grid; gap: 2px; }
+.langs { font-size: 12px; color: var(--muted); }
+.switched-off { border-left: 3px solid var(--danger); padding-left: 10px; }
 .pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
 .pager .btns { display: flex; gap: 8px; }
 
@@ -260,7 +300,13 @@ dialog .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16
 
 /* Phone: a table row becomes a small card, each cell with its own label. */
 @media (max-width: 720px) {
-  .filters { grid-template-columns: 1fr; }
+  .filters, .filters.one, .fact-meta { grid-template-columns: 1fr; }
+  /* Four links in the top bar: on a narrow phone they may take two lines instead of pushing the page wide. */
+  .nav { flex-wrap: wrap; }
+  td.fact-text { min-width: 0; }
+  td.source { max-width: none; }
+  .preview { justify-items: end; min-width: 0; }
+  .upload .row-btns { width: 100%; }
   table.stack thead { display: none; }
   table.stack tr { display: block; padding: 10px 12px; border-bottom: 1px solid var(--line); }
   table.stack tr:last-child { border-bottom: 0; }
