@@ -185,7 +185,8 @@ const views = [
   ['qibla', { tab: 'more', page: { name: 'qibla' } }],
   ['travel', { tab: 'more', page: { name: 'travel' } }],
   ['about', { tab: 'more', page: { name: 'about' } }],
-  ['times-sheet', { tab: 'today', sheet: { name: 'times' } }],
+  ['times-sheet', { tab: 'today', sheet: { name: 'times', key: new Date().toLocaleDateString('en-CA') } }],
+  ['dhikr-sheet', { tab: 'today', sheet: { name: 'dhikr' } }],
 ];
 if (hasQuran) views.unshift(['quran', { tab: 'quran' }]);
 for (const [name, view] of views) {

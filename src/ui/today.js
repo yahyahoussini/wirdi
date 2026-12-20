@@ -1,7 +1,7 @@
 // The Today screen: the star, the five prayers, the day's wird, and the week.
 import { useState } from 'preact/hooks';
 import { html } from './html.js';
-import { Icon, Sheet, Rosette, Row, tick, placeName } from './common.js';
+import { Icon, Sheet, Rosette, Row, Arabic, tick, placeName } from './common.js';
 import { goTab, openPage, openSheet, closeSheet, toast } from './nav.js';
 import { BUILD } from '../build-info.js';
 import { getState, day, setPrayer, toggleExtra, setProgress, markSet, readQuranPage, undoQuranPage, toggleQuranDay, setQuranPage, dismissTravelHint } from '../state.js';
@@ -11,6 +11,7 @@ import { PRAYERS, timesFor, dayStatus } from '../lib/prayer.js';
 import { tiles, dayScore, streak, allFivePrayed, quranRead, bothAdhkar, prayerTally, prayed, EXTRAS } from '../lib/summary.js';
 import { travelInfo } from '../lib/travel.js';
 import { itemsOf, repeats } from '../content/index.js';
+import { dhikrOfDay, themesOf } from '../lib/daily.js';
 import { t, tn, locale } from '../i18n/index.js';
 
 /** "in 2 h 5 min" */
@@ -237,8 +238,47 @@ export function Today({ now, info = {} }) {
         </div>
       </section>
 
+      ${isToday && html`<${DhikrCard} today=${today} />`}
+
       ${isToday && html`<${Week} today=${today} />`}
     </div>
+  `;
+}
+
+/** The dhikr of the day, shown short on Today; the sheet shows it whole. */
+function DhikrCard({ today }) {
+  const s = getState().settings;
+  const pick = dhikrOfDay(today, themesOf(s.remind));
+  if (!pick) return null;
+  return html`
+    <section class="block">
+      <div class="block-head"><h2>${t('daily.title')}</h2><p>${pick.title}</p></div>
+      <button class="card pad dhikr-card" onClick=${() => openSheet({ name: 'dhikr' })}>
+        <${Arabic} text=${pick.item.ar} cls="arabic clamp" />
+        ${s.showMeaning && pick.item.meaning && html`<p class="dhikr-meaning clamp">${pick.item.meaning}</p>`}
+        <span class="dhikr-more">${t('daily.open')} <${Icon} name="next" size=${14} /></span>
+      </button>
+    </section>
+  `;
+}
+
+export function DhikrSheet() {
+  const s = getState().settings;
+  const pick = dhikrOfDay(dayKey(), themesOf(s.remind));
+  if (!pick) return null;
+  const { item, theme, title } = pick;
+  return html`
+    <${Sheet} title=${t('daily.title')}>
+      <p class="sheet-lead">${title}${item.title ? ` · ${item.title}` : ''}</p>
+      <div class="dhikr-full" style=${`--ar-scale:${s.arabicScale}`}>
+        <${Arabic} text=${item.ar} />
+        ${item.meaning && html`<p class="dhikr-meaning">${item.meaning}</p>`}
+        ${repeats(item) > 1 && html`<p class="note">${t('daily.repeat', { n: repeats(item) })}</p>`}
+        ${item.ref && html`<p class="note source">${item.ref}</p>`}
+      </div>
+      <button class="btn wide" onClick=${() => { closeSheet(); goTab('adhkar'); openPage({ name: 'session', setId: theme, prayer: null }); }}>${t('daily.moreIn', { set: title })}</button>
+      <button class="link" onClick=${closeSheet}>${t('common.close')}</button>
+    <//>
   `;
 }
 

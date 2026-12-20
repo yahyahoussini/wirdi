@@ -112,6 +112,7 @@ function make() {
       id,
       title: item.title,
       body: item.body,
+      largeBody: item.big || undefined,
       channelId: `wirdi-${item.ch === 'prayer' ? 'prayer' : 'wird'}`,
       smallIcon: ICON,
       iconColor: ICON_COLOR,

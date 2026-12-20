@@ -1,9 +1,9 @@
 // The root: decides which screen shows, and keeps the app in step with the phone.
-import { useState, useEffect, useReducer } from 'preact/hooks';
+import { useState, useEffect, useReducer, useErrorBoundary } from 'preact/hooks';
 import { html } from './html.js';
 import { Icon } from './common.js';
 import { nav, watchNav, goTab, goBack, toast, followRoute, openPage, openSheet } from './nav.js';
-import { Today, PrayerSheet, QuranSheet, TimesSheet } from './today.js';
+import { Today, PrayerSheet, QuranSheet, TimesSheet, DhikrSheet } from './today.js';
 import { AdhkarTab, Session } from './adhkar.js';
 import { CounterTab, PhrasesSheet, ResetCountSheet, AboutPhraseSheet } from './counter.js';
 import { InsightsTab } from './insights.js';
@@ -22,7 +22,7 @@ import { t, setLang, lang, guessLang } from '../i18n/index.js';
 const TABS = BUILD.hasQuran
   ? [['today', 'today', 'tab.today'], ['quran', 'page', 'tab.quran'], ['adhkar', 'book', 'tab.adhkar'], ['counter', 'counter', 'tab.counter'], ['more', 'more', 'tab.more']]
   : [['today', 'today', 'tab.today'], ['adhkar', 'book', 'tab.adhkar'], ['counter', 'counter', 'tab.counter'], ['insights', 'chart', 'tab.insights'], ['more', 'more', 'tab.more']];
-const SHEETS = { prayer: PrayerSheet, quran: QuranSheet, times: TimesSheet, phrases: PhrasesSheet, resetCount: ResetCountSheet, aboutPhrase: AboutPhraseSheet, place: PlaceSheet, ayah: AyahSheet, goPage: GoPageSheet };
+const SHEETS = { dhikr: DhikrSheet, prayer: PrayerSheet, quran: QuranSheet, times: TimesSheet, phrases: PhrasesSheet, resetCount: ResetCountSheet, aboutPhrase: AboutPhraseSheet, place: PlaceSheet, ayah: AyahSheet, goPage: GoPageSheet };
 const PAGES = { settings: SettingsPage, qibla: QiblaPage, travel: TravelPage, about: AboutPage, sources: SourcesPage, privacy: PrivacyPage, support: SupportPage };
 const CHROME = { light: '#F5F7FB', dark: '#0C1126' };
 
@@ -95,6 +95,16 @@ export function App() {
   }, []);
 
   useEffect(() => applyTheme(state.settings.theme, !!info.night), [state.settings.theme, info.night]);
+
+  // A screen that fails to draw must not leave the app broken: go back to Today and say so.
+  const [crash, clearCrash] = useErrorBoundary();
+  useEffect(() => {
+    if (!crash) return;
+    goTab('today');
+    toast(t('common.recovered'));
+    clearCrash();
+  }, [crash]);
+  if (crash) return html`<div class="app"><main class="main"></main></div>`;
 
   if (!state.onboarded) return html`<${Onboarding} info=${info} />`;
 

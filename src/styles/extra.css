@@ -210,3 +210,48 @@ a.btn.ghost:visited { color: inherit; }
 }
 .mushaf-read { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--done); }
 .notice.warn { border-color: var(--warn); color: var(--warn); }
+
+/* --- dhikr of the day ------------------------------------------------------------------- */
+.dhikr-card {
+  display: block;
+  width: 100%;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.dhikr-card .arabic {
+  margin: 0 0 6px;
+  font-size: 22px;
+  line-height: 1.95;
+}
+.clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.dhikr-meaning {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.dhikr-meaning.clamp { -webkit-line-clamp: 2; }
+.dhikr-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cobalt);
+}
+.sheet-lead {
+  margin: -4px 0 6px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.dhikr-full { margin-bottom: 14px; }
+.dhikr-full .dhikr-meaning { font-size: 15px; color: var(--ink); }
+.note.source { margin-top: 10px; }

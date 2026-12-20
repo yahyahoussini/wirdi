@@ -50,6 +50,7 @@ export default {
 
   // shared words
   'common.close': 'Close',
+  'common.recovered': 'That screen could not be shown. You are back on Today.',
   'common.back': 'Back',
   'common.now': 'Now',
   'common.done': 'Done',
@@ -81,6 +82,10 @@ export default {
   'today.startsAt': '{prayer} starts at {time}.',
   'today.adhkarAfter': 'Adhkar after {prayer}',
   'today.todaysWird': "Today's wird",
+  'daily.title': 'Dhikr of the day',
+  'daily.open': 'Read it in full',
+  'daily.repeat': 'Said {n} times.',
+  'daily.moreIn': 'More in {set}',
   'today.wird': 'Wird',
   'today.notDoneTap': 'Not done. Tap to mark it done.',
   'today.counterTodayOnly': 'The counter works for today only.',
@@ -287,6 +292,8 @@ export default {
   'settings.afterAsr': 'Minutes after Asr',
   'settings.quranTime': 'Time for the Quran page',
   'settings.sleepTime': 'Time for the sleep adhkar',
+  'settings.dailyHint': 'One dua a day from the themes below, with its meaning and source.',
+  'settings.dailyTime': 'Time for the dhikr of the day',
   'settings.remindNote': 'A reminder is skipped once its item is logged for the day. Reminders are planned ahead and renewed each time you open the app.',
   'settings.test': 'Send a test reminder',
   'settings.testSent': 'A test reminder comes in 10 seconds. Lock the phone to see it.',

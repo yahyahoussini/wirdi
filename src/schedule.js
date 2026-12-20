@@ -5,6 +5,7 @@ import { native } from './native.js';
 import { dayKey, addDays, atTime, clock } from './lib/dates.js';
 import { PRAYERS, timesFor, isValidTime } from './lib/prayer.js';
 import { itemsOf } from './content/index.js';
+import { dhikrOfDay, themesOf } from './lib/daily.js';
 import { t } from './i18n/index.js';
 
 export const HORIZON_DAYS = 60;
@@ -66,6 +67,16 @@ export function plan(now = new Date(), { days = HORIZON_DAYS, limit = 0 } = {}) 
         id: 'q:page', ch: 'wird', title: t('notif.quran.title'), body: t('notif.quran.body'), route: 'quran',
         act: { label: t('notif.readIt'), type: 'quran', key: 'page', date: key },
       });
+    }
+    if (r.daily) {
+      const pick = dhikrOfDay(key, themesOf(r));
+      if (pick) {
+        add(atTime(key, r.dailyAt), {
+          id: 'd:daily', ch: 'wird', title: `${t('daily.title')} · ${pick.title}`, body: pick.item.ar,
+          // The phone shows this when the reminder is opened out: the dhikr, its meaning, its source.
+          big: [pick.item.ar, pick.item.meaning, pick.item.ref].filter(Boolean).join('\n\n'), route: 'dhikr',
+        });
+      }
     }
     if (r.sleep && !(d.a.sleep && d.a.sleep.done)) {
       add(atTime(key, r.sleepAt), { id: 'a:sleep', ch: 'wird', title: t('set.sleep'), body: t('notif.sleep.body', { n: nSleep }), route: 'session/sleep' });

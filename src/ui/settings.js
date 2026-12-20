@@ -8,6 +8,8 @@ import { dayKey, clock } from '../lib/dates.js';
 import { PRAYERS, METHODS, METHOD_IDS, timesFor, resolveMethod } from '../lib/prayer.js';
 import { EXTRAS } from '../lib/summary.js';
 import { SCHOOLS } from '../lib/travel.js';
+import { THEMES } from '../lib/daily.js';
+import { section } from '../content/index.js';
 import { t, LANGS } from '../i18n/index.js';
 
 function ReminderStatus({ info }) {
@@ -98,6 +100,9 @@ export function SettingsPage({ info }) {
           ${r.quran && html`<${TimeField} label=${t('settings.quranTime')} value=${r.quranAt} onChange=${(v) => setSetting('remind.quranAt', v)} />`}
           <${Toggle} label=${t('set.sleep')} value=${r.sleep} onChange=${(v) => setSetting('remind.sleep', v)} />
           ${r.sleep && html`<${TimeField} label=${t('settings.sleepTime')} value=${r.sleepAt} onChange=${(v) => setSetting('remind.sleepAt', v)} />`}
+          <${Toggle} label=${t('daily.title')} hint=${t('settings.dailyHint')} value=${r.daily} onChange=${(v) => setSetting('remind.daily', v)} />
+          ${r.daily && html`<${TimeField} label=${t('settings.dailyTime')} value=${r.dailyAt} onChange=${(v) => setSetting('remind.dailyAt', v)} />`}
+          ${r.daily && THEMES.map((id) => html`<${Toggle} key=${id} label=${section(id).title} value=${r[`daily_${id}`] !== false} onChange=${(v) => setSetting(`remind.daily_${id}`, v)} />`)}
         </div>
         <p class="note">${t('settings.remindNote')}</p>
         ${native.onPhone && html`

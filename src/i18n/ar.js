@@ -50,6 +50,7 @@ export default {
 
   // shared words
   'common.close': 'إغلاق',
+  'common.recovered': 'تعذّر عرض تلك الشاشة. عدتَ إلى صفحة اليوم.',
   'common.back': 'رجوع',
   'common.now': 'الآن',
   'common.done': 'تم',
@@ -81,6 +82,10 @@ export default {
   'today.startsAt': 'يدخل وقت {prayer} على الساعة {time}.',
   'today.adhkarAfter': 'أذكار بعد صلاة {prayer}',
   'today.todaysWird': 'وِرد اليوم',
+  'daily.title': 'ذِكر اليوم',
+  'daily.open': 'اقرأه كاملاً',
+  'daily.repeat': 'يُقال {n} مرات.',
+  'daily.moreIn': 'المزيد من «{set}»',
   'today.wird': 'الوِرد',
   'today.notDoneTap': 'لم تُنجز. اضغط لتسجيل إنجازها.',
   'today.counterTodayOnly': 'السبحة تعمل لليوم الحالي فقط.',
@@ -305,6 +310,8 @@ export default {
   'settings.afterAsr': 'دقائق بعد العصر',
   'settings.quranTime': 'وقت صفحة القرآن',
   'settings.sleepTime': 'وقت أذكار النوم',
+  'settings.dailyHint': 'دعاء واحد كل يوم من الأبواب المختارة أدناه، مع مصدره.',
+  'settings.dailyTime': 'وقت ذكر اليوم',
   'settings.remindNote': 'يُتخطّى التنبيه إذا سُجّل عمله في ذلك اليوم. تُبرمج التنبيهات مسبقاً وتُجدَّد كلما فتحت التطبيق.',
   'settings.test': 'إرسال تنبيه تجريبي',
   'settings.testSent': 'سيصلك تنبيه تجريبي بعد 10 ثوانٍ. أقفل الهاتف لتراه.',

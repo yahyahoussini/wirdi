@@ -57,12 +57,15 @@ export function toast(text) {
   }, 2600);
 }
 
-/** Opens what a tapped reminder points to: "session/morning", "quran", "counter" or "today". */
+/** Opens what a tapped reminder points to: "session/morning", "quran", "dhikr", "counter" or "today". */
 export function followRoute(route) {
   const [head, rest] = String(route || '').split('/');
   if (head === 'session' && rest) {
     nav.tab = 'adhkar';
     openPage({ name: 'session', setId: rest, prayer: null });
+  } else if (head === 'dhikr') {
+    goTab('today');
+    openSheet({ name: 'dhikr' });
   } else if (head === 'quran') {
     goTab('today');
     openSheet({ name: 'quran' });

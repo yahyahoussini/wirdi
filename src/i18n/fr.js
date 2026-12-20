@@ -50,6 +50,7 @@ export default {
 
   // mots communs
   'common.close': 'Fermer',
+  'common.recovered': "Cet écran n'a pas pu s'afficher. Retour à Aujourd'hui.",
   'common.back': 'Retour',
   'common.now': 'Maintenant',
   'common.done': 'Terminé',
@@ -81,6 +82,10 @@ export default {
   'today.startsAt': '{prayer} commence à {time}.',
   'today.adhkarAfter': 'Adhkar après {prayer}',
   'today.todaysWird': 'Wird du jour',
+  'daily.title': 'Dhikr du jour',
+  'daily.open': 'Lire en entier',
+  'daily.repeat': 'À dire {n} fois.',
+  'daily.moreIn': 'Voir « {set} »',
   'today.wird': 'Wird',
   'today.notDoneTap': 'Pas fait. Appuyez pour le marquer comme fait.',
   'today.counterTodayOnly': "Le compteur ne fonctionne que pour aujourd'hui.",
@@ -287,6 +292,8 @@ export default {
   'settings.afterAsr': 'Minutes après Asr',
   'settings.quranTime': 'Heure de la page du Coran',
   'settings.sleepTime': 'Heure des adhkar du coucher',
+  'settings.dailyHint': 'Une invocation par jour parmi les thèmes ci-dessous, avec son sens et sa source.',
+  'settings.dailyTime': 'Heure du dhikr du jour',
   'settings.remindNote': "Un rappel n'est pas envoyé une fois son élément noté pour la journée. Les rappels sont planifiés à l'avance et renouvelés à chaque ouverture de l'application.",
   'settings.test': 'Envoyer un rappel de test',
   'settings.testSent': 'Un rappel de test arrive dans 10 secondes. Verrouillez le téléphone pour le voir.',

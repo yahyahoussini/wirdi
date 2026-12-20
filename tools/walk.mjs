@@ -137,6 +137,17 @@ async function boot(langId) {
       }
     }
   }
+  // A screen that cannot be drawn must send the person back to Today, not leave a broken page.
+  // (A times sheet without its day is such a screen; the error it throws is expected here.)
+  const known = problems.length;
+  window.__wirdi.open({ tab: 'more' });
+  await wait(20);
+  window.__wirdi.open({ tab: 'more', sheet: { name: 'times' } });
+  await wait(60);
+  problems.length = known;
+  const where = window.__wirdi.where();
+  if (!document.querySelector('nav.tabs') || where.tab !== 'today' || where.sheet) problems.push(`no recovery after a screen failed to draw (now at ${JSON.stringify(where)})`);
+  if (!document.querySelector('.toast')) problems.push('no message after a screen failed to draw');
   window.close();
   return { problems, presses };
 }

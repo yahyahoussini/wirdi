@@ -53,6 +53,8 @@ export function defaults() {
       remind: {
         prayers: true, morning: true, morningAfter: 20, duha: true, duhaAfter: 45, evening: true, eveningAfter: 20,
         quran: true, quranAt: '21:00', sleep: true, sleepAt: '22:30',
+        // One dhikr a day from the chosen themes.
+        daily: true, dailyAt: '10:00', daily_rizq: true, daily_life: true, daily_health: true,
       },
       travel: { on: false, since: null, shorten: true, combine: false, dismissedAt: '' },
     },
