@@ -350,6 +350,7 @@ export default {
   'onb.readyLead': 'Wirdi vous envoie un rappel à chaque prière et pour vos adhkar du matin et du soir. Vous pouvez modifier chaque rappel dans les Réglages.',
   'onb.remindersOn': 'Autorisés sur ce téléphone',
   'onb.remindersAsk': 'Le téléphone vous le demande une fois',
+  'onb.look': "Wirdi s'ouvre en mode clair. Changez si vous préférez.",
   'onb.on': 'Activés',
   'onb.privacy': 'Tout ce que vous notez reste sur ce téléphone.',
 

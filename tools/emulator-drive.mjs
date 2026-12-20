@@ -250,6 +250,10 @@ await open({ tab: 'more', page: { name: 'settings' } });
 await sleep(400);
 await press('العربية');
 await sleep(700);
+// The app opens in the light look by default; "follow the phone" is the choice that tracks dark mode.
+must((await ev(`document.documentElement.dataset.theme`)) === 'light', 'the light look is the default');
+await press('حسب الهاتف');
+await sleep(400);
 await open({ tab: 'today' });
 const ar = await ev(`({ dir: document.documentElement.dir, lang: document.documentElement.lang })`);
 must(ar && ar.dir === 'rtl', 'Arabic switches the app to right-to-left');

@@ -1,0 +1,33 @@
+/* The page where a person erases their account without the app. Same colours as the app. */
+:root {
+  --cobalt: #1B3FA0;
+  --page: #F5F7FB;
+  --surface: #FFFFFF;
+  --line: #DFE4EE;
+  --text: #1A2033;
+  --muted: #5B6478;
+  --danger: #B3261E;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --cobalt: #9DB3F5; --page: #0F1420; --surface: #161C2C; --line: #2A3348; --text: #E6EAF4; --muted: #9AA5BD; --danger: #F2928B; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+main { max-width: 440px; margin: 0 auto; padding: 32px 18px 48px; }
+h1 { font-size: 24px; margin: 0 0 12px; border-bottom: 3px solid #E2B65A; padding-bottom: 10px; }
+h2 { font-size: 18px; margin: 0 0 6px; }
+p { margin: 0 0 16px; }
+form, #done { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+label { display: block; font-size: 14px; color: var(--muted); margin: 12px 0 4px; }
+label:first-child { margin-top: 0; }
+input[type="email"], input[type="password"] { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--page); color: var(--text); font: inherit; }
+label.check { display: flex; gap: 10px; align-items: flex-start; color: var(--text); margin: 16px 0; }
+label.check input { margin-top: 5px; flex: none; }
+button { width: 100%; padding: 11px; border: 0; border-radius: 8px; background: #B3261E; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer; }
+button:disabled { opacity: 0.55; cursor: default; }
+:focus-visible { outline: 2px solid #E2B65A; outline-offset: 2px; }
+#status { margin: 12px 0 0; color: var(--muted); }
+#status.error { color: var(--danger); }
+.note { font-size: 14px; color: var(--muted); }
+[hidden] { display: none !important; }

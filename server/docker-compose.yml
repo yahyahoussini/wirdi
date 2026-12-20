@@ -1,0 +1,33 @@
+# Run from the repository root:
+#   docker compose -f server/docker-compose.yml up -d --build
+# Then make the first admin (it asks for the password on the terminal):
+#   docker compose -f server/docker-compose.yml exec wirdi node server/src/cli.js admin:create you@example.com
+services:
+  wirdi:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    image: wirdi-server
+    restart: unless-stopped
+    environment:
+      APP_HOST: wirdi.brandhubos.cloud
+      ADMIN_HOST: admin.wirdi.brandhubos.cloud
+      # A reverse proxy (Caddy, Nginx, Traefik) adds HTTPS in front and passes the Host header through.
+      TRUST_PROXY: "1"
+      ALLOW_SIGNUP: "1"
+    # Reachable from this machine only: the reverse proxy is the one door to the internet.
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - wirdi-data:/data
+    # The container can write its database and nothing else.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  wirdi-data:

@@ -1,0 +1,8 @@
+# Used when the image is built from the repository root (the documented way): Docker reads the file
+# named after the Dockerfile. Only what the image copies is sent to the builder.
+*
+!server/package.json
+!server/src
+!server/public
+!server/public-admin
+!dist/web

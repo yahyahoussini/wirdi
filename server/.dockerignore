@@ -1,0 +1,10 @@
+# Not read by the documented build: that one uses the repository root as its context and reads
+# Dockerfile.dockerignore. This file is for tools that only look for a file of this name.
+# Never send the database or the tests to a builder.
+data
+test
+node_modules
+*.md
+.git
+.gitignore
+docker-compose.yml

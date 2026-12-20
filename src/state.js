@@ -42,7 +42,8 @@ export function defaults() {
       clock12: false,
       adjust: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
       hijriShift: 0,
-      theme: 'auto',
+      // Light first, as asked; the first-start screen offers the switch to dark.
+      theme: 'light',
       arabicScale: 1,
       showMeaning: true,
       haptics: true,

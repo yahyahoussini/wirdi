@@ -350,6 +350,7 @@ export default {
   'onb.readyLead': 'Wirdi reminds you at each prayer and for your morning and evening adhkar. You can change every reminder in Settings.',
   'onb.remindersOn': 'Allowed on this phone',
   'onb.remindersAsk': 'The phone asks you once',
+  'onb.look': 'Wirdi opens in the light look. Switch if you prefer.',
   'onb.on': 'On',
   'onb.privacy': 'Everything you log stays on this phone.',
 

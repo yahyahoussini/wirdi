@@ -131,3 +131,8 @@ test('travel mode remembers the day it began and the dismissed hint', () => {
   S.dismissTravelHint();
   assert.ok(S.getState().settings.travel.dismissedAt.includes(','));
 });
+
+test('a new install opens in the light look', () => {
+  S._reset('');
+  assert.equal(S.getState().settings.theme, 'light');
+});

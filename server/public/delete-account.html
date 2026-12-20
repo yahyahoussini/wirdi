@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Delete your Wirdi account</title>
+<link rel="stylesheet" href="/delete-account.css">
+</head>
+<body>
+<main>
+  <h1>Delete your Wirdi account</h1>
+  <p>This erases your account and your encrypted backup from the Wirdi server, at once and for good.
+  What is saved on your phone stays on your phone, and the app keeps working without an account.</p>
+
+  <form id="form" novalidate>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <label class="check"><input id="sure" type="checkbox" required> I understand that this cannot be undone.</label>
+    <button id="go" type="submit">Delete my account</button>
+    <p id="status" role="status" hidden></p>
+  </form>
+
+  <section id="done" hidden>
+    <h2>Your account is deleted</h2>
+    <p>The account, its backup and every sign-in are erased from the server. You can close this page.</p>
+  </section>
+
+  <p class="note">Your password is not sent anywhere. This page turns it into a key in your browser, the same way
+  the app does, and sends only that key.</p>
+  <noscript><p class="note">This page needs JavaScript. You can also delete the account inside the app, in Settings.</p></noscript>
+</main>
+<script type="module" src="/delete-account.js"></script>
+</body>
+</html>

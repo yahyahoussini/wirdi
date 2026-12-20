@@ -1,0 +1,14 @@
+{
+  "name": "wirdi-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Optional accounts, an encrypted backup the server cannot read, anonymous totals and the admin dashboard for Wirdi",
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node --test test"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

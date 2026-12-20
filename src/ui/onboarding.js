@@ -1,7 +1,7 @@
 // First start: language, then place, then reminders.
 import { useState } from 'preact/hooks';
 import { html } from './html.js';
-import { Icon, Rosette, placeName } from './common.js';
+import { Icon, Rosette, Segments, placeName } from './common.js';
 import { PlacePicker } from './place.js';
 import { getState, setSetting, finishOnboarding } from '../state.js';
 import { native } from '../native.js';
@@ -67,6 +67,9 @@ export function Onboarding({ info }) {
           </div>
         </div>
       `}
+      <div class="card fields">
+        <${Segments} label=${t('onb.look')} value=${s.theme} options=${[['light', t('settings.themeLight')], ['dark', t('settings.themeDark')], ['auto', t('settings.themeAuto')]]} onChange=${(v) => setSetting('theme', v)} />
+      </div>
       <p class="note">${t('onb.privacy')}</p>
       <button class="btn wide" onClick=${finishOnboarding}>${t('common.start')}</button>
       <button class="link" onClick=${() => setStep('place')}>${t('common.back')}</button>
