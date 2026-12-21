@@ -112,7 +112,9 @@ test.after(() => {
 });
 
 // Asking what the server offers is not part of the form: those calls are set apart.
-const formCalls = () => server.calls.filter((c) => !c.path.startsWith('content'));
+// The app's own Quran file, read to put the day's page in its reminder, is not a call to the server.
+const ownFile = (c) => /quran-uthmani\.txt$/.test(c.path);
+const formCalls = () => server.calls.filter((c) => !c.path.startsWith('content') && !ownFile(c));
 
 test('the More tab opens the Account page, and an incomplete form says what is missing without sending it', async () => {
   assert.ok(server.calls.some((c) => c.path === 'content'), 'the app asked what the server offers as it opened');
@@ -141,7 +143,7 @@ test('the More tab opens the Account page, and an incomplete form says what is m
   await warns(t('account.need.consent'));
   assert.equal(fields('checkbox')[0].checked, false, 'the box starts unticked');
   assert.equal(formCalls().length, 0, 'nothing of the form was sent');
-  assert.deepEqual([...new Set(server.calls.map((c) => `${c.method} ${c.path} ${c.auth}`))], ['GET content '], 'only the open question, without a token');
+  assert.deepEqual([...new Set(server.calls.filter((c) => !ownFile(c)).map((c) => `${c.method} ${c.path} ${c.auth}`))], ['GET content '], 'only the open question, without a token');
   assert.equal(isSignedIn(), false);
 
   // Switching to "Sign in" hides what belongs to a new account, and keeps what was typed.

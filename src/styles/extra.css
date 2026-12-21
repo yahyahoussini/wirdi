@@ -321,3 +321,9 @@ a.btn.ghost:visited { color: inherit; }
 
 /* --- the privacy text at its own address ----------------------------------------------------- */
 .policy-langs { display: flex; justify-content: center; gap: 18px; margin: 8px 0 28px; }
+
+/* --- the day's reading: done, then the choice of the next page -------------------------------- */
+.read-done { margin: 18px 0 8px; }
+.read-next { margin: 18px 0 8px; }
+.read-next-title { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--done); }
+.read-next .pair { margin-top: 12px; }

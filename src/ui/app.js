@@ -71,7 +71,7 @@ export function App() {
       window.__wirdiHasQuran = hasQuran();
       if (what === 'quran-arrived') toast(t('quran.arrived'));
       // The fact reminder is planned only for days that have a fact.
-      if (what === 'facts') scheduleSoon();
+      if (what === 'facts' || what === 'quran-arrived') scheduleSoon();
       redraw();
     });
 

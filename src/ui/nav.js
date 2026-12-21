@@ -57,6 +57,12 @@ export function toast(text) {
   }, 2600);
 }
 
+let dailyReader = null;
+/** Set by the Quran screens: opens the reader at the day's page, or says it cannot (no text yet). */
+export function setDailyReader(fn) {
+  dailyReader = fn;
+}
+
 /** Opens what a tapped reminder points to: "session/morning", "quran", "dhikr", "fact", "counter" or "today". */
 export function followRoute(route) {
   const [head, rest] = String(route || '').split('/');
@@ -69,6 +75,8 @@ export function followRoute(route) {
   } else if (head === 'fact') {
     goTab('today');
     openSheet({ name: 'fact' });
+  } else if (head === 'quran' && dailyReader && dailyReader()) {
+    // The reader is open at the page.
   } else if (head === 'quran') {
     goTab('today');
     openSheet({ name: 'quran' });

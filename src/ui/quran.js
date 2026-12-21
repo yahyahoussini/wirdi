@@ -2,7 +2,7 @@
 import { useState, useEffect, useReducer, useRef } from 'preact/hooks';
 import { html } from './html.js';
 import { Icon, Sheet } from './common.js';
-import { openPage, openSheet, closePage, closeSheet, toast } from './nav.js';
+import { openPage, openSheet, closePage, closeSheet, toast, goTab, setDailyReader } from './nav.js';
 import { getState, day, setReaderPage, isMarked, toggleMark, readPageInReader } from '../state.js';
 import { native } from '../native.js';
 import { dayKey } from '../lib/dates.js';
@@ -18,7 +18,20 @@ export function surahName(n) {
   return { name: s.latin, meaning: lang() === 'fr' ? s.french : s.english, arabic: s.arabic };
 }
 
-const openMushaf = (page, focus = null) => openPage({ name: 'mushaf', page, focus });
+const openMushaf = (page, focus = null, daily = false) => openPage({ name: 'mushaf', page, focus, daily });
+
+/**
+ * One tap to the day's reading: the reader opens at the next unread page. Returns false when there
+ * is no text to read yet, or the person follows a printed mushaf with another page count.
+ */
+export function openDailyReading() {
+  const state = getState();
+  if (!hasQuran() || state.settings.quranPages !== PAGES) return false;
+  goTab('today');
+  openMushaf(state.quran.page, null, true);
+  return true;
+}
+setDailyReader(openDailyReading);
 
 /** The text, read on first use. A screen that is open when a text arrives from the server reads it then. */
 export function useQuranText() {
@@ -116,12 +129,28 @@ export function MushafPage({ page: view }) {
   const today = dayKey();
   const readToday = day(today).q.includes(page);
   const sameMushaf = state.settings.quranPages === PAGES;
+  // Opened for the day's reading: at the end of the page, one press marks it read and offers the next.
+  const daily = !!view.daily && sameMushaf;
+  const [justRead, setJustRead] = useState(0);
+  const finish = () => {
+    readPageInReader(page, today);
+    native.tick();
+    if (daily) {
+      setJustRead(page);
+      setTimeout(() => {
+        const panel = document.querySelector('.read-next');
+        if (panel && panel.scrollIntoView) panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }, 30);
+    }
+  };
+  const next = page >= PAGES ? 1 : page + 1;
 
   const go = (to) => {
     const p = Math.min(PAGES, Math.max(1, to));
-    if (p !== page) openMushaf(p);
+    if (p !== page) openMushaf(p, null, daily);
   };
   useEffect(() => {
+    // (The choice after a page belongs to that page only: it is shown while justRead is this page.)
     setReaderPage(page);
     const scroller = document.querySelector('.main');
     if (scroller) scroller.scrollTop = 0;
@@ -189,6 +218,18 @@ export function MushafPage({ page: view }) {
           `;
         })}
       </div>
+      ${daily && (justRead === page
+        ? html`
+            <div class="read-next card pad" role="status">
+              <p class="read-next-title"><${Icon} name="check" size=${18} stroke=${2.4} /> ${t('mushaf.pageDone', { page })}</p>
+              <p class="note">${t('mushaf.goOnQ', { page: next })}</p>
+              <div class="pair">
+                <button class="btn ghost" onClick=${closePage}>${t('mushaf.stopHere')}</button>
+                <button class="btn" onClick=${() => openMushaf(next, null, true)}>${t('mushaf.nextPage', { page: next })}</button>
+              </div>
+            </div>
+          `
+        : !readToday && html`<button class="btn wide read-done" onClick=${finish}>${t('mushaf.doneRead', { page })}</button>`)}
     `;
   }
 
@@ -205,7 +246,7 @@ export function MushafPage({ page: view }) {
         ${sameMushaf
           ? readToday
             ? html`<span class="mushaf-read"><${Icon} name="check" size=${16} stroke=${2.4} /> ${t('mushaf.readToday')}</span>`
-            : html`<button class="btn small" disabled=${!text.ready} onClick=${() => { readPageInReader(page, today); native.tick(); }}>${t('mushaf.markRead')}</button>`
+            : html`<button class="btn small" disabled=${!text.ready} onClick=${finish}>${t('mushaf.markRead')}</button>`
           : html`<span class="mushaf-read" dir="ltr">${page} / ${PAGES}</span>`}
         <button class="round" aria-label=${t('mushaf.prev')} disabled=${page <= 1} onClick=${() => go(page - 1)}><${Icon} name="next" /></button>
       </footer>

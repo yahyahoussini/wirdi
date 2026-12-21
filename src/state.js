@@ -404,9 +404,16 @@ export function applyPending(text) {
     } else if (act.type === 'extra' && typeof act.key === 'string' && !d.x[act.key]) {
       d.x[act.key] = 1;
       changed = true;
+    } else if (act.type === 'set' && ['morning', 'evening', 'sleep'].includes(act.key) && !(d.a[act.key] && d.a[act.key].done)) {
+      const prog = d.a[act.key] || (d.a[act.key] = { c: {}, done: 0 });
+      prog.done = Date.now();
+      changed = true;
     } else if (act.type === 'quran' && !d.q.length) {
-      if (act.date === dayKey()) readQuranPage(act.date);
-      else {
+      if (act.date === dayKey()) {
+        // The reminder showed a given page: that is the page that was read.
+        if (Number.isInteger(act.page) && act.page >= 1 && act.page <= state.settings.quranPages) state.quran.page = act.page;
+        readQuranPage(act.date);
+      } else {
         d.q = [0];
         changed = true;
       }

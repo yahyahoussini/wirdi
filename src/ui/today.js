@@ -4,6 +4,7 @@ import { html } from './html.js';
 import { Icon, Sheet, Rosette, Row, Arabic, tick, placeName } from './common.js';
 import { goTab, openPage, openSheet, closeSheet, toast } from './nav.js';
 import { hasQuran } from '../quran-text.js';
+import { openDailyReading } from './quran.js';
 import { content } from '../content/remote.js';
 import { getState, day, setPrayer, toggleExtra, setProgress, markSet, readQuranPage, undoQuranPage, toggleQuranDay, setQuranPage, dismissTravelHint } from '../state.js';
 import { native } from '../native.js';
@@ -126,6 +127,8 @@ export function Today({ now, info = {} }) {
   };
 
   const readToday = d.q.length > 0;
+  // With the text in the app, one press opens the reader at the next page.
+  const canRead = hasQuran() && s.quranPages === 604;
   const quranDetail = isToday
     ? readToday
       ? d.q.length === 1 ? t('quran.readTodayPage', { page: d.q[0] }) : tn('quran.readTodayPages', d.q.length)
@@ -227,7 +230,9 @@ export function Today({ now, info = {} }) {
             detail=${quranDetail}
             done=${readToday}
             onOpen=${() => (isToday ? openSheet({ name: 'quran' }) : toggleQuranDay(key))}
-            action=${isToday && !readToday && html`<button class="btn small" onClick=${() => { readQuranPage(key); tick(); }}>${t('quran.markRead')}</button>`}
+            action=${isToday && !readToday && (canRead
+              ? html`<button class="btn small" onClick=${openDailyReading}>${t('quran.readNow')}</button>`
+              : html`<button class="btn small" onClick=${() => { readQuranPage(key); tick(); }}>${t('quran.markRead')}</button>`)}
           />
           <${Row}
             icon="counter"

@@ -49,7 +49,8 @@ export function toReminders(planned) {
     let id = numberFor(`${item.id}|${item.t}`);
     while (used.has(id)) id = (id % 2147483646) + 1;
     used.add(id);
-    const sig = `${item.t}|${item.ch}|${item.title}|${item.body}|${item.act ? item.act.label : ''}`;
+    // The long text is in the fingerprint too (as a short number), so a changed page is sent again.
+    const sig = `${item.t}|${item.ch}|${item.title}|${item.body}|${item.act ? item.act.label : ''}|${item.big ? numberFor(item.big) : ''}`;
     return { id, sig, item };
   });
 }
@@ -111,8 +112,10 @@ function make() {
     const notifications = add.map(({ id, sig, item }) => ({
       id,
       title: item.title,
-      body: item.body,
+      // An iPhone has no separate opened-out text: it shows the whole body when the reminder is opened.
+      body: platform === 'ios' && item.big ? item.big : item.body,
       largeBody: item.big || undefined,
+      summaryText: item.big ? item.title : undefined,
       channelId: `wirdi-${item.ch === 'prayer' ? 'prayer' : 'wird'}`,
       smallIcon: ICON,
       iconColor: ICON_COLOR,
