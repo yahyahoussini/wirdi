@@ -1,0 +1,107 @@
+{
+  "app": "ma.brandhub.wirdi.test",
+  "steps": [
+    "ok   the app page answers on the debugging port",
+    "ok   first start shows the three languages",
+    "ok   the page runs inside the Android shell",
+    "ok   English can be chosen",
+    "ok   the place step shows prayer times",
+    "ok   Continue works",
+    "ok   Start works",
+    "ok   the Today screen with its tabs is up",
+    "ok   the reminder permission (granted by the test) is seen by the app",
+    "ok   reminders are handed to Android (150 waiting)",
+    "ok   both reminder channels exist",
+    "ok   adhkar opens",
+    "ok   counter opens",
+    "ok   more opens",
+    "ok   settings opens",
+    "ok   qibla opens",
+    "ok   travel opens",
+    "ok   about opens",
+    "ok   times-sheet opens",
+    "ok   dhikr-sheet opens",
+    "ok   the back key closes a page and keeps the app open",
+    "ok   the test reminder button is there",
+    "ok   the test reminder was shown by Android",
+    "ok   the light look is the default",
+    "ok   Arabic switches the app to right-to-left",
+    "ok   the app follows the phone into dark mode"
+  ],
+  "facts": {
+    "url": "https://localhost/",
+    "first": {
+      "langs": 3,
+      "platform": "android",
+      "native": true,
+      "ua": "Mozilla/5.0 (Linux; Android 15; sdk_gphone64_x86_64 Build/AE3A.240806.043; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0.6367.219 Mobile Safari/537.36",
+      "w": 412,
+      "h": 839,
+      "dpr": 2.625
+    },
+    "placeScreen": "Wirdi وِرْدِي Your prayers, adhkar, dhikr and one page of Quran a day. Each tile of the star fills as you do them. Casablanca Our first guess Fajr 05:57 Dhuhr 12:28 Asr 15:08 Maghrib 17:26 Isha 18:50 Use my location Prayer times are calculated on this phone from your place. No ads, no tracking, and no account needed. Continue Change language",
+    "readyScreen": "You are set Wirdi reminds you at each prayer and for your morning and evening adhkar. You can change every reminder in Settings. Reminders Allowed on this phone On Wirdi opens in the light look. Switch if you prefer. Light Dark Follow phone Everything you log stays on this phone, unless you choose to create an account later. Start Back",
+    "today": "Monday, 21 December 12 July 1448 0 of 12 Next prayer Asr 15:08 in 1 h 3 min Prayers Casablanca Fajr 05:57 Dhuhr 12:28 Asr 15:08 Maghrib 17:26 Isha 18:50 Sunrise 07:31 Sunset 17:26 Duha Witr Today's wird Morning adhkar 10 duas Evening adhkar 11 duas Quran page Page 1 of 604 Mark read Istighfar 0 of 100 Before sleep 14 duas Dhikr of the day Provision and debt رَبِّ إِنِّي لِمَا أَنْزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ My Lord, I am in need of whatever good You send down to me. Read it in full This week 30 days 0 T 0 W 0 T 0 F 0 S 0 S 0 M Items done each day, out of 12. 0 of 35 prayers logged as prayed this week. Days in a row 0 all five prayers 0 a Quran page 0 morning and evening adhkar Today A",
+    "insets": {
+      "top": "0px",
+      "right": "0px",
+      "bottom": "0px",
+      "left": "0px"
+    },
+    "reminders": {
+      "permission": {
+        "display": "granted"
+      },
+      "exact": {
+        "exact_alarm": "denied"
+      },
+      "channels": [
+        "wirdi-wird:3",
+        "wirdi-prayer:4",
+        "default:3"
+      ],
+      "pending": 150,
+      "firstFew": [
+        "Mon Dec 21 15:08:00 UTC 2026 | Asr 15:08 | It is time to pray. Log it when you are done.",
+        "Mon Dec 21 15:28:00 UTC 2026 | Evening adhkar | 11 short duas, from Asr until sunset. Tap to start.",
+        "Mon Dec 21 17:26:00 UTC 2026 | Maghrib 17:26 | It is time to pray. Log it when you are done.",
+        "Mon Dec 21 18:50:00 UTC 2026 | Isha 18:50 | It is time to pray. Log it when you are done.",
+        "Mon Dec 21 21:00:00 UTC 2026 | Your Quran page | Read one page today. Tap the button when you have read it.",
+        "Mon Dec 21 22:30:00 UTC 2026 | Before sleep | 14 adhkar to read in bed. Tap to start."
+      ],
+      "androidAlarms": 150
+    },
+    "hasQuran": false,
+    "testReminder": {
+      "records": 1,
+      "channel": "channel=wirdi-wird"
+    },
+    "place": {
+      "before": {
+        "mode": "manual",
+        "lat": 33.5731,
+        "lon": -7.5898,
+        "name": "Casablanca",
+        "country": "MA",
+        "at": 0
+      },
+      "after": {
+        "mode": "manual",
+        "lat": 33.5731,
+        "lon": -7.5898,
+        "name": "Casablanca",
+        "country": "MA",
+        "at": 0
+      },
+      "error": "The phone took too long to find its position. Try again, or choose a city below.",
+      "pressed": true
+    },
+    "afterRestart": "see the picture: the app must open on Today in Arabic, not on first start"
+  },
+  "problems": [],
+  "notes": [
+    "safe edges reported to the page: {\"top\":\"0px\",\"right\":\"0px\",\"bottom\":\"0px\",\"left\":\"0px\"}",
+    "Android's own alarm list holds 150 lines for the app; exact timing: {\"exact_alarm\":\"denied\"}",
+    "the emulator gave no position (The phone took too long to find its position. Try again, or choose a city below.); this needs a real phone"
+  ]
+}

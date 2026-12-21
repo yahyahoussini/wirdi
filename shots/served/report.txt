@@ -1,0 +1,79 @@
+ok   an admin can be created from the command line
+ok   the server answers on the app address
+ok   the owner can sign in to the dashboard
+ok   the Content page opens
+ok   a complete text file is accepted and the page shows its 6,236 ayahs
+ok   an incomplete file is refused and the stored text stays
+ok   a fact written in the dashboard is published to the app
+ok   the website carries its install manifest
+ok   the service worker is active, so the site opens without a connection
+ok   the Quran text uploaded in the dashboard arrives and the Quran tab appears
+ok   the fact of the day shows on Today
+ok   the Account page opens
+ok   creating an account shows the consent box while sharing is switched on
+ok   an account can be created in the browser
+ok   the first backup goes through
+ok   the installed site opens without a connection
+ok   the new account shows in the dashboard
+ok   one person's page opens
+ok   the privacy text opens at its own address, before any first-start screen
+ok   the privacy text can be read in French there
+ok   the page to erase an account without the app opens
+
+
+no problems
+
+--- server log (no bodies, no addresses) ---
+14:04:08.623Z app GET / 304 1ms
+2026-12-21T14:04:08.624Z app GET /index.html 200 2ms
+2026-12-21T14:04:08.624Z app GET /app.js 304 1ms
+2026-12-21T14:04:08.626Z app GET /app.css 304 1ms
+2026-12-21T14:04:08.626Z app GET /manifest.webmanifest 304 2ms
+2026-12-21T14:04:08.629Z app GET /icons/icon.svg 304 1ms
+2026-12-21T14:04:08.630Z app GET /icons/icon-192.png 304 1ms
+2026-12-21T14:04:08.630Z app GET /icons/icon-512.png 200 1ms
+2026-12-21T14:04:08.633Z app GET /icons/apple-touch-icon.png 200 1ms
+2026-12-21T14:04:08.659Z app GET /api/v1/content/facts 200 0ms
+2026-12-21T14:04:11.135Z app GET /api/v1/content 200 1ms
+2026-12-21T14:04:13.159Z app POST /api/v1/accounts 201 60ms
+2026-12-21T14:04:13.164Z app PUT /api/v1/progress 204 2ms
+2026-12-21T14:04:13.185Z app PUT /api/v1/backup 200 2ms
+2026-12-21T14:04:13.240Z app PUT /api/v1/backup 200 1ms
+2026-12-21T14:04:18.127Z admin GET /admin/api/accounts 200 1ms
+2026-12-21T14:04:18.734Z admin GET /admin/api/accounts/:id 200 2ms
+2026-12-21T14:04:19.740Z app GET /sw.js 304 1ms
+2026-12-21T14:04:22.104Z admin GET /admin/api/overview 200 1ms
+2026-12-21T14:04:48.157Z admin GET /admin/api/audit 200 1ms
+2026-12-21T14:05:48.153Z admin GET / 304 0ms
+2026-12-21T14:05:48.161Z admin GET /style.css 304 2ms
+2026-12-21T14:05:48.161Z admin GET /app.js 304 1ms
+2026-12-21T14:05:48.167Z admin GET /admin/api/me 200 1ms
+2026-12-21T14:05:48.168Z admin GET /favicon.svg 304 1ms
+2026-12-21T14:05:48.170Z admin GET /favicon.svg 304 0ms
+2026-12-21T14:05:48.171Z admin GET /favicon.svg 304 0ms
+2026-12-21T14:05:48.173Z admin GET /admin/api/accounts 200 1ms
+2026-12-21T14:05:49.297Z admin GET /admin/api/content 200 2ms
+2026-12-21T14:05:49.298Z admin GET /admin/api/content/facts 200 0ms
+2026-12-21T14:05:49.300Z admin GET /admin/api/content 200 1ms
+2026-12-21T14:05:49.760Z app GET /privacy 200 1ms
+2026-12-21T14:05:49.777Z app GET /app.css 200 5ms
+2026-12-21T14:05:49.778Z app GET /app.js 200 5ms
+2026-12-21T14:05:49.821Z app GET /sw.js 200 3ms
+2026-12-21T14:05:49.826Z app GET /icons/icon.svg 200 2ms
+2026-12-21T14:05:49.837Z app GET / 200 2ms
+2026-12-21T14:05:49.839Z app GET /app.js 304 3ms
+2026-12-21T14:05:49.839Z app GET /index.html 200 3ms
+2026-12-21T14:05:49.840Z app GET /app.css 304 1ms
+2026-12-21T14:05:49.842Z app GET /manifest.webmanifest 200 1ms
+2026-12-21T14:05:49.845Z app GET /icons/icon.svg 304 2ms
+2026-12-21T14:05:49.850Z app GET /icons/icon-192.png 200 6ms
+2026-12-21T14:05:49.850Z app GET /icons/icon-512.png 200 7ms
+2026-12-21T14:05:49.852Z app GET /icons/apple-touch-icon.png 200 3ms
+2026-12-21T14:05:49.857Z app GET /api/v1/content 200 1ms
+2026-12-21T14:05:49.863Z app GET /api/v1/content/quran 200 1ms
+2026-12-21T14:05:49.900Z app GET /api/v1/content/facts 200 1ms
+2026-12-21T14:05:51.263Z app GET /delete-account 200 1ms
+2026-12-21T14:05:51.288Z app GET /delete-account.css 200 2ms
+2026-12-21T14:05:51.291Z app GET /delete-account.js 200 1ms
+2026-12-21T14:05:51.296Z app GET /kdf.js 200 1ms
+2026-12-21T14:05:51.311Z app GET /favicon.ico 404 2ms

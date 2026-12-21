@@ -1,0 +1,8 @@
+Starting: Intent { cmp=ma.brandhub.wirdi.test/ma.brandhub.wirdi.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: ma.brandhub.wirdi.test/ma.brandhub.wirdi.MainActivity
+TotalTime: 2712
+WaitTime: 2737
+Complete
+Physical size: 1080x2400

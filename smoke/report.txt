@@ -1,0 +1,32 @@
+ok   the app page answers on the debugging port
+ok   first start shows the three languages
+ok   the page runs inside the Android shell
+ok   English can be chosen
+ok   the place step shows prayer times
+ok   Continue works
+ok   Start works
+ok   the Today screen with its tabs is up
+ok   the reminder permission (granted by the test) is seen by the app
+ok   reminders are handed to Android (150 waiting)
+ok   both reminder channels exist
+ok   adhkar opens
+ok   counter opens
+ok   more opens
+ok   settings opens
+ok   qibla opens
+ok   travel opens
+ok   about opens
+ok   times-sheet opens
+ok   dhikr-sheet opens
+ok   the back key closes a page and keeps the app open
+ok   the test reminder button is there
+ok   the test reminder was shown by Android
+ok   the light look is the default
+ok   Arabic switches the app to right-to-left
+ok   the app follows the phone into dark mode
+
+note safe edges reported to the page: {"top":"0px","right":"0px","bottom":"0px","left":"0px"}
+note Android's own alarm list holds 150 lines for the app; exact timing: {"exact_alarm":"denied"}
+note the emulator gave no position (The phone took too long to find its position. Try again, or choose a city below.); this needs a real phone
+
+no problems
